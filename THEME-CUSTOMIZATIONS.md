@@ -76,3 +76,10 @@
 - افزونهٔ AVPR SEP Gateway 1.0.0 (wordpress/shop/avpr-sep-gateway). شناسه avpr_sep، ترمینال در تنظیمات درگاه. Callback: https://avpr.ir/shop/?wc-api=avpr_sep
 - توکن → فرم POST به OnlinePG → بازگشت → VerifyTransaction؛ تطبیق ResNum/Token/مبلغ (ریال = تومان×۱۰)، جلوگیری از RefNum تکراری. سفارش فایلی → completed (avpr_c2c_final_status).
 - آزمایش: توکن گرفته شد، صفحهٔ سپ با پذیرنده «تقویم هوانوردی فاخته» باز شد، انصراف → بازگشت درست با پیام. سفارش آزمایشی 15682 به زباله رفت.
+
+## 2026-12-03 — فروشگاه: ظاهر مینیمال (طرح بوم Claude)
+- افزونهٔ AVPR Shop UI 1.0.3 (wordpress/shop/avpr-shop-ui): CSS سراسری، کارت‌های انتخاب نسخه (PDF پیش‌فرض) + نوار ثابت خرید موبایل، عنوان کوتاه محصول (متا _avpr_short، جعبهٔ «عنوان کوتاه» در ویرایش محصول)، شورت‌کدهای [avpr_home] و [avpr_academy]، مراحل/یادداشت فایل/آیکون‌های پرداخت در تسویه، سپ اول و پیش‌فرض.
+- صفحهٔ اول (15590) = [avpr_slider] + [avpr_home]؛ صفحهٔ جزوه‌ها (15655) = [avpr_academy]. محتوای قبلی در بازنگری‌های برگه.
+- پس‌زمینهٔ اسلایدها #1F3563. لوگوی بانک سامان: رسانهٔ saman-bank-logo (CC0، zegond/logos-per-banks).
+- فونت فرهنگ: avpr-shop-home 1.3.0.
+- غیرفعال‌کردن AVPR Shop UI ظاهر قبلی را برمی‌گرداند (به‌جز محتوای دو برگه).

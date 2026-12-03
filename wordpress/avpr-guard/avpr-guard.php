@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Guard – امنیت و ورود اختصاصی
  * Description: نشانی ورود اختصاصی (به‌جای wp-login.php) با صفحهٔ ورود هم‌شکل سایت، بستن wp-login.php و wp-admin برای مهمان‌ها، محدودیت تلاش ورود، بستن XML-RPC و شمارش کاربران، هدرهای امنیتی، و پنهان‌کردن مسیرهای wp-content / wp-includes در کد صفحه. اضطراری: اگر به پنل دسترسی نداشتید، پوشهٔ این افزونه را از مدیریت فایل هاست تغییر نام دهید تا ورود پیش‌فرض برگردد.
- * Version: 1.0.3
+ * Version: 1.1.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -16,11 +16,66 @@ const AVPR_GUARD_MARK = 'AVPR Guard';
 function avpr_guard_base_path() { return trim((string) parse_url(home_url('/'), PHP_URL_PATH), '/'); }
 function avpr_guard_req_path() { return trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/'); }
 function avpr_guard_login_url($q = '') { return home_url('/' . AVPR_GUARD_SLUG . '/') . ($q !== '' ? '?' . ltrim($q, '?') : ''); }
+function avpr_guard_404_html() {
+	$isShop = avpr_guard_base_path() === 'shop';
+	$font = ''; foreach (['avpr-site-kit', 'avpr-shop-home'] as $p) { if (file_exists(WP_PLUGIN_DIR . "/$p/fonts/Farhang-Regular.woff2")) { $font = plugins_url("$p/fonts/"); break; } }
+	$logo = $isShop ? home_url('/wp-content/uploads/2026/11/avpr-shop-logo.png') : home_url('/wp-content/uploads/2026/11/avpr-logo-lockup.png');
+	$home = home_url('/');
+	$links = $isShop
+		? [[home_url('/'), 'صفحهٔ اول فروشگاه', true], [home_url('/avpr-academy/'), 'جزوه‌های آموزشی', false], [home_url('/faakhte/'), 'تقویم و اپ فاخته', false]]
+		: [[home_url('/'), 'صفحهٔ اول AVPR', true], [home_url('/contact-us/'), 'تماس با ما', false], [home_url('/shop/'), 'فروشگاه', false]];
+	$ff = '';
+	if ($font) foreach (['Regular' => 400, 'Bold' => 700, 'Black' => 900] as $n => $w) $ff .= "@font-face{font-family:'Farhang';src:url('{$font}Farhang-$n.woff2') format('woff2');font-weight:$w;font-display:swap}";
+	ob_start(); ?>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صفحه پیدا نشد · <?php echo esc_html(get_bloginfo('name')); ?></title>
+<style><?php echo $ff; ?>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#F7F5F0;font-family:'Farhang',Tahoma,sans-serif;color:#14213D;display:flex;flex-direction:column}
+header{padding:22px 28px}header a{display:inline-flex;<?php echo $isShop ? '' : 'background:#1F3563;border-radius:14px;padding:8px 14px;'; ?>}header img{height:<?php echo $isShop ? '36' : '34'; ?>px;width:auto;display:block}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{max-width:620px;width:100%;text-align:center}
+.sky{position:relative;height:170px;margin:0 auto 6px;max-width:520px}
+.sky svg{width:100%;height:100%;overflow:visible}
+.code{font-size:clamp(84px,18vw,150px);font-weight:900;line-height:1;margin:0;color:#1F3563;letter-spacing:-2px}
+.code span{color:#C80000}
+h1{font-size:clamp(22px,4.5vw,30px);font-weight:900;margin:14px 0 8px}
+p{font-size:16px;line-height:2;color:#5A5446;margin:0 auto;max-width:460px}
+form{display:flex;gap:8px;max-width:440px;margin:26px auto 0}
+input{flex:1;height:50px;border-radius:14px;border:1px solid #E4DED2;background:#fff;padding:0 16px;font:inherit;font-size:15px;color:#14213D}
+input:focus{outline:none;border-color:#1F3563;box-shadow:0 0 0 3px rgba(31,53,99,.12)}
+button{height:50px;padding:0 20px;border:0;border-radius:14px;background:#1F3563;color:#fff;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#C80000}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+nav a{height:46px;padding:0 18px;border-radius:23px;display:inline-flex;align-items:center;text-decoration:none;font-weight:700;font-size:14.5px;color:#14213D;background:#fff;border:1px solid #E4DED2;transition:.15s}
+nav a:hover{border-color:#1F3563;color:#1F3563}nav a.p{background:#1F3563;border-color:#1F3563;color:#fff}nav a.p:hover{background:#C80000;border-color:#C80000}
+footer{padding:20px;text-align:center;font-size:12.5px;color:#8C8573}footer i{display:inline-block;width:18px;height:2px;background:#C80000;vertical-align:middle;margin:0 8px}
+@keyframes fly{0%{transform:translate(-6px,4px) rotate(-8deg)}50%{transform:translate(6px,-4px) rotate(-4deg)}100%{transform:translate(-6px,4px) rotate(-8deg)}}
+.plane{animation:fly 4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){.plane{animation:none}}
+</style></head><body>
+<header><a href="<?php echo esc_url($home); ?>" aria-label="<?php echo esc_attr(get_bloginfo('name')); ?>"><img src="<?php echo esc_url($logo); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>"></a></header>
+<main><div class="box">
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 520 170" fill="none">
+<path d="M20 140 C 140 140, 180 60, 300 70 S 470 40, 500 20" stroke="#C9C0AC" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+<circle cx="20" cy="140" r="6" fill="#1F3563"/><circle cx="20" cy="140" r="12" stroke="#1F3563" stroke-opacity=".25" stroke-width="2"/>
+<g transform="translate(300 52)"><g class="plane"><path d="M-34 4 L30 -2 C40 -3 46 0 46 3 C46 6 40 8 30 7 L-34 4Z" fill="#1F3563"/><path d="M4 0 L-10 -26 L-1 -26 L20 -1Z" fill="#1F3563"/><path d="M4 6 L-10 30 L-1 30 L20 6Z" fill="#26407A"/><path d="M-30 3 L-38 -12 L-32 -12 L-22 2Z" fill="#C80000"/></g></g>
+<text x="500" y="12" text-anchor="middle" font-size="18" fill="#C80000" font-weight="700">?</text>
+</svg></div>
+<p class="code">۴<span>۰</span>۴</p>
+<h1>این مسیر روی رادار ما نیست</h1>
+<p>صفحه‌ای که دنبالش بودید پیدا نشد؛ شاید جابه‌جا شده یا نشانی آن اشتباه نوشته شده است. از اینجا مسیرتان را دوباره پیدا کنید.</p>
+<form role="search" action="<?php echo esc_url($home); ?>" method="get"><input type="search" name="s" placeholder="<?php echo $isShop ? 'جست‌وجوی محصول…' : 'جست‌وجوی خبر و مطلب…'; ?>" aria-label="جست‌وجو"><?php if ($isShop) echo '<input type="hidden" name="post_type" value="product">'; ?><button type="submit">جست‌وجو</button></form>
+<nav aria-label="پیوندهای مفید"><?php foreach ($links as $l) echo '<a' . ($l[2] ? ' class="p"' : '') . ' href="' . esc_url($l[0]) . '">' . esc_html($l[1]) . '</a>'; ?></nav>
+</div></main>
+<footer>AVPR<i></i>مرجع تخصصی روابط عمومی هوانوردی</footer>
+</body></html>
+<?php return ob_get_clean();
+}
 function avpr_guard_404() {
 	status_header(404); nocache_headers();
 	header('Content-Type: text/html; charset=utf-8');
-	echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صفحه پیدا نشد</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F7F5F0;font-family:Tahoma,sans-serif;color:#14213D;text-align:center"><div><p style="font-size:64px;font-weight:900;margin:0;color:#1F3563">۴۰۴</p><p>صفحه‌ای که دنبالش بودید پیدا نشد.</p><p><a href="' . esc_url(home_url('/')) . '" style="color:#1F3563">بازگشت به صفحهٔ اول</a></p></div></body></html>'; exit;
+	$h = avpr_guard_404_html(); echo get_option('avpr_guard_rw_ok') ? avpr_guard_rewrite_html($h) : $h; exit;
 }
+/* Same page for every not-found address on the site. */
+add_action('template_redirect', function () { if (is_404()) avpr_guard_404(); }, 99);
 
 $GLOBALS['avpr_guard_is_login'] = false;
 add_action('plugins_loaded', function () {

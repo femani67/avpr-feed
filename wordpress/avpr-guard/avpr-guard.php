@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Guard – امنیت و ورود اختصاصی
  * Description: نشانی ورود اختصاصی (به‌جای wp-login.php) با صفحهٔ ورود هم‌شکل سایت، بستن wp-login.php و wp-admin برای مهمان‌ها، محدودیت تلاش ورود، بستن XML-RPC و شمارش کاربران، هدرهای امنیتی، و پنهان‌کردن مسیرهای wp-content / wp-includes در کد صفحه. اضطراری: اگر به پنل دسترسی نداشتید، پوشهٔ این افزونه را از مدیریت فایل هاست تغییر نام دهید تا ورود پیش‌فرض برگردد.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -30,7 +30,7 @@ add_action('plugins_loaded', function () {
 	$rel  = $base !== '' && strpos($path . '/', $base . '/') === 0 ? trim(substr($path, strlen($base)), '/') : $path;
 	if ($rel === AVPR_GUARD_SLUG) { $GLOBALS['avpr_guard_is_login'] = true; $GLOBALS['pagenow'] = 'wp-login.php'; return; }
 	$action = $_GET['action'] ?? '';
-	if (preg_match('#(^|/)wp-(login|register)\.php$#', $rel) && $action !== 'postpass' && !is_user_logged_in()) { $GLOBALS['avpr_guard_block'] = true; }
+	if (preg_match('#(^|/)wp-(login|register)\.php$#', $rel) && $action !== 'postpass') { $GLOBALS['avpr_guard_block'] = true; }
 	if (preg_match('#^wp-admin(/|$)#', $rel) && !is_user_logged_in() && !preg_match('#wp-admin/(admin-ajax|admin-post)\.php$#', $rel) && !(defined('DOING_AJAX') && DOING_AJAX)) { $GLOBALS['avpr_guard_block'] = true; }
 }, 1);
 add_action('wp_loaded', function () {

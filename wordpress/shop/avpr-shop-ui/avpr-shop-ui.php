@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -99,6 +99,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .avpr-ac .add:hover,.avpr-bundle .add:hover{filter:brightness(1.12)}.avpr-seg button:hover{color:#14213D}
 .avpr-home .chips a:hover{border-color:var(--avpr-navy)}.avpr-home .vc:hover,.avpr-vols .vol:hover{border-color:#CFC6B4}
 .avpr-enamad{display:flex;justify-content:center;margin:18px 0 4px}.avpr-enamad img{height:110px;width:auto;display:block}
+/* product cards: static, no hover-expand, one price line */
+.wd-product .fade-in-block,.wd-product .wd-more-desc,.wd-product .wd-more-desc-btn,.wd-product .hover-content{display:none!important}
+.wd-hover-base .product-wrapper,.wd-hover-base:hover .product-wrapper{transform:none!important;box-shadow:none!important;margin:0!important}
+.wd-hover-base .wd-bottom-actions,.wd-hover-base .wrapp-swatches{display:none!important}
+.wd-product .product-wrapper{transition:border-color .2s}.wd-product:hover .product-wrapper{border-color:#C9C0AC!important}
+.wd-product .product-image-link img{transition:transform .35s ease}.wd-product:hover .product-image-link img{transform:scale(1.03)}
+.wd-product .avpr-from{font-size:13.5px;color:var(--avpr-muted);font-weight:500}.wd-product .avpr-from .amount{font-size:15.5px;color:var(--avpr-ink);font-weight:700}
+/* desktop main menu: heavier weight + red AVPR separators */
+.whb-header .wd-nav-main>li>a{font-weight:800!important;font-size:15px!important}
+.whb-header .wd-nav-main>li{position:relative}
+.whb-header .wd-nav-main>li+li:before{content:"";position:absolute;inset-inline-start:-1px;top:50%;width:2px;height:14px;margin-top:-7px;border-radius:1px;background:#C80000}
+.whb-header .wd-nav-main{gap:6px}
 /* slider hero */
 .avpr-sl-item{background:var(--avpr-navy)!important;border-radius:26px!important}
 .avpr-sl h2{color:#fff!important;font-weight:900}.avpr-sl p{color:#D9DEEA!important}
@@ -161,6 +173,14 @@ function avpr_ui_sep_logo() {
 	if ($u === '') { $a = get_posts(['post_type' => 'attachment', 'name' => 'saman-bank-logo', 'numberposts' => 1, 'post_status' => 'inherit']); if ($a) $u = (string) wp_get_attachment_url($a[0]->ID); }
 	return $u;
 }
+
+/* ---------- Loop price for variable products: «از … تومان» ---------- */
+add_filter('woocommerce_variable_price_html', function ($html, $product) {
+	if (is_admin() && !wp_doing_ajax()) return $html;
+	if (is_singular('product') && (int) get_queried_object_id() === (int) $product->get_id()) return $html;
+	$min = $product->get_variation_price('min', true);
+	return $min !== '' ? '<span class="avpr-from">از ' . wc_price($min) . '</span>' : $html;
+}, 50, 2);
 
 /* ---------- Persian digits in prices ---------- */
 add_filter('wc_price', function ($html) {

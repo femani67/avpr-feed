@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -77,11 +77,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
  body.avpr-has-bar .wd-sticky-btn,body.avpr-has-bar .wd-toolbar{display:none!important}
  .single-product .product_title{font-size:22px!important}
 }
+/* page title band → light & minimal; hidden where the page has its own heading */
+.page-title{background:transparent!important;padding:18px 0 6px!important}.page-title:before,.page-title .wd-page-title-bg{display:none!important}
+.page-title .entry-title,.page-title .title{color:var(--avpr-ink)!important;font-size:24px!important;font-weight:900!important}
+.page-title .breadcrumbs,.page-title .breadcrumbs a,.page-title .wd-breadcrumbs a,.page-title .wd-breadcrumbs{color:var(--avpr-muted)!important;font-size:13px}
+.home .page-title,.page-id-15655 .page-title{display:none!important}
+.avpr-ed-page .summary-inner>.price{display:none!important}
+.avpr-ac a.added_to_cart{display:none!important}
 /* slider hero */
 .avpr-sl-item{background:var(--avpr-navy)!important;border-radius:26px!important}
 .avpr-sl h2{color:#fff!important;font-weight:900}.avpr-sl p{color:#D9DEEA!important}
 .avpr-sl .b{background:rgba(233,196,106,.18)!important;color:#E9C46A!important;border-radius:20px!important}
-.avpr-sl .btn{background:#fff!important;color:var(--avpr-navy)!important;border-radius:14px!important;min-height:48px;line-height:48px!important;padding:0 26px!important}
+.avpr-sl .avpr-sl-item .btn,.avpr-sl .btn{background:#fff!important;color:var(--avpr-navy)!important;border-radius:14px!important;min-height:48px;line-height:48px!important;padding:0 26px!important}
 .avpr-sl-item img{box-shadow:none!important;border-radius:18px!important}
 /* checkout */
 .avpr-steps{list-style:none;margin:0 0 22px!important;padding:0!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}
@@ -119,8 +126,8 @@ if(form){var sel=form.querySelector('select[name^="attribute_"]');var data=[];tr
    b.innerHTML='<span class="dot"></span><span class="tx"><b>'+o.text+'</b><span>'+(sub[o.value]||'')+'</span></span><span class="pr">'+money(v.display_price)+' <small>تومان</small></span>';
    b.onclick=function(){pick(o.value)};box.appendChild(b);buttons.push(b)});
   function pick(val){sel.value=val;if(window.jQuery)jQuery(sel).trigger('change');else sel.dispatchEvent(new Event('change',{bubbles:true}));buttons.forEach(function(b){b.setAttribute('aria-checked',b.dataset.val===val?'true':'false')});upd()}
-  var wrap=form.querySelector('.single_variation_wrap')||form.querySelector('table.variations');wrap.parentNode.insertBefore(box,wrap);form.classList.add('avpr-ed-on');
-  var start=sel.value||(buttons.filter(function(b){return b.dataset.val==='pdf'})[0]||buttons[0]||{}).dataset.val;if(start)setTimeout(function(){pick(start)},60);
+  var wrap=form.querySelector('.single_variation_wrap')||form.querySelector('table.variations');wrap.parentNode.insertBefore(box,wrap);form.classList.add('avpr-ed-on');document.body.classList.add('avpr-ed-page');
+  var start=(buttons.filter(function(b){return b.dataset.val==='pdf'})[0]||buttons[0]||{}).dataset.val;if(start)setTimeout(function(){pick(start)},60);
  }}
 function cur(){var on=document.querySelector('.avpr-ed button[aria-checked=true]');var q=document.querySelector('form.cart input.qty');var n=q?Math.max(1,+q.value||1):1;
  if(on)return{label:on.querySelector('.tx b').textContent+(n>1?' × '+fa(n):''),p:on.dataset.price*n};
@@ -249,7 +256,7 @@ add_shortcode('avpr_home', function ($a) {
 <div class="duo">
 <?php if (!empty($bp['pdf'])): $off = $bp['pdf']['reg'] > $bp['pdf']['price'] ? round(100 - $bp['pdf']['price'] * 100 / $bp['pdf']['reg']) : 0; ?>
 <a class="bundle" href="<?php echo esc_url(get_permalink((int) $a['bundle'])); ?>"><span class="st"><?php foreach (array_reverse(array_slice($ids, 0, 3)) as $k => $cid) echo '<img src="' . esc_url(avpr_ui_cover($cid, 'medium')) . '" alt="" style="--k:' . $k . '">'; ?></span>
-<span class="tx"><?php if ($off) echo '<span class="off">' . avpr_ui_fa($off) . '٪ تخفیف</span>'; ?><span class="nm">بستهٔ کامل ۵ جلدی</span><span class="pr">PDF <b><?php echo avpr_ui_toman($bp['pdf']['price']); ?></b><?php if ($off) echo ' <s>' . avpr_ui_toman($bp['pdf']['reg']) . '</s>'; ?><?php if (!empty($bp['print'])) echo ' · چاپی <b>' . avpr_ui_toman($bp['print']['price']) . '</b>'; ?> تومان</span></span></a>
+<span class="tx"><?php if ($off) echo '<span class="off">' . avpr_ui_fa($off) . '٪ تخفیف</span>'; ?><span class="nm">بستهٔ کامل ۵ جلدی</span><span class="pr"><bdi>PDF</bdi> <b><?php echo avpr_ui_toman($bp['pdf']['price']); ?></b><?php if ($off) echo ' <s>' . avpr_ui_toman($bp['pdf']['reg']) . '</s>'; ?><?php if (!empty($bp['print'])) echo ' · چاپی <b>' . avpr_ui_toman($bp['print']['price']) . '</b>'; ?> تومان</span></span></a>
 <?php endif; if ($app): ?>
 <a class="app" href="<?php echo esc_url($app->get_permalink()); ?>"><img src="<?php echo esc_url(avpr_ui_cover($app->get_id(), 'medium')); ?>" alt="<?php echo esc_attr($app->get_name()); ?>" loading="lazy"><span class="tx"><span class="nm"><?php echo esc_html(avpr_ui_short($app->get_id())); ?></span><span class="pr"><b><?php echo avpr_ui_toman($app->get_price()); ?></b> تومان</span></span></a>
 <?php endif; ?>

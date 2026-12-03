@@ -161,6 +161,10 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ?>
 <style id="avpr-kit-footer">
 footer.footer .avpr-frow{row-gap:34px;padding-bottom:6px}
+footer.footer a{transition:color .15s}
+footer.footer a:not(.avpr-btn):hover,footer.footer a:not(.avpr-btn):focus-visible,footer.footer li:hover>a{color:#fff!important;text-decoration:underline;text-decoration-color:#C80000;text-decoration-thickness:2px;text-underline-offset:6px}
+footer.footer .social .body a:hover{color:#fff!important;border-color:#fff!important;background:rgba(255,255,255,.08)!important;text-decoration:none}
+footer.footer .avpr-btn:hover{filter:brightness(1.1)}
 footer.footer .avpr-frow .footer_title{margin-bottom:18px}
 footer.footer .avpr-frow .aboutUs p{margin-bottom:0}
 footer.footer .avpr-frow .enamad{margin-top:22px!important}

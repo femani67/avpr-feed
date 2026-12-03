@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -138,6 +138,14 @@ if(btn){bar=document.createElement('div');bar.className='avpr-bar';bar.innerHTML
  document.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('input.qty'))upd()});upd()}
 })();</script>
 <?php });
+
+/* ---------- SEP/Saman logo: gateway setting, else the media file «saman-bank-logo» ---------- */
+function avpr_ui_sep_logo() {
+	static $u = null; if ($u !== null) return $u;
+	$u = trim((string) (get_option('woocommerce_avpr_sep_settings', [])['logo'] ?? ''));
+	if ($u === '') { $a = get_posts(['post_type' => 'attachment', 'name' => 'saman-bank-logo', 'numberposts' => 1, 'post_status' => 'inherit']); if ($a) $u = (string) wp_get_attachment_url($a[0]->ID); }
+	return $u;
+}
 
 /* ---------- Shared bits for shortcodes ---------- */
 function avpr_ui_cover($id, $size = 'medium_large') { return get_the_post_thumbnail_url($id, $size) ?: wc_placeholder_img_src(); }
@@ -298,13 +306,13 @@ add_action('woocommerce_before_checkout_billing_form', function () {
 add_filter('woocommerce_gateway_icon', function ($icon, $id) {
 	if ($id === 'avpr_c2c') return '<span class="avpr-pm-ic">' . avpr_ui_icon('card') . '</span>';
 	if ($id === 'avpr_sep') {
-		$logo = trim((string) (get_option('woocommerce_avpr_sep_settings', [])['logo'] ?? ''));
+		$logo = trim((string) avpr_ui_sep_logo());
 		return '<span class="avpr-pm-ic">' . ($logo ? '<img class="avpr-sep-logo" src="' . esc_url($logo) . '" alt="درگاه پرداخت سپ">' : avpr_ui_icon('shield')) . '</span>';
 	}
 	return $icon;
 }, 10, 2);
 add_action('woocommerce_review_order_after_submit', function () {
-	$logo = trim((string) (get_option('woocommerce_avpr_sep_settings', [])['logo'] ?? ''));
+	$logo = trim((string) avpr_ui_sep_logo());
 	echo '<p class="avpr-secure">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="درگاه پرداخت سپ">' : avpr_ui_icon('lock')) . '<span>پرداخت در صفحهٔ امن بانک سامان انجام می‌شود و اطلاعات کارت شما به فروشگاه نمی‌رسد.</span></p>';
 });
 /* Online payment first and pre-selected (only when the customer hasn't picked one yet). */

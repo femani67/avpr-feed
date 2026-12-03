@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Guard – امنیت و ورود اختصاصی
  * Description: نشانی ورود اختصاصی (به‌جای wp-login.php) با صفحهٔ ورود هم‌شکل سایت، بستن wp-login.php و wp-admin برای مهمان‌ها، محدودیت تلاش ورود، بستن XML-RPC و شمارش کاربران، هدرهای امنیتی، و پنهان‌کردن مسیرهای wp-content / wp-includes در کد صفحه. اضطراری: اگر به پنل دسترسی نداشتید، پوشهٔ این افزونه را از مدیریت فایل هاست تغییر نام دهید تا ورود پیش‌فرض برگردد.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -61,10 +61,10 @@ add_action('login_enqueue_scripts', function () {
 	if ($fontDir) foreach (['Regular' => 400, 'Medium' => 500, 'Bold' => 700, 'Black' => 900] as $n => $w) $css .= "@font-face{font-family:'Farhang';src:url('{$fontDir}Farhang-$n.woff2') format('woff2');font-weight:$w;font-display:swap}";
 	$css .= "
 	body.login{background:#F7F5F0!important;font-family:'Farhang',Tahoma,sans-serif!important;color:#14213D;display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
-	body.login *{font-family:'Farhang',Tahoma,sans-serif!important}
+	body.login :not(.dashicons):not([class*=dashicons]){font-family:'Farhang',Tahoma,sans-serif!important}
 	#login{width:380px;max-width:calc(100% - 32px);padding:0;margin:0 auto}
 	.login h1{margin-bottom:22px}
-	body.login h1 a{background:url('" . esc_url($logo) . "') center/contain no-repeat!important;width:220px!important;height:56px!important;margin:0 auto!important}
+	body.login h1 a{background:url('" . esc_url($logo) . "') center/82% auto no-repeat!important;" . ($isShop ? '' : 'background-color:#1F3563!important;border-radius:18px;') . "width:260px!important;height:74px!important;margin:0 auto!important}
 	.login form{background:#fff;border:1px solid #ECE6DA;border-radius:24px;box-shadow:0 18px 50px rgba(20,33,61,.08);padding:28px 26px 24px;margin-top:0}
 	.login form:before{content:'ورود به پنل مدیریت';display:block;font-size:20px;font-weight:900;margin-bottom:18px;color:#14213D}
 	.login label{font-size:14px;font-weight:500;color:#14213D}

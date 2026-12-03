@@ -194,6 +194,7 @@ row.innerHTML='';row.classList.add('avpr-frow');[c1,c2,c3,c4].forEach(function(c
     static function verification() {
         if (!is_front_page()) return;
         echo '<meta name="platform-verification" content="acgmkvfytq" />' . "\n";
+        echo '<meta name="google-site-verification" content="qyNUNJGy8pcw_HV8ZJSBUoqh_OqrFgoCa9uAZKHd9CQ" />' . "\n";
     }
 
     /* ---------- 4) Farhang typeface + article spacing ---------- */

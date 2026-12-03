@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -81,7 +81,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .page-title{background:transparent!important;padding:18px 0 6px!important}.page-title:before,.page-title .wd-page-title-bg{display:none!important}
 .page-title .entry-title,.page-title .title{color:var(--avpr-ink)!important;font-size:24px!important;font-weight:900!important}
 .page-title .breadcrumbs,.page-title .breadcrumbs a,.page-title .wd-breadcrumbs a,.page-title .wd-breadcrumbs{color:var(--avpr-muted)!important;font-size:13px}
-.home .page-title,.page-id-15655 .page-title{display:none!important}
+.home .page-title,.page-id-15655 .page-title,.woocommerce-cart .page-title,.woocommerce-checkout .page-title{display:none!important}
 .avpr-ed-page .summary-inner>.price{display:none!important}
 .avpr-ac a.added_to_cart{display:none!important}
 /* slider hero */

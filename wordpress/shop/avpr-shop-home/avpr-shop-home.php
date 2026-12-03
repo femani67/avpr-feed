@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR صفحهٔ اول فروشگاه
  * Description: اسلایدر قابل مدیریت صفحهٔ اول فروشگاه (منوی «اسلایدهای فروشگاه»)، و نمایش جداگانهٔ قیمت هر نوع نسخه (مثلاً PDF و چاپی) به‌جای بازهٔ قیمت.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -144,3 +144,16 @@ add_action('wp_footer', function () {
 function hint(inp){var v=(inp.value||'').trim(),at=v.lastIndexOf('@'),box=inp.parentNode.querySelector('.avpr-mail-hint');if(!box){box=document.createElement('div');box.className='avpr-mail-hint';box.style.cssText='margin-top:6px;font-size:13px;color:#c8102e';inp.parentNode.appendChild(box)}box.innerHTML='';if(at<1)return;var dom=v.slice(at+1).toLowerCase();if(D[dom]){var s=v.slice(0,at+1)+D[dom];box.innerHTML='منظورتان <a href="#" style="font-weight:700;direction:ltr;unicode-bidi:embed">'+s+'</a> بود؟';box.querySelector('a').onclick=function(e){e.preventDefault();inp.value=s;inp.dispatchEvent(new Event('change',{bubbles:true}));box.innerHTML=''}}}
 document.addEventListener('input',function(e){if(e.target&&e.target.type==='email')hint(e.target)});document.addEventListener('blur',function(e){if(e.target&&e.target.type==='email')hint(e.target)},true);})();</script>
 <?php });
+
+/* ---------- Farhang font (same as avpr.ir), via WoodMart font variables ---------- */
+add_action('wp_head', function () {
+	$u = plugin_dir_url(__FILE__) . 'fonts/';
+	$w = ['Light' => 300, 'Regular' => 400, 'Medium' => 500, 'DemiBold' => 600, 'Bold' => 700, 'ExtraBold' => 800, 'Black' => 900];
+	$css = '';
+	foreach ($w as $n => $wt) $css .= "@font-face{font-family:'Farhang';src:url('" . esc_url($u . "Farhang-$n.woff2?v=1") . "') format('woff2');font-weight:$wt;font-style:normal;font-display:swap}";
+	$f = "'Farhang',Tahoma,sans-serif";
+	$css .= ":root{--wd-text-font:$f;--wd-title-font:$f;--wd-entities-title-font:$f;--wd-alternative-font:$f;--wd-header-el-font:$f;--wd-widget-title-font:$f;--wd-nav-font:$f;--wd-btn-font:$f}"
+		. "body,button,input,select,textarea,.wd-nav,.woodmart-title-container,.title,.wd-entities-title,.price,.amount,.btn,.button,h1,h2,h3,h4,h5,h6{font-family:$f}"
+		. "h1,h2,h3,.title,.wd-entities-title,.woodmart-title-container{font-weight:800}";
+	echo "<link rel='preload' href='" . esc_url($u . 'Farhang-Regular.woff2?v=1') . "' as='font' type='font/woff2' crossorigin>\n<style id='avpr-farhang'>$css</style>\n";
+}, 99);

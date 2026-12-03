@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.0.3
+ * Version: 1.1.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -84,6 +84,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .home .page-title,.page-id-15655 .page-title,.woocommerce-cart .page-title,.woocommerce-checkout .page-title{display:none!important}
 .avpr-ed-page .summary-inner>.price{display:none!important}
 .avpr-ac a.added_to_cart{display:none!important}
+/* header cart: icon + count only */
+.whb-header .wd-header-cart .wd-tools-text,.whb-header .wd-header-cart .wd-cart-subtotal{display:none!important}
+/* hover & active states: menus, mobile nav, account nav, header icons, footer links */
+.wd-nav>li>a,.mobile-nav .wd-nav-mobile>li>a,.wd-nav-mobile li>a,.woocommerce-MyAccount-navigation li a,.wd-sub-menu li a{border-radius:12px;transition:background-color .15s,color .15s}
+.wd-nav>li>a:hover,.wd-nav-mobile li>a:hover,.wd-sub-menu li a:hover,.woocommerce-MyAccount-navigation li a:hover{background:#EEF2F8!important;color:var(--avpr-navy)!important}
+.wd-nav>li.current-menu-item>a,.wd-nav-mobile li.current-menu-item>a,.woocommerce-MyAccount-navigation li.is-active a,.wd-nav>li>a:active,.wd-nav-mobile li>a:active{background:var(--avpr-navy)!important;color:#fff!important}
+.mobile-nav .wd-nav-mobile>li{border:0!important;margin:2px 10px}.mobile-nav .wd-nav-mobile>li>a{min-height:48px;padding:0 14px!important;font-size:15px!important;font-weight:500}
+.mobile-nav .wd-nav-mob-tab>li>a{min-height:48px}.mobile-nav .wd-nav-mob-tab>li.wd-active>a{color:var(--avpr-navy)!important;font-weight:700}
+.mobile-nav .wd-nav-mob-tab>li>a:hover{background:#EEF2F8}
+.whb-header .wd-tools-element>a{border-radius:12px;transition:background-color .15s}.whb-header .wd-tools-element>a:hover{background:#ECE6DA}
+.whb-header .wd-tools-element>a:active{background:#E4DED2}
+.wd-footer a:hover,footer a:hover{color:var(--avpr-navy)!important;text-decoration:underline}
+.avpr-ac .add:hover,.avpr-bundle .add:hover{filter:brightness(1.12)}.avpr-seg button:hover{color:#14213D}
+.avpr-home .chips a:hover{border-color:var(--avpr-navy)}.avpr-home .vc:hover,.avpr-vols .vol:hover{border-color:#CFC6B4}
+.avpr-enamad{display:flex;justify-content:center;margin:18px 0 4px}.avpr-enamad img{height:110px;width:auto;display:block}
 /* slider hero */
 .avpr-sl-item{background:var(--avpr-navy)!important;border-radius:26px!important}
 .avpr-sl h2{color:#fff!important;font-weight:900}.avpr-sl p{color:#D9DEEA!important}
@@ -146,6 +161,21 @@ function avpr_ui_sep_logo() {
 	if ($u === '') { $a = get_posts(['post_type' => 'attachment', 'name' => 'saman-bank-logo', 'numberposts' => 1, 'post_status' => 'inherit']); if ($a) $u = (string) wp_get_attachment_url($a[0]->ID); }
 	return $u;
 }
+
+/* ---------- Persian digits in prices ---------- */
+add_filter('wc_price', function ($html) {
+	if (is_admin() && !wp_doing_ajax()) return $html;
+	return preg_replace_callback('/>([^<]*)</u', function ($m) { return '>' . str_replace(',', '٬', avpr_ui_fa($m[1])) . '<'; }, $html);
+}, 20);
+
+/* ---------- Enamad trust seal in the shop footer ---------- */
+add_action('wp_footer', function () {
+	if (is_admin()) return; ?>
+<template id="avpr-enamad-tpl"><div class="avpr-enamad"><a referrerpolicy="origin" target="_blank" rel="noopener" href="https://trustseal.enamad.ir/?id=8669471&amp;Code=10Y6M67fdeZToHjQ7L8QPuD8tycg1ben"><img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8669471&amp;Code=10Y6M67fdeZToHjQ7L8QPuD8tycg1ben" alt="نماد اعتماد الکترونیکی" style="cursor:pointer" code="10Y6M67fdeZToHjQ7L8QPuD8tycg1ben"></a></div></template>
+<script>(function(){var f=document.querySelector('.wd-copyrights, .copyrights-wrapper, footer.footer-container, .footer-container');if(!f||document.querySelector('.avpr-enamad'))return;var n=document.getElementById('avpr-enamad-tpl').content.cloneNode(true);f.parentNode.insertBefore(n,f);
+var im=document.querySelector('.avpr-enamad img');function fb(){if(im.naturalWidth)return;var a=im.closest('a');if(a.dataset.fb)return;a.dataset.fb=1;im.style.display='none';a.style.cssText='display:inline-flex;align-items:center;gap:8px;border:1px solid #E4DED2;border-radius:12px;padding:8px 14px;font-size:13.5px;color:#14213D;background:#fff';a.insertAdjacentHTML('beforeend','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B45" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>نماد اعتماد الکترونیکی')}
+if(im.complete)fb();else{im.addEventListener('error',fb);im.addEventListener('load',fb)}setTimeout(fb,6000)})();</script>
+<?php }, 30);
 
 /* ---------- Shared bits for shortcodes ---------- */
 function avpr_ui_cover($id, $size = 'medium_large') { return get_the_post_thumbnail_url($id, $size) ?: wc_placeholder_img_src(); }

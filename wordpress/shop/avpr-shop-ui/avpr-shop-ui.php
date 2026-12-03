@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -102,7 +102,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 /* product cards: static, no hover-expand, one price line */
 .wd-product .fade-in-block,.wd-product .wd-more-desc,.wd-product .wd-more-desc-btn,.wd-product .hover-content{display:none!important}
 .wd-hover-base .product-wrapper,.wd-hover-base:hover .product-wrapper{transform:none!important;box-shadow:none!important;margin:0!important}
-.wd-hover-base .wd-bottom-actions,.wd-hover-base .wrapp-swatches{display:none!important}
+.wd-hover-base .wd-bottom-actions,.wd-hover-base .wrapp-swatches,.wd-hover-base .content-product-imagin{display:none!important}.wd-hover-base .product-wrapper:before,.wd-hover-base .product-wrapper:after{display:none!important}
 .wd-product .product-wrapper{transition:border-color .2s}.wd-product:hover .product-wrapper{border-color:#C9C0AC!important}
 .wd-product .product-image-link img{transition:transform .35s ease}.wd-product:hover .product-image-link img{transform:scale(1.03)}
 .wd-product .avpr-from{font-size:13.5px;color:var(--avpr-muted);font-weight:500}.wd-product .avpr-from .amount{font-size:15.5px;color:var(--avpr-ink);font-weight:700}

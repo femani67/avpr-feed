@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -165,7 +165,11 @@ function avpr_ui_sep_logo() {
 /* ---------- Persian digits in prices ---------- */
 add_filter('wc_price', function ($html) {
 	if (is_admin() && !wp_doing_ajax()) return $html;
-	return preg_replace_callback('/>([^<]*)</u', function ($m) { return '>' . str_replace(',', '٬', avpr_ui_fa($m[1])) . '<'; }, $html);
+	return preg_replace_callback('/>([^<]*)</u', function ($m) {
+		$parts = preg_split('/(&#?[a-zA-Z0-9]+;)/u', $m[1], -1, PREG_SPLIT_DELIM_CAPTURE);
+		foreach ($parts as $i => $p) if ($i % 2 === 0) $parts[$i] = str_replace(',', '٬', avpr_ui_fa($p));
+		return '>' . implode('', $parts) . '<';
+	}, $html);
 }, 20);
 
 /* ---------- Enamad trust seal in the shop footer ---------- */

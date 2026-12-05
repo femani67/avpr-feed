@@ -240,6 +240,18 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
 }
 .ii{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}.ii.sm{width:13px;height:13px;stroke-width:2.2;vertical-align:-2px}
 .btn .ii{stroke:var(--lapis)}.btn.ghost .ii{stroke:var(--lapis)}.qbok .ii,.cd .n .ii{stroke:currentColor}.pp .ii,.hours .ii{stroke:none;fill:#BFE0FF}.wxdays .pp .ii{stroke:none;fill:#3D7CC9}
+.aqhero{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.aqg{position:relative;width:130px;flex:none}.aqg svg{width:100%;display:block}
+.aqg b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:var(--ink)}
+.aql{font-size:18px;font-weight:900;color:var(--c)}.aqhero p{margin:4px 0 0;font-size:13px;line-height:1.8}
+.aqscale{display:flex;gap:3px;margin:8px 2px}.aqscale span{flex:1;height:6px;border-radius:4px}
+.aqgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.aqgrid div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.aqgrid b{font-family:var(--f-en);font-size:14px}.aqgrid small{font-size:11px;color:var(--muted)}.aqgrid span{font-size:16px;font-weight:800}.aqgrid em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:var(--f-en)}
+.aqh{font-size:13px;color:var(--lapis);margin:14px 0 6px}
+.aqbars{display:flex;align-items:flex-end;gap:3px;height:90px;padding:0 2px;direction:rtl}
+.aqbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.aqbars i{width:100%;border-radius:4px 4px 0 0;display:block}.aqbars span{font-size:9.5px;color:var(--muted);height:14px}
 .hubsec{font-size:13px;font-weight:900;color:var(--muted);margin:14px 4px 8px;display:flex;align-items:center;gap:8px}
 .hubsec::after{content:"";flex:1;height:1px;background:var(--line)}
 .hub{margin-top:0}
@@ -615,6 +627,11 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
         <div class="trio" style="grid-template-columns:1fr"><label class="fld">عنوان<input id="cdT" type="text" placeholder="مثلاً سفر کیش یا جلسهٔ هیئت‌مدیره"></label></div>
         <div class="trio"><label class="fld">روز<input id="cdD" type="text" inputmode="numeric" dir="ltr"></label><label class="fld">ماه<select id="cdM"></select></label><label class="fld">سال<input id="cdY" type="text" inputmode="numeric" dir="ltr"></label></div>
         <div class="acts" style="margin:0 0 10px"><button type="button" class="btn" id="cdAdd">افزودن شمارش معکوس</button></div>
+      </div>
+      <div class="card tool" id="aqCard">
+        <h3>شاخص آلودگی هوا</h3>
+        <label class="fld">شهر<select id="aqCity"></select></label>
+        <div id="aqOut" aria-live="polite"></div>
       </div>
 <div class="card tool" id="ageCard">
         <h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 9 5 9 9s-9 4.5-9 9M16.5 3c0 4.5-9 5-9 9s9 4.5 9 9"/></svg>محاسبهٔ سن و فاصلهٔ دو تاریخ</h3>
@@ -1435,9 +1452,9 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();show(S.tab);renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.4';
+const APP_VER='2.0.5';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
-const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت',''],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
+const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت (آف)','آ'],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
 const shParse=p=>{const a=[];String(p).replace(/(\d+)([DENOFLX])/g,(_,n,k)=>{for(let i=0;i<+n;i++)a.push(k)});return a};
 const shLabel=p=>{const r=[];String(p).replace(/(\d+)([DENOFLX])/g,(_,n,k)=>{r.push(fa(+n)+' '+SHK[k][0])});return r.join(' ')};
@@ -1585,7 +1602,7 @@ function nearPlace(lat,lon){let best=null,bd=1e9;for(const a of AP){const d=hav(
   if(best&&bd<70){const n=(best[7]||best[3]||best[2]).replace(/\s*\(.*\)\s*/,'').trim();return n}return faD(lat.toFixed(2))+'، '+faD(lon.toFixed(2))}
 let PR_LOC=store.get('prLoc',null),GPS_I=-1;
 function locApply(){if(!PR_LOC)return;const e=['موقعیت من: '+PR_LOC.name,PR_LOC.lat,PR_LOC.lon,PR_LOC.tz];if(GPS_I<0){CITIES.push(e);GPS_I=CITIES.length-1}else CITIES[GPS_I]=e;
-  const sel=$('prCity');sel.innerHTML=CITIES.map(([n],k)=>`<option value="${k}">${n}</option>`).join('');sel.value=PR_CITY;const wc=$('wxCity');if(wc){const v=wc.value;wc.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');wc.value=v}}
+  const sel=$('prCity');sel.innerHTML=CITIES.map(([n],k)=>`<option value="${k}">${n}</option>`).join('');sel.value=PR_CITY;['wxCity','aqCity'].forEach(id=>{const wc=$(id);if(wc){const v=wc.value;wc.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');wc.value=v}})}
 function locate(btn){const st=$('prLocMsg');if(!navigator.geolocation){st.textContent='این گوشی یا مرورگر موقعیت‌یابی ندارد.';return}
   st.textContent='در حال پیدا کردن موقعیت…';btn&&(btn.disabled=true);
   navigator.geolocation.getCurrentPosition(p=>{const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);let tz='Asia/Tehran';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
@@ -1674,6 +1691,24 @@ document.addEventListener('wheel',e=>{const h=e.target.closest&&e.target.closest
 (function(){let H=null,x0=0,s0=0,mv=false;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest&&e.target.closest('.wxhero .hours');if(!h)return;H=h;x0=e.clientX;s0=h.scrollLeft;mv=false;h.classList.add('drag')});
  document.addEventListener('pointermove',e=>{if(!H)return;const d=e.clientX-x0;if(Math.abs(d)>3)mv=true;H.scrollLeft=s0-d});
  document.addEventListener('pointerup',()=>{if(H){H.classList.remove('drag');H=null}})})();
+/* ---- air quality (Copernicus CAMS via Open-Meteo, US EPA AQI) ---- */
+const AQC=[[50,'پاک','#2E9E5B','کیفیت هوا مطلوب است؛ فعالیت در فضای باز برای همه بی‌خطر است.'],[100,'قابل قبول','#D4A51C','برای بیشتر افراد مناسب است؛ افراد بسیار حساس فعالیت طولانی در بیرون را کم کنند.'],[150,'ناسالم برای گروه‌های حساس','#E8761E','کودکان، سالمندان و بیماران قلبی و تنفسی فعالیت بیرون را کم کنند.'],[200,'ناسالم','#D7372B','همه فعالیت سنگین در فضای باز را کم کنند؛ گروه‌های حساس بیرون نروند.'],[300,'بسیار ناسالم','#8F3F97','همه از فعالیت در فضای باز پرهیز کنند؛ ماسک مناسب استفاده شود.'],[1e9,'خطرناک','#7E0023','وضعیت اضطراری؛ همه در خانه بمانند و پنجره‌ها را ببندند.']];
+const aqCat=v=>AQC.find(c=>v<=c[0]);
+async function aqFetch(lat,lon){const ok=j=>j&&j.current&&j.current.us_aqi!=null;
+  try{const r=await tfetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide,dust&hourly=us_aqi&timezone=auto&forecast_days=3`,7000);if(r.ok){const j=await r.json();if(ok(j))return j}}catch(e){}
+  const r2=await tfetch(`${WXP}?t=aq&lat=${lat}&lon=${lon}`,12000);const j2=await r2.json();if(!ok(j2))throw 0;return j2}
+async function aqRender(){const sel=$('aqCity');const c=CITIES[+sel.value]||CITIES[0];store.set('aqCity',+sel.value);const o=$('aqOut');o.innerHTML='<p class="hint">در حال دریافت…</p>';
+  try{const j=await aqFetch(c[1],c[2]),x=j.current,v=Math.round(x.us_aqi),k=aqCat(v),pct=Math.min(100,v/300*100);
+    const P=[['PM2.5','ذرات معلق ریز',x.pm2_5,'µg/m³'],['PM10','ذرات معلق درشت',x.pm10,'µg/m³'],['O₃','ازن',x.ozone,'µg/m³'],['NO₂','دی‌اکسید نیتروژن',x.nitrogen_dioxide,'µg/m³'],['SO₂','دی‌اکسید گوگرد',x.sulphur_dioxide,'µg/m³'],['CO','مونوکسید کربن',x.carbon_monoxide,'µg/m³'],['گرد و غبار','',x.dust,'µg/m³']].filter(p=>p[2]!=null);
+    let bars='';if(j.hourly&&j.hourly.time){const nowS=new Date(Date.now()+(j.utc_offset_seconds||0)*1000).toISOString().slice(0,13);let i0=j.hourly.time.findIndex(t=>t.slice(0,13)>=nowS);if(i0<0)i0=0;
+      for(let i=i0;i<Math.min(j.hourly.time.length,i0+48);i+=2){const hv=j.hourly.us_aqi[i];if(hv==null)continue;const kk=aqCat(hv);bars+=`<div title="${faD(Math.round(hv))}"><i style="height:${Math.max(6,Math.min(100,hv/300*100))}%;background:${kk[2]}"></i><span>${(i-i0)%12===0?faD(j.hourly.time[i].slice(11,13)):''}</span></div>`}}
+    o.innerHTML=`<div class="aqhero" style="--c:${k[2]}"><div class="aqg"><svg viewBox="0 0 120 70"><path d="M10 64a50 50 0 0 1 100 0" fill="none" stroke="#E6DCCB" stroke-width="12" stroke-linecap="round"/><path d="M10 64a50 50 0 0 1 100 0" fill="none" stroke="${k[2]}" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/></svg><b>${faD(v)}</b></div><div><div class="aql">${k[1]}</div><p>${k[3]}</p></div></div>
+    <div class="aqscale">${AQC.map(q=>`<span style="background:${q[2]}"></span>`).join('')}</div>
+    <div class="aqgrid">${P.map(p=>`<div><b>${p[0]}</b><small>${p[1]}</small><span>${faD(Math.round(p[2]))} <em>${p[3]}</em></span></div>`).join('')}</div>
+    ${bars?`<h4 class="aqh">پیش‌بینی شاخص در ۴۸ ساعت آینده</h4><div class="aqbars">${bars}</div>`:''}
+    <p class="hint">شاخص به مقیاس AQI آمریکا (EPA) است. منبع: سرویس پایش جو اروپا (کوپرنیکوس، CAMS) که از داده‌های ماهواره و مدل جوی به‌دست می‌آید و مستقل از سازمان‌های داخلی است؛ پس ممکن است با عدد ایستگاه محلهٔ شما کمی فرق داشته باشد.</p>`}
+  catch(e){o.innerHTML='<p class="hint">داده دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p>'}}
+
 /* ---- tools hub with sections ---- */
 (function(){try{
 const V=$('v-more');if(!V)return;
@@ -1681,7 +1716,7 @@ const gt=document.querySelector('#v-search .card.goto');if(gt){gt.hidden=false;V
 const cards=[...V.querySelectorAll(':scope > .card')].filter(c=>c.id!=='acctCard');
 const byTitle=t=>cards.filter(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim().startsWith(t)});
 const IC={pr:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z"/>',
- qb:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',zk:'<rect x="6" y="3" width="12" height="18" rx="4"/><rect x="9" y="6" width="6" height="4" rx="1"/><circle cx="12" cy="15" r="2"/>',
+ aq:'<path d="M4 9h11a3 3 0 1 0-3-3M4 13h15a3 3 0 1 1-3 3M4 17h7"/>',qb:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',zk:'<rect x="6" y="3" width="12" height="18" rx="4"/><rect x="9" y="6" width="6" height="4" rx="1"/><circle cx="12" cy="15" r="2"/>',
  qz:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M9 15l2 2 4-4"/>',
  cv:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>',go:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 3v4M16 3v4M10 15h6M14 13l2 2-2 2"/>',
  tz:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',sh:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
@@ -1690,7 +1725,7 @@ const IC={pr:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path
  age:'<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 9 5 9 9s-9 4.5-9 9M16.5 3c0 4.5-9 5-9 9s9 4.5 9 9"/>',nr:'<circle cx="12" cy="13" r="3.5"/><path d="M12 5.5v1.5M12 19v1.5M5.4 7.4l1 1M17.6 17.6l1 1M3.5 13H5M19 13h1.5M5.4 18.6l1-1M17.6 8.4l1-1"/>',
  cd:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>',rem:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',bm:'<path d="M7 3.5h10v17l-5-3.5-5 3.5z"/>',
  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',ab:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'};
-const SEC=[['هوانوردی و سفر',[['ap','فرودگاه‌ها',byTitle('کد فرودگاه'),'فرودگاه کد iata icao metar متار airport'],['wx','آب‌وهوا',byTitle('آب‌وهوا'),'آب و هوا هوا دما weather'],['tz','ساعت جهانی و تبدیل ساعت',byTitle('تبدیل ساعت'),'ساعت جهانی تبدیل ساعت utc زولو time']]],
+const SEC=[['هوانوردی و سفر',[['ap','فرودگاه‌ها',byTitle('کد فرودگاه'),'فرودگاه کد iata icao metar متار airport'],['wx','آب‌وهوا',byTitle('آب‌وهوا'),'آب و هوا هوا دما weather'],['aq','آلودگی هوا',byTitle('شاخص آلودگی'),'آلودگی هوا شاخص aqi pm2.5 ریزگرد غبار'],['tz','ساعت جهانی و تبدیل ساعت',byTitle('تبدیل ساعت'),'ساعت جهانی تبدیل ساعت utc زولو time']]],
  ['کار و برنامه‌ریزی',[['sh','شیفت‌کاری',byTitle('شیفت'),'شیفت آف روزکار شبکار عصرکار'],['nt','یادداشت و یادآور',byTitle('یادداشت'),'یادداشت یادآور note'],['cd','شمارش معکوس',byTitle('شمارش معکوس'),'شمارش معکوس روز مانده countdown'],['bm','روزهای نشان‌شده',byTitle('روزهای نشان'),'نشان نشانک bookmark'],['rem','یادآوری مناسبت‌ها',[...byTitle('یادآورها'),...byTitle('یادآوری مناسبت')],'یادآوری مناسبت اعلان']]],
  ['اوقات و مذهبی',[['pr','اوقات شرعی و اذان',byTitle('اوقات شرعی'),'اوقات شرعی اذان نماز موقعیت gps'],['qb','قبله‌نما',byTitle('قبله‌نما'),'قبله قبله نما قطب نما'],['zk','ذکرشمار',byTitle('ذکرشمار'),'ذکر ذکرشمار تسبیح'],['qz','نماز و روزهٔ قضا',byTitle('نماز و روزهٔ قضا'),'قضا نماز قضا روزه']]],
  ['تاریخ و تقویم',[['cv','تبدیل تاریخ',byTitle('تبدیل تاریخ'),'تبدیل تاریخ میلادی قمری'],['go','برو به تاریخ',byTitle('برو به تاریخ'),'برو به تاریخ پرش'],['age','محاسبهٔ سن',byTitle('محاسبهٔ سن'),'سن فاصله دو تاریخ'],['nr','تحویل سال',byTitle('لحظهٔ تحویل'),'تحویل سال نوروز']]],
@@ -1706,7 +1741,7 @@ const acct=$('acctCard');V.insertBefore(head,acct?acct.nextSibling:V.firstChild)
 let cur=-1;
 function hubShow(i,push){cur=i;const inPage=i>=0;hub.hidden=inPage;head.hidden=!inPage;if(acct)acct.hidden=inPage;V.classList.toggle('inpage',inPage);
   cards.forEach(c=>c.hidden=true);if(inPage){const g=G[i];g.c.forEach(c=>c.hidden=false);$('pgTitle').textContent=g.t;
-    if(g.k==='wx'&&!hubShow.wx){hubShow.wx=1;try{wxRender()}catch(e){}}if(g.k==='qb')qbUpdate();if(g.k==='cd')cdRender();if(g.k==='nt')try{ntUp()}catch(e){}
+    if(g.k==='wx'&&!hubShow.wx){hubShow.wx=1;try{wxRender()}catch(e){}}if(g.k==='aq'&&!hubShow.aq){hubShow.aq=1;try{aqRender()}catch(e){}}if(g.k==='qb')qbUpdate();if(g.k==='cd')cdRender();if(g.k==='nt')try{ntUp()}catch(e){}
     if(push)try{history.pushState({hub:i},'')}catch(e){}}window.scrollTo(0,0)}
 window.hubShow=hubShow;window.hubOpen=k=>{const i=G.findIndex(g=>g.k===k);if(i<0)return;if(S.tab!=='more')show('more');hubShow(i,true)};
 window.HUB_G=G;window.HUB_IC=IC;
@@ -1720,7 +1755,7 @@ const q=$('q');if(q){q.placeholder='جستجو در مناسبت‌ها و اب�
   const nrm2=s=>String(s||'').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ');
   const btn=g=>`<button type="button" data-k="${g.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[g.k]||IC.set}</svg>${g.t}</button>`;
   const draw=()=>{const v=nrm2(q.value.trim());let L;
-    if(!v){L=['pr','sh','wx','qb','cd','ap'].map(k=>G.find(g=>g.k===k)).filter(Boolean);box.innerHTML='<span class="lbl">دسترسی سریع</span>'+L.map(btn).join('')}
+    if(!v){L=['pr','sh','wx','aq','qb','ap'].map(k=>G.find(g=>g.k===k)).filter(Boolean);box.innerHTML='<span class="lbl">دسترسی سریع</span>'+L.map(btn).join('')}
     else{L=G.filter(g=>nrm2(g.t+' '+g.kw).includes(v));box.innerHTML=L.length?'<span class="lbl">ابزارها</span>'+L.map(btn).join(''):''}
     box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>hubOpen(b.dataset.k))};
   q.addEventListener('input',draw);draw()}
@@ -1734,6 +1769,7 @@ const q=$('q');if(q){q.placeholder='جستجو در مناسبت‌ها و اب�
   const sel=$('prCity');if(sel&&!$('prLocBtn')){const w=document.createElement('div');w.innerHTML='<div class="acts" style="margin:4px 0"><button type="button" class="btn ghost locbtn" id="prLocBtn"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>اوقات شرعی بر اساس موقعیت من</button></div><p class="hint" id="prLocMsg" style="margin:0 0 6px"></p>';sel.closest('label').after(w);$('prLocBtn').onclick=()=>locate($('prLocBtn'))}
   sel&&sel.addEventListener('change',()=>{setTimeout(()=>{try{renderSunArc();qbUpdate()}catch(e){}},0)});
   $('qbStart').onclick=qbStart;qbUpdate();
+  {const ac=$('aqCity');ac.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');ac.value=Math.min(store.get('aqCity',PR_CITY),CITIES.length-1);ac.onchange=aqRender}
   zkLists();
   const td=todayIso();if(ZS.day!==td){ZS.day=td;ZS.total=0}
   $('zkName').onchange=()=>{const v=$('zkName').value;

@@ -137,6 +137,9 @@ main{padding-top:14px}
 .cell{aspect-ratio:1/1.05;max-width:100%;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-variant-numeric:tabular-nums}
 .cell .n{font-weight:700;font-size:17px;line-height:1.15}
 .cell .g{font-family:var(--f-en);font-size:10px;color:var(--muted);line-height:1.2}
+.cell .sb{display:flex;gap:7px;align-items:baseline;line-height:1.2}
+.cell .h{font-size:10.5px;color:#2E8A6E;font-weight:600}
+.cell .h.h1{color:#fff;background:#2E8A6E;border-radius:4px;padding:0 3px}
 .cell.hol .n{color:var(--red)}
 .cell.av{border-color:var(--gold);background:var(--gold-soft)}
 .cell.sel{outline:2px solid var(--lapis);outline-offset:-2px}
@@ -1004,7 +1007,7 @@ function renderMonth(){setNote('mNote',S.y);const m=S.m,f=DAYS[MS[m]],l=DAYS[MS[
   $('mHij').textContent=HM[f.hj[1]-1]+' – '+HM[l.hj[1]-1]+' '+fa(l.hj[2])+(S.y!==Y_OFF?' (پیش‌بینی)':'');
   let h=WDS.map((w,k)=>`<div class="wdh${k===6?' fri':''}">${w}</div>`).join('');for(let k=0;k<f.col;k++)h+='<div></div>';
   for(let i=MS[m];i<MS[m]+ML[m];i++){const D=DAYS[i];const other=D.ev.some(e=>!e.a);
-    h+=`<button type="button" class="cell${hol(D)?' hol':''}${D.av?' av':''}${i===S.i?' sel':''}${isToday(D)?' now':''}${S.avOnly&&!D.av?' dim':''}" data-i="${S.y}:${i}" aria-label="${fa(D.d)} ${PM[m]}${D.av?'، مناسبت هوانوردی':''}"><span class="n">${fa(D.d)}</span><span class="g">${D.g.getUTCDate()}</span><span class="dots">${other&&!S.avOnly?'<i></i>':''}${typeof noteDot==='function'?noteDot(D):''}</span>${typeof shiftBadge==='function'?shiftBadge(D):''}</button>`}
+    h+=`<button type="button" class="cell${hol(D)?' hol':''}${D.av?' av':''}${i===S.i?' sel':''}${isToday(D)?' now':''}${S.avOnly&&!D.av?' dim':''}" data-i="${S.y}:${i}" aria-label="${fa(D.d)} ${PM[m]}${D.av?'، مناسبت هوانوردی':''}"><span class="n">${fa(D.d)}</span><span class="sb"><span class="h${D.hj&&D.hj[0]===1?' h1':''}">${D.hj?fa(D.hj[0]):''}</span><span class="g">${D.g.getUTCDate()}</span></span><span class="dots">${other&&!S.avOnly?'<i></i>':''}${typeof noteDot==='function'?noteDot(D):''}</span>${typeof shiftBadge==='function'?shiftBadge(D):''}</button>`}
   $('mGrid').innerHTML=h;$('avOnly').setAttribute('aria-pressed',S.avOnly);
   const rows=DAYS.slice(MS[m],MS[m]+ML[m]).filter(D=>S.avOnly?D.av:D.ev.length);
   $('mList').innerHTML=rows.length?rows.map(D=>rowHTML(D,S.avOnly?{only:e=>e.a}:{})).join(''):'<div class="empty">در این ماه مناسبت هوانوردی ثبت نشده است.</div>';
@@ -1452,7 +1455,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();show(S.tab);renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.5';
+const APP_VER='2.0.6';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت (آف)','آ'],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];

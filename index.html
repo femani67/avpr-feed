@@ -188,11 +188,21 @@ nav.tabs button[aria-selected="true"] svg{color:var(--gold)}
 .shchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .shchip i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .shchip small{font-weight:400;color:var(--muted);font-size:11.5px}
-.sk-D{--c:#D89A0B}.sk-E{--c:#E0702A}.sk-N{--c:#4B57C4}.sk-O{--c:#8A94A6}.sk-F{--c:#C0392B}.sk-L{--c:#2E9E6A}
+.sk-D{--c:#D89A0B}.sk-E{--c:#E0702A}.sk-N{--c:#4B57C4}.sk-O{--c:#8A94A6}.sk-F{--c:#C0392B}.sk-L{--c:#2E9E6A}.sk-X{--c:#8E44AD}
 .shchip i,.shb{background:var(--c)}
 .shb{position:absolute;top:2px;left:2px;min-width:12px;height:12px;border-radius:4px;color:#fff;font-size:8.5px;font-weight:700;line-height:12.5px;text-align:center;padding:0 1px}
 .cell:has(.shb){box-shadow:inset 0 -3px 0 var(--shc,transparent)}
 .cell .dots i.nt{background:#2E9E6A;opacity:1}
+.hub[hidden],.pghead[hidden]{display:none!important}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+.hub button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;min-height:92px;line-height:1.35}
+.hub button svg{width:30px;height:30px;stroke:var(--lapis);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hub button:active{transform:scale(.97)}
+.pghead{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.pghead button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pghead b{font-size:18px}
+#v-more.inpage .card.tool>h3:first-child{display:none}
+
 .notes{display:flex;flex-direction:column;gap:6px}
 .notes .nt{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
 .notes .nt p{margin:0;flex:1;white-space:pre-wrap}
@@ -1266,12 +1276,12 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();show(S.tab);renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='1.8.0';
+const APP_VER='1.8.1';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
-const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت',''],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
+const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت',''],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
-const shParse=p=>{const a=[];String(p).replace(/(\d+)([DENOFL])/g,(_,n,k)=>{for(let i=0;i<+n;i++)a.push(k)});return a};
-const shLabel=p=>{const r=[];String(p).replace(/(\d+)([DENOFL])/g,(_,n,k)=>{r.push(fa(+n)+' '+SHK[k][0])});return r.join(' ')};
+const shParse=p=>{const a=[];String(p).replace(/(\d+)([DENOFLX])/g,(_,n,k)=>{for(let i=0;i<+n;i++)a.push(k)});return a};
+const shLabel=p=>{const r=[];String(p).replace(/(\d+)([DENOFLX])/g,(_,n,k)=>{r.push(fa(+n)+' '+SHK[k][0])});return r.join(' ')};
 const dnOf=D=>Math.round(D.g.getTime()/864e5);
 let SH=store.get('sh',{on:false,start:null,pat:'2D2E2N2O'}),SHOV=store.get('shOv',{}),SHC=store.get('shCustom',[]),NOTES=store.get('notes',{});
 function shiftOf(D){if(!SH.on||SH.start==null)return null;const n=dnOf(D);if(SHOV[n])return SHOV[n];const c=shParse(SH.pat);if(!c.length)return null;const k=n-SH.start;return c[((k%c.length)+c.length)%c.length]}
@@ -1315,7 +1325,7 @@ function shUI(){const m=$('shM');if(!m.options.length)m.innerHTML=PM.map((x,i)=>
   $('shList').querySelectorAll('input').forEach(r=>r.onchange=()=>{SH.pat=r.value;shSave()})}
 function shSave(){const y=toN($('shY').value),m=+$('shM').value,d=toN($('shD').value);try{const D=getYear(y).days.find(x=>x.m===m&&x.d===d);if(D)SH.start=dnOf(D)}catch(e){}
   SH.on=$('shOn').checked;if(SH.on&&SH.start==null)SH.start=dnOf(getYear(TODAY.y).days[TODAY.i]);store.set('sh',SH);$('shCur').textContent=SH.on?'شیفت فعلی: '+shLabel(SH.pat):'';try{renderMonth()}catch(e){}}
-function shCustomEdit(){let seg=[];const s=mSheet(`<h3>ساخت شیفت دلخواه</h3><p class="hint">نوع شیفت و تعداد روزش را انتخاب کنید و «افزودن» بزنید؛ به همین ترتیب بقیهٔ چرخه را بسازید.</p><div class="opts">${['D','E','N','F','O'].map(k=>`<button type="button" class="sk-${k}" data-k="${k}"><i></i>${SHK[k][0]}</button>`).join('')}</div><label class="fld">تعداد روز<select id="csN">${[1,2,3,4,5,6,7].map(i=>`<option value="${i}">${fa(i)}</option>`).join('')}</select></label><div class="segs" id="csS"></div><div class="row2"><button type="button" class="btn" id="csOk">ذخیره و انتخاب</button><button type="button" class="btn ghost" id="csClr">پاک کردن</button></div>`);
+function shCustomEdit(){let seg=[];const s=mSheet(`<h3>ساخت شیفت دلخواه</h3><p class="hint">نوع شیفت و تعداد روزش را انتخاب کنید و «افزودن» بزنید؛ به همین ترتیب بقیهٔ چرخه را بسازید.</p><div class="opts">${['D','E','N','F','O','X'].map(k=>`<button type="button" class="sk-${k}" data-k="${k}"><i></i>${SHK[k][0]}</button>`).join('')}</div><label class="fld">تعداد روز<select id="csN">${[1,2,3,4,5,6,7].map(i=>`<option value="${i}">${fa(i)}</option>`).join('')}</select></label><div class="segs" id="csS"></div><div class="row2"><button type="button" class="btn" id="csOk">ذخیره و انتخاب</button><button type="button" class="btn ghost" id="csClr">پاک کردن</button></div>`);
   let pick='D';const draw=()=>{s.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===pick));s.querySelector('#csS').innerHTML=seg.map(([n,k])=>`<span class="sk-${k}">${fa(n)} ${SHK[k][0]}</span>`).join('')||'<span style="background:none;color:var(--muted)">هنوز چیزی اضافه نشده</span>'};
   s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{pick=b.dataset.k;const n=+s.querySelector('#csN').value;const l=seg[seg.length-1];if(l&&l[1]===pick)l[0]+=n;else seg.push([n,pick]);draw()});
   s.querySelector('#csClr').onclick=()=>{seg=[];draw()};
@@ -1332,27 +1342,77 @@ function apRender(){const L=apSearch($('apQ').value);$('apList').innerHTML=L.len
   $('apList').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>apOpen(AP.find(a=>a[0]===b.dataset.ap)))}
 const WXC={0:['صاف','☀️'],1:['تقریباً صاف','🌤️'],2:['نیمه‌ابری','⛅'],3:['ابری','☁️'],45:['مه','🌫️'],48:['مه یخ‌زده','🌫️'],51:['نم‌نم باران','🌦️'],53:['نم‌نم باران','🌦️'],55:['نم‌نم باران','🌦️'],56:['باران یخ‌زده','🌧️'],57:['باران یخ‌زده','🌧️'],61:['باران سبک','🌧️'],63:['باران','🌧️'],65:['باران شدید','🌧️'],66:['باران یخ‌زده','🌧️'],67:['باران یخ‌زده','🌧️'],71:['برف سبک','🌨️'],73:['برف','🌨️'],75:['برف سنگین','❄️'],77:['دانهٔ برف','🌨️'],80:['رگبار','🌦️'],81:['رگبار','🌧️'],82:['رگبار شدید','⛈️'],85:['رگبار برف','🌨️'],86:['رگبار برف','❄️'],95:['رعدوبرق','⛈️'],96:['رعدوبرق و تگرگ','⛈️'],99:['رعدوبرق و تگرگ','⛈️']};
 const wxc=c=>WXC[c]||['—','🌡️'];
-async function wxFetch(lat,lon){const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`;const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+const tfetch=(u,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+const WXP='https://avpr.ir/faakhte/wx.php';
+async function wxFetch(lat,lon){const q=`latitude=${lat}&longitude=${lon}`;const u=`https://api.open-meteo.com/v1/forecast?${q}&models=ecmwf_ifs025&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`;
+  const ok=j=>j&&j.current&&j.current.temperature_2m!=null&&j.daily;
+  try{const r=await tfetch(u,7000);if(r.ok){const j=await r.json();if(ok(j))return j}}catch(e){}
+  const r2=await tfetch(`${WXP}?t=wx&lat=${lat}&lon=${lon}`,12000);const j2=await r2.json();if(!ok(j2))throw 0;return j2}
+async function metarFetch(icao){const ok=j=>Array.isArray(j)&&j[0];
+  try{const r=await tfetch('https://aviationweather.gov/api/data/metar?format=json&ids='+icao,7000);if(r.ok){const j=await r.json();if(ok(j))return j[0]}}catch(e){}
+  const r2=await tfetch(`${WXP}?t=metar&ids=${icao}`,12000);const j2=await r2.json();if(!ok(j2))throw 0;return j2[0]}
 function wxHTML(j){const c=j.current,d=j.daily,[t,em]=wxc(c.weather_code);
   return `<div class="wxnow"><span class="em">${em}</span><span class="t">${faD(Math.round(c.temperature_2m)+'°')}</span><span>${t}<br><small class="hint">رطوبت ${faD(c.relative_humidity_2m)}٪ · باد ${faD(Math.round(c.wind_speed_10m))} کیلومتر بر ساعت</small></span></div>
   <div class="wx">${d.time.map((x,i)=>{const g=new Date(x+'T00:00:00Z');return `<div>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}<b>${wxc(d.weather_code[i])[1]}</b>${faD(Math.round(d.temperature_2m_max[i]))}° / ${faD(Math.round(d.temperature_2m_min[i]))}°</div>`}).join('')}</div>`}
 async function wxRender(){const c=CITIES[+$('wxCity').value]||CITIES[0];store.set('wxCity',+$('wxCity').value);const o=$('wxOut');o.innerHTML='<p class="hint">در حال دریافت…</p>';
-  try{o.innerHTML=wxHTML(await wxFetch(c[1],c[2]))+'<p class="hint">منبع: Open-Meteo</p>'}catch(e){o.innerHTML='<p class="hint">آب‌وهوا دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p>'}}
+  try{o.innerHTML=wxHTML(await wxFetch(c[1],c[2]))+'<p class="hint">مدل پیش‌بینی ECMWF (مرکز اروپایی پیش‌بینی میان‌مدت جوی)، از طریق Open-Meteo</p>'}catch(e){o.innerHTML='<p class="hint">آب‌وهوا دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p>'}}
 async function apOpen(a){if(!a)return;const s=mSheet(`<h3>${esc(a[7]||a[3]||a[2])}</h3><div class="kv"><span>نام</span><b style="font-family:var(--f-en)">${esc(a[2])}</b><span>شهر و کشور</span><b>${esc(a[3]||'—')} · ${APCC[a[4]]||a[4]}</b><span>کد IATA</span><b style="font-family:var(--f-en)">${a[0]}</b><span>کد ICAO</span><b style="font-family:var(--f-en)">${a[1]||'—'}</b><span>ساعت محلی</span><b id="apTime">…</b></div><h3 style="margin-top:14px">وضعیت جوی (METAR)</h3><div id="apMet"><p class="hint">در حال دریافت…</p></div><div id="apWx"></div><div class="row2"><button type="button" class="btn ghost" id="apX">بستن</button></div>`);
   s.querySelector('#apX').onclick=()=>s.remove();
-  wxFetch(a[5],a[6]).then(j=>{const off=j.utc_offset_seconds||0,t=new Date(Date.now()+off*1000);s.querySelector('#apTime').textContent=faD(String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0'));s.querySelector('#apWx').innerHTML='<h3 style="margin-top:14px">پیش‌بینی هوا</h3>'+wxHTML(j)}).catch(()=>{s.querySelector('#apTime').textContent='—'});
+  wxFetch(a[5],a[6]).then(j=>{let tt;try{tt=new Date().toLocaleTimeString('en-GB',{timeZone:j.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}catch(e){const t=new Date(Date.now()+(j.utc_offset_seconds||0)*1000);tt=String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0')}s.querySelector('#apTime').textContent=faD(tt)+(j.timezone?' ('+j.timezone+')':'');s.querySelector('#apWx').innerHTML='<h3 style="margin-top:14px">پیش‌بینی هوا</h3>'+wxHTML(j)}).catch(()=>{s.querySelector('#apTime').textContent='—'});
   const m=s.querySelector('#apMet');if(!a[1]){m.innerHTML='<p class="hint">این فرودگاه کد ICAO ندارد.</p>';return}
-  try{const r=await fetch('https://aviationweather.gov/api/data/metar?ids='+a[1]+'&format=json');const j=await r.json();const x=j&&j[0];if(!x)throw 0;
+  try{const x=await metarFetch(a[1]);
     const cl=(x.clouds||[]).map(c=>c.cover+(c.base!=null?' '+c.base+'ft':'')).join('، ')||'—';
-    m.innerHTML=`<div class="kv"><span>باد</span><b>${x.wdir==='VRB'?'متغیر':faD(String(x.wdir))+'°'} · ${faD(String(x.wspd))} گره${x.wgst?' (تندباد '+faD(String(x.wgst))+')':''}</b><span>دید</span><b>${faD(String(x.visib))}${typeof x.visib==='number'&&x.visib>50?' متر':' مایل'}</b><span>دما / نقطهٔ شبنم</span><b>${faD(String(x.temp))}° / ${faD(String(x.dewp))}°</b><span>QNH</span><b>${faD(String(Math.round(x.altim)))} هکتوپاسکال</b><span>ابر</span><b style="font-family:var(--f-en)">${esc(cl)}</b>${x.fltCat?`<span>وضعیت پرواز</span><b style="font-family:var(--f-en)">${esc(x.fltCat)}</b>`:''}</div><div class="metar">${esc(x.rawOb||'')}</div><p class="hint">منبع: aviationweather.gov</p>`}
+    m.innerHTML=`<div class="kv"><span>باد</span><b>${x.wdir==='VRB'?'متغیر':faD(String(x.wdir))+'°'} · ${faD(String(x.wspd))} گره${x.wgst?' (تندباد '+faD(String(x.wgst))+')':''}</b><span>دید</span><b>${faD(String(x.visib))}${typeof x.visib==='number'&&x.visib>50?' متر':' مایل'}</b><span>دما / نقطهٔ شبنم</span><b>${faD(String(x.temp))}° / ${faD(String(x.dewp))}°</b><span>QNH</span><b>${faD(String(Math.round(x.altim)))} هکتوپاسکال</b><span>ابر</span><b style="font-family:var(--f-en)">${esc(cl)}</b>${x.fltCat?`<span>وضعیت پرواز</span><b style="font-family:var(--f-en)">${esc(x.fltCat)}</b>`:''}</div><div class="metar">${esc(x.rawOb||'')}</div><p class="hint">منبع: مرکز هواشناسی هوانوردی آمریکا (NOAA Aviation Weather Center)، که METAR همهٔ فرودگاه‌های دنیا را از شبکهٔ سازمان جهانی هواشناسی دریافت می‌کند.</p>`}
   catch(e){m.innerHTML='<p class="hint">METAR این فرودگاه الان در دسترس نیست.</p>'}}
 function mineInit(){try{
   $('shOn').onchange=shSave;['shD','shY'].forEach(id=>$(id).addEventListener('change',shSave));$('shM').onchange=shSave;$('shCustom').onclick=shCustomEdit;shUI();
   $('apQ').addEventListener('input',()=>{clearTimeout(apRender.t);apRender.t=setTimeout(apRender,150)});apRender();
   $('wxCity').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('wxCity').value=store.get('wxCity',0);$('wxCity').onchange=wxRender;
-  ntUp();let wxDone=false;const tryWx=()=>{if(!wxDone&&S.tab==='more'){wxDone=true;wxRender()}};document.querySelectorAll('nav.tabs [data-tab=more]').forEach(b=>b.addEventListener('click',()=>setTimeout(tryWx,50)));tryWx();
+  ntUp();let wxDone=false;const tryWx=()=>{};document.querySelectorAll('nav.tabs [data-tab=more]').forEach(b=>b.addEventListener('click',()=>setTimeout(tryWx,50)));tryWx();
   try{renderDay()}catch(e){}}catch(e){console.log('mine init',e)}}
 mineInit();
+/* ===== "More" hub: icon grid, each tool opens its own page ===== */
+(function(){try{
+const V=$('v-more');if(!V||$('hub'))return;
+const cards=[...V.querySelectorAll(':scope > .card')].filter(c=>c.id!=='acctCard');
+const byTitle=t=>cards.filter(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim().startsWith(t)});
+const IC={
+ pr:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z"/>',
+ cv:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>',
+ tz:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+ sh:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
+ nt:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
+ ap:'<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>',
+ wx:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M3.5 9H2M4.6 4.6l1 1M13.4 4.6l-1 1"/><path d="M8 20h10a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 20z"/>',
+ age:'<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 9 5 9 9s-9 4.5-9 9M16.5 3c0 4.5-9 5-9 9s9 4.5 9 9"/>',
+ nr:'<circle cx="12" cy="13" r="3.5"/><path d="M12 5.5v1.5M12 19v1.5M5.4 7.4l1 1M17.6 17.6l1 1M3.5 13H5M19 13h1.5M5.4 18.6l1-1M17.6 8.4l1-1"/>',
+ rem:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ bm:'<path d="M7 3.5h10v17l-5-3.5-5 3.5z"/>',
+ set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ ab:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'};
+const G=[['pr','اوقات شرعی',byTitle('اوقات شرعی')],['sh','شیفت‌کاری',byTitle('شیفت')],['nt','یادداشت و یادآور',byTitle('یادداشت')],
+ ['wx','آب‌وهوا',byTitle('آب‌وهوا')],['ap','فرودگاه‌ها و METAR',byTitle('کد فرودگاه')],['cv','تبدیل تاریخ',byTitle('تبدیل تاریخ')],
+ ['tz','ساعت جهانی و تبدیل ساعت',byTitle('تبدیل ساعت')],['age','محاسبهٔ سن',byTitle('محاسبهٔ سن')],['nr','تحویل سال',byTitle('لحظهٔ تحویل')],
+ ['rem','یادآوری مناسبت‌ها',[...byTitle('یادآورها'),...byTitle('یادآوری مناسبت')]],['bm','روزهای نشان‌شده',byTitle('روزهای نشان')],
+ ['set','تنظیمات و ویجت',[...byTitle('ظاهر'),...byTitle('ویجت')]],['ab','دربارهٔ فاخته',byTitle('دربارهٔ')]].filter(g=>g[2].length);
+const used=new Set(G.flatMap(g=>g[2]));cards.filter(c=>!used.has(c)).forEach(c=>G.find(g=>g[0]==='set')&&G.find(g=>g[0]==='set')[2].push(c));
+const hub=document.createElement('div');hub.className='hub';hub.id='hub';
+hub.innerHTML=G.map(([k,t],i)=>`<button type="button" data-g="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${t}</span></button>`).join('');
+const head=document.createElement('div');head.className='pghead';head.id='pgHead';head.hidden=true;
+head.innerHTML='<button type="button" id="pgBack" aria-label="بازگشت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button><b id="pgTitle"></b>';
+const acct=$('acctCard');(acct?acct.nextSibling:V.firstChild);V.insertBefore(head,acct?acct.nextSibling:V.firstChild);V.insertBefore(hub,head.nextSibling);
+let cur=-1;
+function hubShow(i,push){cur=i;const inPage=i>=0;hub.hidden=inPage;head.hidden=!inPage;if(acct)acct.hidden=inPage;V.classList.toggle('inpage',inPage);
+  cards.forEach(c=>c.hidden=true);if(inPage){G[i][2].forEach(c=>c.hidden=false);$('pgTitle').textContent=G[i][1];if(G[i][0]==='wx'&&typeof wxRender==='function'&&!hubShow.wx){hubShow.wx=1;wxRender()}if(push)try{history.pushState({hub:i},'')}catch(e){}}
+  window.scrollTo(0,0)}
+window.hubShow=hubShow;
+hub.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>hubShow(+b.dataset.g,true));
+$('pgBack').onclick=()=>{if(history.state&&history.state.hub!=null)history.back();else hubShow(-1)};
+window.addEventListener('popstate',()=>{if(cur>=0)hubShow(-1)});
+document.querySelectorAll('nav.tabs [data-tab=more]').forEach(b=>b.addEventListener('click',()=>{if(cur>=0)hubShow(-1)}));
+hubShow(-1);
+}catch(e){console.log('hub',e)}})();
+
 
 try{const U=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorUpdater;if(U)U.notifyAppReady()}catch(e){}
 /* prompt users of an older installed app to update from the market (text and links editable via content.json "update") */

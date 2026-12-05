@@ -239,7 +239,7 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
  .pghead button:hover{background:rgba(255,255,255,.25)}
 }
 .ii{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}.ii.sm{width:13px;height:13px;stroke-width:2.2;vertical-align:-2px}
-.btn .ii{stroke:var(--lapis)}.btn.ghost .ii{stroke:var(--lapis)}.qbok .ii,.cd .n .ii{stroke:currentColor}.pp .ii,.hours .ii{stroke:#9CC8F5}.wxdays .pp .ii{stroke:#3D7CC9}
+.btn .ii{stroke:var(--lapis)}.btn.ghost .ii{stroke:var(--lapis)}.qbok .ii,.cd .n .ii{stroke:currentColor}.pp .ii,.hours .ii{stroke:none;fill:#BFE0FF}.wxdays .pp .ii{stroke:none;fill:#3D7CC9}
 .hubsec{font-size:13px;font-weight:900;color:var(--muted);margin:14px 4px 8px;display:flex;align-items:center;gap:8px}
 .hubsec::after{content:"";flex:1;height:1px;background:var(--line)}
 .hub{margin-top:0}
@@ -281,6 +281,12 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
 .wxdays svg{width:28px;height:28px}
 .wxdays .bar{height:6px;border-radius:9px;background:linear-gradient(90deg,#6FA8E0,#F2B33D)}
 .wxdays .pp{font-size:11px;color:#3D7CC9}
+.wxhero .hours svg.ii{width:11px;height:11px;display:inline;margin:0 0 0 2px;vertical-align:-1px}
+.wxhero .hours{cursor:grab;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}.wxhero .hours.drag{cursor:grabbing;scroll-behavior:auto}
+.wxhero .hours div{flex:none}
+.wxhwrap{position:relative}.wxhwrap .hb{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#1F3563;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media (hover:hover){.wxhwrap .hb{display:flex}}.wxhwrap .hb.r{right:-6px}.wxhwrap .hb.l{left:-6px}.wxhwrap .hb svg{width:16px;height:16px}
+.wxdays svg.wxi{background:linear-gradient(160deg,#2B4A86,#4C6FB0);border-radius:50%;padding:3px;box-sizing:border-box;width:32px;height:32px}
 @keyframes wxSpin{to{transform:rotate(360deg)}}
 @keyframes wxDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @keyframes wxDrop{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(10px);opacity:0}}
@@ -1429,7 +1435,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();show(S.tab);renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.3';
+const APP_VER='2.0.4';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت',''],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
@@ -1660,9 +1666,14 @@ wxHTML=function(j){const c=j.current,d=j.daily,hh=j.hourly,day=c.is_day!==0,[t]=
   const mn=Math.min(...d.temperature_2m_min),mx=Math.max(...d.temperature_2m_max),sp=Math.max(1,mx-mn);
   const days=d.time.map((x,i)=>{const g=new Date(x+'T00:00:00Z');const a=(d.temperature_2m_min[i]-mn)/sp*100,b=(d.temperature_2m_max[i]-mn)/sp*100;
     return `<div><span>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}</span>${wxIcon(d.weather_code[i],true)}<span style="position:relative;height:6px"><i class="bar" style="position:absolute;right:${a}%;left:${100-b}%;top:0;bottom:0;display:block"></i></span><span style="text-align:left">${faD(Math.round(d.temperature_2m_max[i]))}° <span style="color:var(--muted)">${faD(Math.round(d.temperature_2m_min[i]))}°</span>${d.precipitation_probability_max&&d.precipitation_probability_max[i]>20?` <span class="pp"><svg class=\"ii sm\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5s6 6.6 6 10.6a6 6 0 0 1-12 0c0-4 6-10.6 6-10.6z\"/></svg>${faD(d.precipitation_probability_max[i])}٪</span>`:''}</span></div>`}).join('');
-  return `<div class="wxhero ${wxKind(c.weather_code,day)}"><div class="top1"><div><div class="tt">${faD(Math.round(c.temperature_2m))}°</div><div class="ds">${t}</div><div class="fl">دمای احساسی ${faD(Math.round(c.apparent_temperature??c.temperature_2m))}° · بیشینه ${faD(Math.round(d.temperature_2m_max[0]))}° · کمینه ${faD(Math.round(d.temperature_2m_min[0]))}°</div></div><div class="big">${wxIcon(c.weather_code,day)}</div></div>${hrs?`<div class="hours">${hrs}</div>`:''}</div>
+  return `<div class="wxhero ${wxKind(c.weather_code,day)}"><div class="top1"><div><div class="tt">${faD(Math.round(c.temperature_2m))}°</div><div class="ds">${t}</div><div class="fl">دمای احساسی ${faD(Math.round(c.apparent_temperature??c.temperature_2m))}° · بیشینه ${faD(Math.round(d.temperature_2m_max[0]))}° · کمینه ${faD(Math.round(d.temperature_2m_min[0]))}°</div></div><div class="big">${wxIcon(c.weather_code,day)}</div></div>${hrs?`<div class="wxhwrap"><button type="button" class="hb r" aria-label="ساعت‌های قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button><div class="hours">${hrs}</div><button type="button" class="hb l" aria-label="ساعت‌های بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button></div>`:''}</div>
   <div class="wxgrid"><div>رطوبت<b>${faD(c.relative_humidity_2m)}٪</b></div><div>باد<b>${faD(Math.round(c.wind_speed_10m))}</b>کیلومتر بر ساعت</div><div>احتمال بارش<b>${faD(d.precipitation_probability_max?d.precipitation_probability_max[0]:0)}٪</b></div>${d.sunrise?`<div>طلوع<b>${tf(d.sunrise[0])}</b></div><div>غروب<b>${tf(d.sunset[0])}</b></div>`:''}<div>منطقهٔ زمانی<b style="font-size:12px;font-family:var(--f-en)">${esc(j.timezone||'')}</b></div></div>
   <div class="wxdays">${days}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('.wxhwrap .hb');if(!b)return;const h=b.parentNode.querySelector('.hours');h.scrollBy({left:b.classList.contains('l')?-220:220,behavior:'smooth'})});
+document.addEventListener('wheel',e=>{const h=e.target.closest&&e.target.closest('.wxhero .hours');if(!h||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;h.scrollLeft-=e.deltaY;e.preventDefault()},{passive:false});
+(function(){let H=null,x0=0,s0=0,mv=false;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest&&e.target.closest('.wxhero .hours');if(!h)return;H=h;x0=e.clientX;s0=h.scrollLeft;mv=false;h.classList.add('drag')});
+ document.addEventListener('pointermove',e=>{if(!H)return;const d=e.clientX-x0;if(Math.abs(d)>3)mv=true;H.scrollLeft=s0-d});
+ document.addEventListener('pointerup',()=>{if(H){H.classList.remove('drag');H=null}})})();
 /* ---- tools hub with sections ---- */
 (function(){try{
 const V=$('v-more');if(!V)return;
@@ -1715,7 +1726,9 @@ const q=$('q');if(q){q.placeholder='جستجو در مناسبت‌ها و اب�
   q.addEventListener('input',draw);draw()}
 }catch(e){console.log('hub2',e)}})();
 /* ---- init ---- */
-(function(){try{try{$('appVer').textContent=(typeof APP_VER!=='undefined'?APP_VER:'')}catch(e){}try{const ab=$('appVer').closest('.card');if(ab&&!$('introAgain')){const d=document.createElement('div');d.className='acts';d.style.margin='4px 0 12px';d.innerHTML='<button type="button" class="btn ghost" id="introAgain"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>نمایش دوبارهٔ معرفی فاخته</button>';ab.appendChild(d);$('introAgain').onclick=()=>showIntro(true)}
+(function(){try{try{$('appVer').textContent=(typeof APP_VER!=='undefined'?APP_VER:'')}catch(e){}try{const sc=$('shCard');if(sc&&!$('shVid')){const d=document.createElement('div');d.className='acts';d.style.margin='6px 0 4px';d.innerHTML='<button type="button" class="btn gold" id="shVid"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true" style="stroke:#1C1814"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" style="fill:#1C1814"/></svg>تماشای ویدیوی آموزش شیفت‌کاری</button>';sc.querySelector('h3').after(d);
+  $('shVid').onclick=()=>{const m=mSheet('<h3>آموزش شیفت‌کاری</h3><video src="https://avpr.ir/faakhte/media/shift-tutorial.mp4" controls autoplay playsinline preload="auto" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1A2E"></video><p class="hint" id="shVidErr" hidden>ویدیو بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.</p><div class="row2"><button type="button" class="btn ghost" id="shVidX">بستن</button></div>');
+   const v=m.querySelector('video');v.onerror=()=>{m.querySelector('#shVidErr').hidden=false};const x=()=>{try{v.pause()}catch(e){}m.remove()};m.querySelector('#shVidX').onclick=x;m.onclick=e=>{if(e.target===m)x()}}}}catch(e){}try{const ab=$('appVer').closest('.card');if(ab&&!$('introAgain')){const d=document.createElement('div');d.className='acts';d.style.margin='4px 0 12px';d.innerHTML='<button type="button" class="btn ghost" id="introAgain"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>نمایش دوبارهٔ معرفی فاخته</button>';ab.appendChild(d);$('introAgain').onclick=()=>showIntro(true)}
   if(/[?&]intro\b/.test(location.search))setTimeout(()=>showIntro(true),1500)}catch(e){}
   if(PR_LOC){locApply();if(store.get('prCity',0)===GPS_I){PR_CITY=GPS_I;$('prCity').value=GPS_I}}
   const sel=$('prCity');if(sel&&!$('prLocBtn')){const w=document.createElement('div');w.innerHTML='<div class="acts" style="margin:4px 0"><button type="button" class="btn ghost locbtn" id="prLocBtn"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>اوقات شرعی بر اساس موقعیت من</button></div><p class="hint" id="prLocMsg" style="margin:0 0 6px"></p>';sel.closest('label').after(w);$('prLocBtn').onclick=()=>locate($('prLocBtn'))}

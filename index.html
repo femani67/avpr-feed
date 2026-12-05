@@ -651,7 +651,7 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
       </div>
       <div class="card">
         <h3>دربارهٔ فاخته</h3>
-        <p class="about">Faakhte Aviation Calendar · تقویم هوانوردی ۱۴۰۶<br>تاریخ‌ها و مناسبت‌های ۱۴۰۴، ۱۴۰۵ و ۱۴۰۶ با تقویم رسمی مؤسسهٔ ژئوفیزیک دانشگاه تهران تطبیق داده شده‌اند. تاریخ‌های قمری سال‌های دیگر با محاسبهٔ رؤیت هلال به افق تهران پیش‌بینی شده است. نسخهٔ <span id="appVer">1.7.4</span><br>برای تبلیغ در فاخته: avpr.ir</p>
+        <p class="about">Faakhte Aviation Calendar · تقویم هوانوردی ۱۴۰۶<br>تاریخ‌ها و مناسبت‌های ۱۴۰۴، ۱۴۰۵ و ۱۴۰۶ با تقویم رسمی مؤسسهٔ ژئوفیزیک دانشگاه تهران تطبیق داده شده‌اند. تاریخ‌های قمری سال‌های دیگر با محاسبهٔ رؤیت هلال به افق تهران پیش‌بینی شده است. نسخهٔ <span id="appVer"></span><br>برای تبلیغ در فاخته: avpr.ir</p>
       </div>
     </section>
   </main>
@@ -1427,7 +1427,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();show(S.tab);renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.1';
+const APP_VER='2.0.2';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت',''],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
@@ -1713,7 +1713,7 @@ const q=$('q');if(q){q.placeholder='جستجو در مناسبت‌ها و اب�
   q.addEventListener('input',draw);draw()}
 }catch(e){console.log('hub2',e)}})();
 /* ---- init ---- */
-(function(){try{
+(function(){try{try{$('appVer').textContent=(typeof APP_VER!=='undefined'?APP_VER:'')}catch(e){}
   if(PR_LOC){locApply();if(store.get('prCity',0)===GPS_I){PR_CITY=GPS_I;$('prCity').value=GPS_I}}
   const sel=$('prCity');if(sel&&!$('prLocBtn')){const w=document.createElement('div');w.innerHTML='<div class="acts" style="margin:4px 0"><button type="button" class="btn ghost locbtn" id="prLocBtn">📍 اوقات شرعی بر اساس موقعیت من (GPS)</button></div><p class="hint" id="prLocMsg" style="margin:0 0 6px"></p>';sel.closest('label').after(w);$('prLocBtn').onclick=()=>locate($('prLocBtn'))}
   sel&&sel.addEventListener('change',()=>{setTimeout(()=>{try{renderSunArc();qbUpdate()}catch(e){}},0)});

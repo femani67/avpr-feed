@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ورود با پیامک
  * Description: ورود و ثبت‌نام مشتری‌های فروشگاه با شمارهٔ موبایل و کد یک‌بارمصرف. ارسال پیامک با پنل پیامکی که در افزونهٔ فاخته (سایت اصلی) تنظیم شده است. روی سایت اصلی فقط نقش «ارسال‌کننده» را دارد.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -115,7 +115,7 @@ add_action('plugins_loaded', function () {
 .avpr-otp{background:#fff;border:1px solid #ECE6DA;border-radius:20px;padding:20px;margin:0 0 22px;max-width:520px;color:#14213D}
 .avpr-otp-h{display:flex;align-items:center;gap:10px;font-size:17px}.avpr-otp-d{font-size:13.5px;color:#6B6455;line-height:1.9;margin:8px 0 14px!important}
 .avpr-otp label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500;flex:1}
-.avpr-otp .s1,.avpr-otp .s2{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.avpr-otp .s1,.avpr-otp .s2{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.avpr-otp [hidden]{display:none!important}
 .avpr-otp input{height:50px;border-radius:14px!important;border:1px solid #E4DED2!important;font-size:18px!important;letter-spacing:2px;text-align:center}
 .avpr-otp .go,.avpr-otp .ok{height:50px;min-width:120px;border:0;border-radius:14px;background:#1F3563;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .avpr-otp .go:hover,.avpr-otp .ok:hover{background:#C80000}.avpr-otp button[disabled]{opacity:.55;cursor:default}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.4.1
+ * Version: 1.5.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -38,7 +38,7 @@ final class AVPR_Site_Kit {
         'avpr_admin_bale'     => ['بلهٔ ادمین', 'https://ble.ir/ma_fakharmanesh'],
         'avpr_admin_telegram' => ['تلگرام ادمین', 'https://t.me/ma_fakharmanesh'],
         'avpr_faakhte_bazaar' => ['فاخته در کافه‌بازار', 'https://cafebazaar.ir/app/ir.faakhte.calendar'],
-        'avpr_faakhte_myket'  => ['فاخته در مایکت', 'https://myket.ir/app/ir.faakhte.calendar'],
+        'avpr_faakhte_myket'  => ['فاخته در مایکت (تا وقتی خالی است، دکمه «به‌زودی» نشان داده می‌شود)', ''],
         'avpr_faakhte_apk'    => ['فایل APK فاخته (خالی بگذارید تا جدیدترین فایل پوشهٔ faakhte خودکار انتخاب شود)', ''],
     ];
     static function link($k) {
@@ -145,16 +145,21 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? '') . '</svg>';
     }
     static function app_buttons($compact = false) {
-        $a = self::apk();
-        $apk_sub = $a['ver'] ? 'نسخهٔ ' . self::fa($a['ver']) . ($a['size'] ? ' · ' . self::fa($a['size']) . ' مگابایت' : '') : 'اندروید';
+        $a = self::apk(); $img = plugins_url('img/', __FILE__);
+        $apk_sub = $a['ver'] ? 'نسخهٔ ' . self::fa($a['ver']) . ($a['size'] ? ' · ' . self::fa($a['size']) . ' مگابایت' : '') : 'فایل APK';
+        $myket = self::link('avpr_faakhte_myket');
         $b = [
-            ['bazaar', self::link('avpr_faakhte_bazaar'), 'کافه‌بازار', 'دریافت از', ' rel="noopener" target="_blank"'],
-            ['myket', self::link('avpr_faakhte_myket'), 'مایکت', 'دریافت از', ' rel="noopener" target="_blank"'],
-            ['apk', $a['url'], 'دانلود مستقیم', $apk_sub, ' download'],
-            ['web', home_url('/faakhte/'), 'نسخهٔ وب', 'آیفون و کامپیوتر', ''],
+            ['bazaar', self::link('avpr_faakhte_bazaar'), '<img class="lg" src="' . esc_url($img . 'bazaar.svg') . '" alt="کافه‌بازار" width="64" height="28">', 'دریافت از بازار', ' rel="noopener" target="_blank"'],
+            ['myket', $myket, '<img class="lg" src="' . esc_url($img . 'myket.svg') . '" alt="مایکت" width="84" height="28">', $myket ? 'دریافت از مایکت' : 'به‌زودی در مایکت', ' rel="noopener" target="_blank"'],
+            ['apk', $a['url'], '<img class="lg sq" src="' . esc_url($img . 'android.svg') . '" alt="" width="36" height="20">', 'دانلود مستقیم', ' download', $apk_sub],
+            ['web', home_url('/faakhte/'), '<span class="gl">' . self::ico('web') . '</span>', 'نسخهٔ وب', '', 'آیفون و کامپیوتر'],
         ];
         $h = '<div class="fka-btns' . ($compact ? ' sm' : '') . '">';
-        foreach ($b as $x) $h .= '<a class="fka-b fka-' . $x[0] . '" href="' . esc_url($x[1]) . '"' . $x[4] . '><span class="ic">' . self::ico($x[0]) . '</span><span class="tx">' . ($compact ? '' : '<small>' . esc_html($x[3]) . '</small>') . '<b>' . esc_html($x[2]) . '</b></span></a>';
+        foreach ($b as $x) {
+            $inner = '<span class="ic">' . $x[2] . '</span><span class="tx"><b>' . esc_html($x[3]) . '</b>' . (!$compact && !empty($x[5]) ? '<small>' . esc_html($x[5]) . '</small>' : '') . '</span>';
+            if ($x[1] === '') $h .= '<span class="fka-b fka-' . $x[0] . ' off" aria-disabled="true">' . $inner . '</span>';
+            else $h .= '<a class="fka-b fka-' . $x[0] . '" href="' . esc_url($x[1]) . '"' . $x[4] . '>' . $inner . '</a>';
+        }
         return $h . '</div>';
     }
     static function app_css() {
@@ -162,14 +167,13 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fka-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .fka-b{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-radius:16px;background:#fff;color:#14213D!important;text-decoration:none!important;border:1.5px solid transparent;box-shadow:0 6px 18px rgba(20,33,61,.1);transition:transform .15s,box-shadow .15s,border-color .15s}
 .fka-b:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,33,61,.16)}
-.fka-b .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
-.fka-b .tx{min-width:0;display:flex;flex-direction:column;line-height:1.5;text-align:right}.fka-b small{font-size:12px;color:#6B6455;white-space:nowrap}.fka-b b{font-size:16px;font-weight:800}
-.fka-bazaar .ic{background:#2E9E5B}.fka-bazaar:hover{border-color:#2E9E5B}
-.fka-myket .ic{background:#1E73E8}.fka-myket:hover{border-color:#1E73E8}
-.fka-apk .ic{background:#1F3563}.fka-apk:hover{border-color:#1F3563}
-.fka-web .ic{background:#C9962B}.fka-web:hover{border-color:#C9962B}
-.fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:40px;padding:4px 12px 4px 6px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13.5px}
-@media(max-width:480px){.fka-btns{grid-template-columns:1fr 1fr}.fka-b{padding:10px;gap:8px}.fka-b .ic{width:36px;height:36px}}
+.fka-b .ic{flex:none;height:42px;min-width:42px;display:grid;place-items:center}.fka-b .ic .lg{height:30px;width:auto;display:block}.fka-b .ic .lg.sq{height:26px}
+.fka-b .ic .gl{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#C9962B;color:#fff}
+.fka-b .tx{min-width:0;display:flex;flex-direction:column;line-height:1.6;text-align:right}.fka-b b{font-size:15px;font-weight:800}.fka-b small{font-size:12px;color:#6B6455;white-space:nowrap}
+.fka-bazaar:hover{border-color:#52BD24}.fka-myket:hover{border-color:#0091EA}.fka-apk:hover{border-color:#2EDF85}.fka-web:hover{border-color:#C9962B}
+.fka-b.off{opacity:.55;cursor:default;filter:grayscale(.6)}.fka-b.off:hover{transform:none;border-color:transparent;box-shadow:0 6px 18px rgba(20,33,61,.1)}
+.fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:44px;padding:4px 12px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{height:30px;min-width:30px}.fka-btns.sm .ic .lg{height:22px}.fka-btns.sm .ic .lg.sq{height:18px}.fka-btns.sm .ic .gl{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13px}
+@media(max-width:480px){.fka-btns{grid-template-columns:1fr 1fr}.fka-b{padding:10px;gap:8px;flex-direction:column;text-align:center}.fka-b .tx{text-align:center}.fka-b .ic .lg{height:26px}}
 @media(prefers-reduced-motion:reduce){.fka-b{transition:none}.fka-b:hover{transform:none}}
 </style>';
     }
@@ -180,13 +184,13 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 <?php echo self::app_css(); ?>
 <style>.fka-strip{padding:14px 0 4px}.fka-strip>.container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#1F3563,#14213D);border-radius:20px;padding:12px 16px;box-shadow:0 10px 24px rgba(20,33,61,.15)}
 .fka-s-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important}.fka-s-main img{border-radius:12px;background:#fff}.fka-s-main span{display:flex;flex-direction:column;line-height:1.6}.fka-s-main b{font-size:16px}.fka-s-main small{font-size:12.5px;color:rgba(255,255,255,.75)}
-.fka-strip .fka-btns.sm .fka-b{background:rgba(255,255,255,.1);color:#fff!important;border-color:rgba(255,255,255,.18)}.fka-strip .fka-btns.sm .fka-b:hover{background:#fff;color:#14213D!important}
-@media(max-width:768px){.fka-strip>.container{border-radius:16px;margin:0 10px;width:auto}.fka-strip .fka-btns.sm{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.fka-strip .fka-btns.sm .fka-b{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;min-height:62px}.fka-strip .fka-btns.sm b{font-size:12px;white-space:nowrap}}</style>
+.fka-strip .fka-btns.sm .fka-b{background:#fff;color:#14213D!important}.fka-strip .fka-btns.sm .fka-b.off{opacity:.7}
+@media(max-width:768px){.fka-strip>.container{border-radius:16px;margin:0 10px;width:auto}.fka-strip .fka-btns.sm{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.fka-strip .fka-btns.sm .fka-b{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;min-height:66px}.fka-strip .fka-btns.sm b{font-size:11px;white-space:nowrap;text-align:center}.fka-strip .fka-btns.sm .tx{text-align:center}}</style>
 <script>(function(){var t=document.getElementById('avpr-fka-strip'),h=document.querySelector('header.header__comfort');if(t&&h)h.insertAdjacentElement('afterend',t.content.firstElementChild.cloneNode(true));})();</script>
 <?php }
     static function sc_app() {
-        $shop = 'https://avpr.ir/shop/wp-content/uploads/2026/11/';
-        $shots = ['faakhte-app-today.jpg' => 'نمای امروز', 'faakhte-app-month.jpg' => 'تقویم ماه', 'faakhte-app-aviation.jpg' => 'مناسبت‌های هوانوردی', 'faakhte-app-date-converter.jpg' => 'تبدیل تاریخ'];
+        $shop = plugins_url('img/', __FILE__);
+        $shots = ['app-today.jpg' => 'امروز و اوقات شرعی', 'app-aviation.jpg' => 'مناسبت‌های هوانوردی', 'app-airports.jpg' => 'جست‌وجوی فرودگاه‌ها', 'app-weather.jpg' => 'آب‌وهوای شهرها', 'app-month.jpg' => 'تقویم ماه با تاریخ قمری', 'app-shift.jpg' => 'برنامهٔ شیفت کاری', 'app-worldclock.jpg' => 'ساعت جهانی', 'app-airquality.jpg' => 'آلودگی هوا'];
         $feat = [
             ['cal', 'مناسبت‌های هوانوردی، ملی و مذهبی', 'همهٔ روزهای مهم صنعت هوانوردی ایران و جهان، کنار تعطیلات رسمی، با توضیح کوتاه هر مناسبت.'],
             ['moon', 'تاریخ شمسی، قمری و میلادی', 'تاریخ قمری در تقویم ماه و کنار هر مناسبت، تبدیل تاریخ و رفتن به هر روز از ۱۳۰۰ تا ۱۵۰۰.'],
@@ -214,7 +218,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fka-hero .t{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin-bottom:26px}.fka-hero .logo{grid-row:1/3;border-radius:22px;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
 .fka-hero h1{color:#fff!important;font-size:32px;margin:0;line-height:1.5}.fka-hero .t p{margin:0;color:rgba(255,255,255,.8);font-size:16px;line-height:2}
 .fka-hero .ios{margin:18px 0 0;font-size:13.5px;color:rgba(255,255,255,.75);line-height:2}
-.fka-shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fka-shots figure{margin:0;text-align:center}.fka-shots img{width:100%;border-radius:20px;box-shadow:0 10px 24px rgba(20,33,61,.12);aspect-ratio:9/19;object-fit:cover}.fka-shots figcaption{font-size:13.5px;color:#6B6455;margin-top:8px}
+.fka-shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fka-shots figure{margin:0;text-align:center}.fka-shots img{width:100%;border-radius:20px;box-shadow:0 10px 24px rgba(20,33,61,.12);aspect-ratio:9/16;object-fit:cover}.fka-shots figcaption{font-size:13.5px;color:#6B6455;margin-top:8px}
 .fka-feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.fka-feat>div{background:#fff;border:1px solid #ECE6DA;border-radius:18px;padding:18px;transition:border-color .15s,transform .15s}.fka-feat>div:hover{border-color:#1F3563;transform:translateY(-2px)}
 .fka-feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#EEF2F8;color:#1F3563;margin-bottom:10px}.fka-feat b{display:block;font-size:15.5px;margin-bottom:4px}.fka-feat p{margin:0;font-size:13.5px;color:#5B6070;line-height:1.9}
 .fka-faq details{background:#fff;border:1px solid #ECE6DA;border-radius:16px;padding:0 18px;margin-bottom:10px}.fka-faq summary{cursor:pointer;font-weight:700;min-height:54px;display:flex;align-items:center}.fka-faq p{margin:0 0 16px;line-height:2;color:#3A4560}

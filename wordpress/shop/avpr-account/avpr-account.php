@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -313,8 +313,8 @@ window.addEventListener('hashchange',function(){close();hash()});setTimeout(hash
 .wd-page-title.page-title>.container:after{content:"";position:absolute;inset-inline-start:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,0,0,.28),transparent);pointer-events:none}
 .wd-page-title .entry-title.title{position:relative;color:#fff!important;font-size:30px!important;font-weight:800;margin:0 0 10px!important}
 .wd-page-title .wd-breadcrumbs{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:6px 16px;font-size:13.5px}
-.wd-page-title .wd-breadcrumbs a{color:rgba(255,255,255,.8)!important}.wd-page-title .wd-breadcrumbs a:hover{color:#fff!important}
-.wd-page-title .wd-breadcrumbs .wd-last{color:#E8C373!important;font-weight:700}
+.wd-page-title.page-title .wd-breadcrumbs a,.wd-page-title.page-title .wd-breadcrumbs a span{color:rgba(255,255,255,.85)!important}.wd-page-title.page-title .wd-breadcrumbs a:hover{color:#fff!important}
+.wd-page-title.page-title .wd-breadcrumbs .wd-last{color:#E8C373!important;font-weight:700}
 .wd-page-title .wd-breadcrumbs .wd-delimiter:after{color:rgba(255,255,255,.45)!important}
 body.woocommerce-account .main-page-wrapper{padding-top:18px!important}
 @media (max-width:768px){.wd-page-title.page-title{padding:12px 12px 4px!important}.wd-page-title.page-title>.container{border-radius:22px;padding:28px 18px 24px!important}.wd-page-title .entry-title.title{font-size:24px!important}}
@@ -341,7 +341,7 @@ body.woocommerce-account .woocommerce-MyAccount-content h2,body.woocommerce-acco
 /* addresses */
 .woocommerce-Addresses{display:grid!important;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
 .woocommerce-Addresses:before,.woocommerce-Addresses:after{display:none!important}
-.woocommerce-Addresses .woocommerce-Address{width:auto!important;float:none!important;margin:0!important;padding:0!important;background:#FAF8F4;border:1px solid #ECE6DA;border-radius:20px;overflow:hidden}
+.woocommerce-Addresses .woocommerce-Address{width:auto!important;max-width:none!important;flex:none!important;float:none!important;margin:0!important;padding:0!important;background:#FAF8F4;border:1px solid #ECE6DA;border-radius:20px;overflow:hidden}
 .woocommerce-Address-title{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;padding:16px 18px;border-bottom:1px solid #ECE6DA;margin:0!important}
 .woocommerce-Address-title h2{display:flex;align-items:center;gap:10px;font-size:17px!important;margin:0!important}
 .woocommerce-Address-title h2:before{content:"";width:36px;height:36px;border-radius:11px;background:#EEF2F8 <?php echo avpr_acc_bgicon('edit-address'); ?> no-repeat center/20px;flex:none}

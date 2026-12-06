@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -33,6 +33,27 @@ add_action('plugins_loaded', function () {
 		];
 		return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? $p['user']) . '</svg>';
 	}
+	function avpr_acc_g2j($gy, $gm, $gd) {
+		$g = [0,31,59,90,120,151,181,212,243,273,304,334]; $gy2 = $gm > 2 ? $gy + 1 : $gy;
+		$days = 355666 + 365 * $gy + intdiv($gy2 + 3, 4) - intdiv($gy2 + 99, 100) + intdiv($gy2 + 399, 400) + $gd + $g[$gm - 1];
+		$jy = -1595 + 33 * intdiv($days, 12053); $days %= 12053; $jy += 4 * intdiv($days, 1461); $days %= 1461;
+		if ($days > 365) { $jy += intdiv($days - 1, 365); $days = ($days - 1) % 365; }
+		if ($days < 186) { $jm = 1 + intdiv($days, 31); $jd = 1 + $days % 31; } else { $jm = 7 + intdiv($days - 186, 30); $jd = 1 + ($days - 186) % 30; }
+		return [$jy, $jm, $jd];
+	}
+	/* Jalali dates inside the account area (orders, order view, downloads, dashboard) */
+	function avpr_acc_jalali_filter($out, $format, $ts) {
+		if (!$ts) return $out;
+		[$y, $m, $d] = avpr_acc_g2j((int) gmdate('Y', $ts), (int) gmdate('n', $ts), (int) gmdate('j', $ts));
+		$mn = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][$m - 1];
+		$r = $d . ' ' . $mn . ' ' . $y;
+		if (preg_match('/[gGhHi]/', (string) $format)) $r .= '، ساعت ' . gmdate('H:i', $ts);
+		return avpr_acc_fa($r);
+	}
+	add_action('woocommerce_account_content', function () { add_filter('date_i18n', 'avpr_acc_jalali_filter', 99, 3); }, 1);
+	add_action('woocommerce_account_content', function () { remove_filter('date_i18n', 'avpr_acc_jalali_filter', 99); }, 999);
+	add_action('woocommerce_before_account_navigation', function () { add_filter('date_i18n', 'avpr_acc_jalali_filter', 99, 3); });
+	add_action('woocommerce_after_account_navigation', function () { remove_filter('date_i18n', 'avpr_acc_jalali_filter', 99); });
 	function avpr_acc_mask($k) { return 'url("data:image/svg+xml,' . rawurlencode(str_replace(['currentColor', 'width="20" height="20" '], ['#000', 'xmlns="http://www.w3.org/2000/svg" '], avpr_acc_icon($k))) . '")'; }
 	function avpr_acc_user() {
 		$u = wp_get_current_user();
@@ -240,7 +261,6 @@ window.addEventListener('hashchange',function(){close();hash()});setTimeout(hash
 @media (max-width:1024px){.avpr-acc-btn,.whb-header .wd-header-cart .wd-tools-icon{width:40px;height:40px}.avpr-acc{margin-inline:4px}}
 
 /* my account */
-.woocommerce-my-account-wrapper{gap:28px}
 .woocommerce-MyAccount-navigation{background:#fff;border:1px solid #ECE6DA;border-radius:20px;padding:10px;align-self:flex-start}
 .avpr-prof{display:flex;gap:12px;align-items:center;padding:12px 12px 16px;margin-bottom:6px;border-bottom:1px solid #F0EBE0;background:#fff;border-radius:20px 20px 0 0}
 .woocommerce-MyAccount-navigation ul{margin:0!important;padding:0!important;list-style:none}
@@ -258,6 +278,8 @@ window.addEventListener('hashchange',function(){close();hash()});setTimeout(hash
 .avpr-btn:hover{background:#C80000!important}.avpr-btn.sm{height:40px;padding:0 16px;font-size:13.5px;border-radius:12px;white-space:nowrap}
 .avpr-btn.ghost{background:#fff!important;color:#1F3563!important;border:1.5px solid #1F3563}.avpr-btn.ghost:hover{background:#1F3563!important;color:#fff!important}.avpr-btn[disabled]{opacity:.45;cursor:default}
 .avpr-pw{display:grid;gap:12px;max-width:420px}.avpr-pw label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}.avpr-pw input{height:48px;border-radius:12px!important}
+.woocommerce-MyAccount-content .woocommerce-button,.woocommerce-MyAccount-content .button{background:#1F3563!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}.woocommerce-MyAccount-content .woocommerce-button:hover,.woocommerce-MyAccount-content .button:hover{background:#C80000!important}
+.woocommerce-orders-table,.woocommerce-table--order-downloads{background:#fff;border:1px solid #ECE6DA;border-radius:18px;overflow:hidden}
 .avpr-fn{display:inline-flex;align-items:center;gap:6px}.avpr-fn svg{color:#1F3563;flex:none}
 .avpr-ord{font-size:12.5px;color:#1F3563}
 .woocommerce-table--order-downloads td,.woocommerce-table--order-downloads th{vertical-align:middle}

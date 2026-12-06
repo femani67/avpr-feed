@@ -9,14 +9,15 @@ $last = wc_get_orders(['customer_id' => $u['id'], 'limit' => 1, 'orderby' => 'da
 $last = $last ? $last[0] : null;
 ?>
 <div class="avpr-dash">
-	<div class="avpr-hi"><h2>سلام، <?php echo esc_html($u['name']); ?></h2><p>سفارش‌ها، فایل‌های خریداری‌شده و اطلاعات حسابتان همه اینجاست.</p></div>
+	<div class="avpr-hero"><div><h2>سلام، <?php echo esc_html($u['name']); ?></h2><p>سفارش‌ها، فایل‌های خریداری‌شده و اطلاعات حسابتان همه اینجاست.</p></div>
+		<div class="acts"><a class="p" href="<?php echo esc_url(wc_get_account_endpoint_url('downloads')); ?>"><?php echo avpr_acc_icon('downloads', 18); ?>فایل‌های من</a><a class="g" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php echo avpr_acc_icon('store', 18); ?>فروشگاه</a></div></div>
 	<div class="avpr-stats">
-		<a class="avpr-stat" href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>"><?php echo avpr_acc_icon('orders', 24); ?><b><?php echo avpr_acc_fa($orders); ?></b><span>سفارش</span></a>
-		<a class="avpr-stat" href="<?php echo esc_url(wc_get_account_endpoint_url('downloads')); ?>"><?php echo avpr_acc_icon('downloads', 24); ?><b><?php echo avpr_acc_fa(count($dl)); ?></b><span>فایل آمادهٔ دانلود</span></a>
+		<a class="avpr-stat c1" href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>"><span class="bub"><?php echo avpr_acc_icon('orders', 22); ?></span><b><?php echo avpr_acc_fa($orders); ?></b><span>سفارش</span></a>
+		<a class="avpr-stat c2" href="<?php echo esc_url(wc_get_account_endpoint_url('downloads')); ?>"><span class="bub"><?php echo avpr_acc_icon('downloads', 22); ?></span><b><?php echo avpr_acc_fa(count($dl)); ?></b><span>فایل آمادهٔ دانلود</span></a>
 		<?php if ($last) : ?>
-		<a class="avpr-stat" href="<?php echo esc_url($last->get_view_order_url()); ?>"><?php echo avpr_acc_icon('bag', 24); ?><b style="font-size:18px"><?php echo esc_html(wc_get_order_status_name($last->get_status())); ?></b><span>آخرین سفارش، شمارهٔ <?php echo avpr_acc_fa($last->get_order_number()); ?></span></a>
+		<a class="avpr-stat c3" href="<?php echo esc_url($last->get_view_order_url()); ?>"><span class="bub"><?php echo avpr_acc_icon('bag', 22); ?></span><b style="font-size:18px"><?php echo esc_html(wc_get_order_status_name($last->get_status())); ?></b><span>آخرین سفارش، شمارهٔ <?php echo avpr_acc_fa($last->get_order_number()); ?></span></a>
 		<?php else : ?>
-		<a class="avpr-stat" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php echo avpr_acc_icon('store', 24); ?><b style="font-size:18px">فروشگاه</b><span>جزوه‌ها و تقویم فاخته</span></a>
+		<a class="avpr-stat c3" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><span class="bub"><?php echo avpr_acc_icon('store', 22); ?></span><b style="font-size:18px">فروشگاه</b><span>جزوه‌ها و تقویم فاخته</span></a>
 		<?php endif; ?>
 	</div>
 
@@ -34,8 +35,8 @@ $last = $last ? $last[0] : null;
 	<div class="avpr-sec"><h3>دسترسی سریع</h3></div>
 	<div class="avpr-tiles">
 		<?php foreach (['orders' => 'سفارش‌های من', 'downloads' => 'فایل‌های من', 'edit-account' => 'اطلاعات حساب', 'avpr-settings' => 'تنظیمات و امنیت', 'edit-address' => 'آدرس‌ها'] as $k => $l) : ?>
-		<a class="avpr-tile" href="<?php echo esc_url(wc_get_account_endpoint_url($k)); ?>"><?php echo avpr_acc_icon($k); ?><?php echo esc_html($l); ?></a>
+		<a class="avpr-tile" href="<?php echo esc_url(wc_get_account_endpoint_url($k)); ?>"><span class="bub"><?php echo avpr_acc_icon($k); ?></span><?php echo esc_html($l); ?></a>
 		<?php endforeach; ?>
-		<a class="avpr-tile" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php echo avpr_acc_icon('store'); ?>فروشگاه</a>
+		<a class="avpr-tile" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><span class="bub"><?php echo avpr_acc_icon('store'); ?></span>فروشگاه</a>
 	</div>
 </div>

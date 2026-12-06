@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.0.3
+ * Version: 1.1.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -54,6 +54,11 @@ add_action('plugins_loaded', function () {
 	add_action('woocommerce_account_content', function () { remove_filter('date_i18n', 'avpr_acc_jalali_filter', 99); }, 999);
 	add_action('woocommerce_before_account_navigation', function () { add_filter('date_i18n', 'avpr_acc_jalali_filter', 99, 3); });
 	add_action('woocommerce_after_account_navigation', function () { remove_filter('date_i18n', 'avpr_acc_jalali_filter', 99); });
+	function avpr_acc_motif() {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none"><path d="M-10 175C120 170 190 70 330 82S540 40 610 26" stroke="#fff" stroke-opacity=".32" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 11"/><path d="M40 190C170 180 260 120 380 130S560 100 650 90" stroke="#fff" stroke-opacity=".12" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 9"/><circle cx="330" cy="82" r="4" fill="#C9962B"/><circle cx="330" cy="82" r="10" stroke="#C9962B" stroke-opacity=".45"/><g transform="translate(600 30) rotate(-18)" fill="#fff" fill-opacity=".85"><path d="M0-3 18-1.5c2 .2 2 2.8 0 3L0 3l-6 9H-10l3-10.5L-14 1l-2 4h-3l1.5-5-1.5-5h3l2 4 7-.5L-10-12h4z"/></g></svg>';
+		return 'url("data:image/svg+xml,' . rawurlencode($svg) . '")';
+	}
+	function avpr_acc_bgicon($k, $c = '#1F3563') { return 'url("data:image/svg+xml,' . rawurlencode(str_replace(['currentColor', 'width="20" height="20" '], [$c, 'xmlns="http://www.w3.org/2000/svg" '], avpr_acc_icon($k))) . '")'; }
 	function avpr_acc_mask($k) { return 'url("data:image/svg+xml,' . rawurlencode(str_replace(['currentColor', 'width="20" height="20" '], ['#000', 'xmlns="http://www.w3.org/2000/svg" '], avpr_acc_icon($k))) . '")'; }
 	function avpr_acc_user() {
 		$u = wp_get_current_user();
@@ -300,6 +305,90 @@ window.addEventListener('hashchange',function(){close();hash()});setTimeout(hash
 .avpr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .avpr-tile{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;background:#fff;border:1px solid #ECE6DA;border-radius:16px;color:#14213D!important;font-weight:500;text-decoration:none!important;transition:background-color .15s,border-color .15s}
 .avpr-tile svg{color:#1F3563}.avpr-tile:hover{background:#EEF2F8;border-color:#1F3563}
+/* ===== v1.1 design layer ===== */
+/* page title band (all shop pages that show WoodMart's title) */
+.wd-page-title.page-title{background:transparent!important;padding:22px 0 8px!important;margin:0!important}
+.wd-page-title.page-title>.container{position:relative;overflow:hidden;background:linear-gradient(135deg,#1F3563 0%,#16284D 60%,#14213D 100%);border-radius:28px;padding:40px 32px 34px!important;text-align:center;box-shadow:0 14px 34px rgba(20,33,61,.18)}
+.wd-page-title.page-title>.container:before{content:"";position:absolute;inset:0;background:<?php echo avpr_acc_motif(); ?> no-repeat left center/auto 100%;pointer-events:none}
+.wd-page-title.page-title>.container:after{content:"";position:absolute;inset-inline-start:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,0,0,.28),transparent);pointer-events:none}
+.wd-page-title .entry-title.title{position:relative;color:#fff!important;font-size:30px!important;font-weight:800;margin:0 0 10px!important}
+.wd-page-title .wd-breadcrumbs{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:6px 16px;font-size:13.5px}
+.wd-page-title .wd-breadcrumbs a{color:rgba(255,255,255,.8)!important}.wd-page-title .wd-breadcrumbs a:hover{color:#fff!important}
+.wd-page-title .wd-breadcrumbs .wd-last{color:#E8C373!important;font-weight:700}
+.wd-page-title .wd-breadcrumbs .wd-delimiter:after{color:rgba(255,255,255,.45)!important}
+body.woocommerce-account .main-page-wrapper{padding-top:18px!important}
+@media (max-width:768px){.wd-page-title.page-title{padding:12px 12px 4px!important}.wd-page-title.page-title>.container{border-radius:22px;padding:28px 18px 24px!important}.wd-page-title .entry-title.title{font-size:24px!important}}
+
+/* account shell */
+body.woocommerce-account .wd-my-account-sidebar>.woocommerce-MyAccount-title{display:none}
+body.woocommerce-account .wd-my-account-sidebar{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);overflow:hidden;align-self:flex-start;padding:0!important}
+body.woocommerce-account .avpr-prof{position:relative;overflow:hidden;background:linear-gradient(135deg,#1F3563,#14213D);border:0;border-radius:0;margin:0;padding:22px 18px}
+body.woocommerce-account .avpr-prof:before{content:"";position:absolute;inset:0;background:<?php echo avpr_acc_motif(); ?> no-repeat left bottom/auto 120%;opacity:.7}
+body.woocommerce-account .avpr-prof>*{position:relative}
+body.woocommerce-account .avpr-prof .avpr-av{background:#fff;color:#1F3563;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+body.woocommerce-account .avpr-prof b{color:#fff}body.woocommerce-account .avpr-prof small{color:rgba(255,255,255,.7)}
+body.woocommerce-account .woocommerce-MyAccount-navigation{border:0;border-radius:0;background:none;padding:10px}
+.woocommerce-MyAccount-navigation li a{transition:background-color .15s,color .15s,padding .15s}
+.woocommerce-MyAccount-navigation li:not(.is-active) a:hover{padding-inline-start:20px!important}
+.woocommerce-MyAccount-navigation li.is-active a{box-shadow:0 8px 18px rgba(31,53,99,.25)}
+body.woocommerce-account .woocommerce-MyAccount-content{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);padding:30px!important;min-height:420px}
+@media (max-width:768px){body.woocommerce-account .woocommerce-MyAccount-content{padding:18px!important;border-radius:20px;margin-top:16px}}
+body.woocommerce-account .woocommerce-MyAccount-content>p:first-of-type:not(.avpr-note){background:#F5F7FB;border-inline-start:4px solid #1F3563;border-radius:12px;padding:12px 16px;color:#3A4560;font-size:14px}
+
+/* section heading inside content */
+body.woocommerce-account .woocommerce-MyAccount-content h2,body.woocommerce-account .woocommerce-MyAccount-content h3{color:#14213D}
+
+/* addresses */
+.woocommerce-Addresses{display:grid!important;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.woocommerce-Addresses:before,.woocommerce-Addresses:after{display:none!important}
+.woocommerce-Addresses .woocommerce-Address{width:auto!important;float:none!important;margin:0!important;padding:0!important;background:#FAF8F4;border:1px solid #ECE6DA;border-radius:20px;overflow:hidden}
+.woocommerce-Address-title{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;padding:16px 18px;border-bottom:1px solid #ECE6DA;margin:0!important}
+.woocommerce-Address-title h2{display:flex;align-items:center;gap:10px;font-size:17px!important;margin:0!important}
+.woocommerce-Address-title h2:before{content:"";width:36px;height:36px;border-radius:11px;background:#EEF2F8 <?php echo avpr_acc_bgicon('edit-address'); ?> no-repeat center/20px;flex:none}
+.woocommerce-Address-title a.edit{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;border:1.5px solid #1F3563;color:#1F3563!important;font-size:13px;font-weight:700;text-decoration:none!important;transition:background-color .15s,color .15s}
+.woocommerce-Address-title a.edit:hover{background:#1F3563;color:#fff!important}
+.woocommerce-Address address{font-style:normal!important;line-height:2.1;padding:16px 18px!important;margin:0!important;color:#3A4560;border:0!important}
+@media (max-width:768px){.woocommerce-Addresses{grid-template-columns:1fr}}
+
+/* forms */
+body.woocommerce-account .woocommerce-MyAccount-content input.input-text,body.woocommerce-account .woocommerce-MyAccount-content select,body.woocommerce-account .woocommerce-MyAccount-content .select2-selection{background:#FAFBFD!important;border:1px solid #DDE3EE!important;border-radius:12px!important;min-height:48px;transition:border-color .15s,box-shadow .15s}
+body.woocommerce-account .woocommerce-MyAccount-content input.input-text:focus{border-color:#1F3563!important;box-shadow:0 0 0 4px rgba(31,53,99,.1)!important;background:#fff!important}
+body.woocommerce-account .woocommerce-MyAccount-content input[readonly]{background:#F1F3F7!important;color:#6B7590}
+body.woocommerce-account .woocommerce-MyAccount-content label{font-weight:600;font-size:14px;color:#14213D}
+
+/* orders table status pills */
+.woocommerce-orders-table__cell-order-status{font-weight:700}
+.woocommerce-orders-table__row .woocommerce-orders-table__cell-order-status{color:#8A6514}
+.woocommerce-orders-table__row--status-completed .woocommerce-orders-table__cell-order-status{color:#1E6B45}
+.woocommerce-orders-table__row--status-processing .woocommerce-orders-table__cell-order-status{color:#1F3563}
+.woocommerce-orders-table__row--status-cancelled .woocommerce-orders-table__cell-order-status,.woocommerce-orders-table__row--status-failed .woocommerce-orders-table__cell-order-status{color:#C80000}
+.woocommerce-orders-table thead th,.woocommerce-table--order-downloads thead th{background:#F5F7FB;color:#3A4560;font-size:13px}
+
+/* dashboard */
+.avpr-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#1F3563 0%,#14213D 100%);border-radius:22px;padding:26px 26px;margin:0 0 22px;color:#fff}
+.avpr-hero:before{content:"";position:absolute;inset:0;background:<?php echo avpr_acc_motif(); ?> no-repeat left center/auto 110%;pointer-events:none}
+.avpr-hero>*{position:relative}
+.avpr-hero h2{color:#fff!important;font-size:23px!important;margin:0 0 6px!important}.avpr-hero p{color:rgba(255,255,255,.78);margin:0;font-size:14.5px}
+.avpr-hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.avpr-hero .acts a{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none!important;transition:background-color .15s,color .15s,transform .15s}
+.avpr-hero .acts a.p{background:#fff;color:#1F3563!important}.avpr-hero .acts a.p:hover{background:#E8C373;transform:translateY(-1px)}
+.avpr-hero .acts a.g{border:1.5px solid rgba(255,255,255,.5);color:#fff!important}.avpr-hero .acts a.g:hover{background:rgba(255,255,255,.12)}
+.avpr-stat{border:0!important;transition:transform .18s,box-shadow .18s!important}
+.avpr-stat:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,33,61,.12)!important}
+.avpr-stat .bub{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:6px}
+.avpr-stat.c1{background:#EEF2F8}.avpr-stat.c1 .bub{background:#1F3563;color:#fff}
+.avpr-stat.c2{background:#FBEDED}.avpr-stat.c2 .bub{background:#C80000;color:#fff}
+.avpr-stat.c3{background:#FBF3E2}.avpr-stat.c3 .bub{background:#C9962B;color:#fff}
+.avpr-stat .bub svg{color:#fff}
+.avpr-sec h3{display:flex;align-items:center;gap:10px}.avpr-sec h3:before{content:"";width:6px;height:22px;border-radius:3px;background:#C80000}
+.avpr-file{background:#FAF8F4!important;border-color:#F0EBE0!important;transition:border-color .15s,background-color .15s}.avpr-file:hover{background:#fff!important;border-color:#1F3563!important}
+.avpr-empty{background:#FAF8F4!important}
+.avpr-tile{background:#FAF8F4!important;border-color:#F0EBE0!important}
+.avpr-tile .bub{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:#fff;color:#1F3563;transition:background-color .15s,color .15s}
+.avpr-tile:hover{background:#fff!important;border-color:#1F3563!important}.avpr-tile:hover .bub{background:#1F3563;color:#fff}
+.avpr-tile:hover .bub svg{color:#fff}
+.avpr-card{background:#FAF8F4!important;border-color:#F0EBE0!important}
+@media (prefers-reduced-motion:reduce){.avpr-stat,.avpr-hero .acts a,.woocommerce-MyAccount-navigation li a{transition:none!important}.avpr-stat:hover{transform:none}}
 @media (max-width:768px){.avpr-stats{grid-template-columns:1fr 1fr}.avpr-stats .avpr-stat:last-child{grid-column:1/-1}.avpr-tiles{grid-template-columns:1fr 1fr}.avpr-file{flex-wrap:wrap}.avpr-file .avpr-btn{width:100%}}
 </style>
 <?php }, 30);

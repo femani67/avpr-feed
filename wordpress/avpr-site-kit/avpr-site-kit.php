@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.5.0
+ * Version: 1.5.1
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -203,11 +203,11 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ];
         ob_start(); echo self::app_css(); ?>
 <div class="fka" dir="rtl">
-<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها. رایگان است و بدون ثبت‌نام کار می‌کند.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
+<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
 <h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy"><figcaption>' . esc_html($c) . '</figcaption></figure>'; ?></div>
 <h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
 <h2>پرسش‌های رایج</h2><div class="fka-faq">
-<details><summary>اپ رایگان است؟</summary><p>بله. همهٔ امکانات فاخته رایگان است و ثبت‌نام لازم ندارد.</p></details>
+<details><summary>اپ رایگان است؟</summary><p>بله. همهٔ امکانات فاخته رایگان است.</p></details>
 <details><summary>از بازار نصب کنم یا دانلود مستقیم؟</summary><p>فرقی ندارد؛ هر دو همان اپ هستند. اگر بازار یا مایکت روی گوشی‌تان نیست، «دانلود مستقیم» را بزنید و فایل را نصب کنید. ممکن است گوشی برای نصب، اجازهٔ «نصب از منابع ناشناس» بخواهد.</p></details>
 <details><summary>اپ چطور به‌روز می‌شود؟</summary><p>مناسبت‌ها و محتوای تازه خودکار از avpr.ir می‌رسد، کافی است گاهی اپ را با اینترنت باز کنید. نسخه‌های تازهٔ اپ هم در بازار و مایکت منتشر می‌شوند.</p></details>
 <details><summary>تقویم چاپی هم دارید؟</summary><p>بله، تقویم رومیزی فاخته ۱۴۰۶ با کارت‌های نگارگری را از <a href="https://avpr.ir/shop/faakhte/">فروشگاه AVPR</a> سفارش دهید.</p></details>

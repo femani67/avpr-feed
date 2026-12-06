@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -28,9 +28,9 @@ body.woocommerce-checkout .avpr-steps li.on:before{background:#1F3563!important;
 body.woocommerce-checkout .avpr-steps li.on:has(+li.on):before{content:"✓"!important;background:#2E9E5B!important;color:#fff;box-shadow:none}
 
 /* coupon bar */
-.woocommerce-form-coupon-toggle .woocommerce-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff!important;border:1.5px dashed #D9D1C1!important;border-radius:16px!important;padding:14px 18px!important;margin:0 0 18px!important;color:#14213D!important;box-shadow:none!important;font-size:14px}
-.woocommerce-form-coupon-toggle .woocommerce-info:before{display:none!important}
-.woocommerce-form-coupon-toggle .woocommerce-info a{color:#1F3563!important;font-weight:700;text-decoration:none!important;border-bottom:1.5px solid #C9962B}
+body.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff!important;border:1.5px dashed #D9D1C1!important;border-radius:16px!important;padding:14px 18px!important;margin:0 0 18px!important;color:#14213D!important;box-shadow:none!important;font-size:14px}
+body.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info:before{display:none!important}
+body.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info a{color:#1F3563!important;font-weight:700;text-decoration:none!important;border-bottom:1.5px solid #C9962B}
 form.checkout_coupon{background:#fff;border:0!important;border-radius:18px!important;padding:18px!important;margin:0 0 18px!important;box-shadow:0 8px 24px rgba(20,33,61,.06)}
 
 /* two-card layout */
@@ -53,7 +53,7 @@ form.checkout>#customer_details{background:#fff;border-radius:24px;box-shadow:0 
 #customer_details [class*=avpr-digital],#customer_details .avpr-note{border-radius:14px!important}
 
 /* order summary card */
-form.checkout>.checkout-order-review{background:#fff!important;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);padding:0!important;overflow:hidden;position:sticky;top:110px}
+form.checkout>.checkout-order-review{background:#fff!important;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);padding:0!important;overflow:hidden}
 .checkout-order-review #order_review_heading{position:relative;overflow:hidden;margin:0!important;padding:22px 26px!important;background:linear-gradient(135deg,#1F3563,#14213D);color:#fff!important;font-size:19px!important;text-align:start!important;display:flex;align-items:center;gap:10px}
 .checkout-order-review #order_review_heading:before{content:"";width:26px;height:26px;flex:none;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E") center/contain no-repeat}
 .checkout-order-review #order_review{padding:8px 24px 24px!important;background:none!important;margin:0!important;border:0!important}

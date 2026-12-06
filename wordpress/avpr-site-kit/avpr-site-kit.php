@@ -22,6 +22,7 @@ final class AVPR_Site_Kit {
         add_action('begin_fetch_post_thumbnail_html', [__CLASS__, 'thumb_begin'], 10, 3);
         add_filter('the_title', [__CLASS__, 'slider_title'], 20, 2);
         add_action('wp_footer', [__CLASS__, 'social'], 22);
+        add_action('wp_footer', [__CLASS__, 'all_news_link'], 23);
         add_action('wp_head', [__CLASS__, 'ads_css'], 101);
         add_action('after_setup_theme', function () { register_nav_menus(['avpr_useful' => 'فوتر: پیوندهای مفید (AVPR)']); }, 20);
         add_action('wp_footer', [__CLASS__, 'footer_layout'], 5);
@@ -192,6 +193,29 @@ c3.querySelectorAll('a').forEach(function(a){a.target='_blank';a.rel='noopener'}
 row.innerHTML='';row.classList.add('avpr-frow');[c1,c2,c3,c4].forEach(function(c){row.appendChild(c)});
 })();</script>
         <?php
+    }
+
+
+    /* ---------- 8) «همهٔ اخبار» links on the front page (news archive left the menu) ---------- */
+    static function all_news_link() {
+        if (!is_front_page()) return;
+        $cat = get_category_by_slug('اخبار') ?: get_category(2);
+        if (!$cat) return;
+        $url = esc_url(get_category_link($cat)); ?>
+<style id="avpr-kit-allnews">
+.avpr-allnews{display:flex;justify-content:center;margin:22px 0 6px}
+.avpr-allnews a{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:14px;background:#1F3563;color:#fff!important;font-weight:700;font-size:15px;text-decoration:none!important;transition:background-color .15s}
+.avpr-allnews a:hover{background:#C80000}
+.widget__header .avpr-wh-all{font-size:13px;font-weight:500;color:inherit;opacity:.75;text-decoration:none}.widget__header .avpr-wh-all:hover{opacity:1;color:#C80000}
+.widget__header.avpr-has-all{display:flex;align-items:center;justify-content:space-between}
+</style>
+<script id="avpr-kit-allnews-js">(function(){
+var U=<?php echo wp_json_encode($url); ?>;
+var h=document.querySelector('section.content .posts_header2 .lastes_cats');var sec=h&&h.closest('section');
+if(sec&&!sec.querySelector('.avpr-allnews')){var d=document.createElement('div');d.className='avpr-allnews';d.innerHTML='<a href="'+U+'">مشاهدهٔ همهٔ اخبار <span aria-hidden="true">←</span></a>';sec.appendChild(d);}
+document.querySelectorAll('.widget__header h3').forEach(function(t){if(t.textContent.trim()!=='جدیدترین اخبار'||t.parentNode.querySelector('.avpr-wh-all'))return;var a=document.createElement('a');a.className='avpr-wh-all';a.href=U;a.textContent='همه ←';t.parentNode.classList.add('avpr-has-all');t.parentNode.appendChild(a);});
+})();</script>
+<?php
     }
 
     /* ---------- 0) Site-ownership verification meta tags ---------- */

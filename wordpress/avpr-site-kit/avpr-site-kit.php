@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: AVPR Site Kit
- * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.3.0
+ * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
+ * Version: 1.4.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -28,6 +28,8 @@ final class AVPR_Site_Kit {
         add_action('wp_footer', [__CLASS__, 'footer_layout'], 5);
         add_action('admin_init', [__CLASS__, 'settings']);
         add_shortcode('avpr_admin_contact', [__CLASS__, 'sc_admin']);
+        add_shortcode('avpr_faakhte_app', [__CLASS__, 'sc_app']);
+        add_action('wp_footer', [__CLASS__, 'app_strip'], 4);
     }
 
     /* ---------- 5) Contact links (Settings → General → «راه‌های ارتباطی AVPR») ---------- */
@@ -35,6 +37,9 @@ final class AVPR_Site_Kit {
         'avpr_linkedin'       => ['لینکدین AVPR', 'https://www.linkedin.com/company/aviation-public-relations'],
         'avpr_admin_bale'     => ['بلهٔ ادمین', 'https://ble.ir/ma_fakharmanesh'],
         'avpr_admin_telegram' => ['تلگرام ادمین', 'https://t.me/ma_fakharmanesh'],
+        'avpr_faakhte_bazaar' => ['فاخته در کافه‌بازار', 'https://cafebazaar.ir/app/ir.faakhte.calendar'],
+        'avpr_faakhte_myket'  => ['فاخته در مایکت', 'https://myket.ir/app/ir.faakhte.calendar'],
+        'avpr_faakhte_apk'    => ['فایل APK فاخته (خالی بگذارید تا جدیدترین فایل پوشهٔ faakhte خودکار انتخاب شود)', ''],
     ];
     static function link($k) {
         $v = trim((string) get_option($k, ''));
@@ -109,6 +114,115 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
     }
 
 
+
+    /* ---------- 9) Faakhte app: download page [avpr_faakhte_app] (page slug faakhte-app) + strip under the header ---------- */
+    static function apk() {
+        $o = trim((string) get_option('avpr_faakhte_apk', ''));
+        if ($o !== '') return ['url' => $o, 'ver' => preg_match('/(\d+\.\d+(\.\d+)?)/', $o, $m) ? $m[1] : '', 'size' => ''];
+        $best = ''; $ver = '0';
+        foreach ((array) glob(ABSPATH . 'faakhte/Faakhte-*.apk') as $f) {
+            if (preg_match('/Faakhte-([\d.]+)\.apk$/', $f, $m) && version_compare($m[1], $ver, '>')) { $ver = $m[1]; $best = $f; }
+        }
+        if (!$best) return ['url' => home_url('/faakhte/'), 'ver' => '', 'size' => ''];
+        return ['url' => home_url('/faakhte/' . basename($best)), 'ver' => $ver, 'size' => round(filesize($best) / 1048576, 1)];
+    }
+    static function fa($s) { return strtr((string) $s, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹','.'=>'٫']); }
+    static function ico($k) {
+        $p = [
+            'bazaar' => '<path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M9.5 13a2.5 2.5 0 0 0 5 0"/>',
+            'myket'  => '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 15.5V9l3.5 4 3.5-4v6.5"/>',
+            'apk'    => '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7m0 0-3-3m3 3 3-3M10.5 18.5h3"/>',
+            'web'    => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+            'cal'    => '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+            'moon'   => '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+            'shift'  => '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
+            'qibla'  => '<circle cx="12" cy="12" r="9"/><path d="m12 6 2.5 7.5L12 12l-2.5 1.5z"/>',
+            'air'    => '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+            'plane'  => '<path d="M10.5 3.5 13 10l6.5 2.5c1 .4 1 1.6 0 2L13 15l-2.5 5.5h-2L9.5 15 5 14l-1.5 2h-1.5l1-3.5-1-3.5h1.5L5 11l4.5-.9-1-6.6z"/>',
+            'bell'   => '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+            'clock'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        ];
+        return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? '') . '</svg>';
+    }
+    static function app_buttons($compact = false) {
+        $a = self::apk();
+        $apk_sub = $a['ver'] ? 'نسخهٔ ' . self::fa($a['ver']) . ($a['size'] ? ' · ' . self::fa($a['size']) . ' مگابایت' : '') : 'اندروید';
+        $b = [
+            ['bazaar', self::link('avpr_faakhte_bazaar'), 'کافه‌بازار', 'دریافت از', ' rel="noopener" target="_blank"'],
+            ['myket', self::link('avpr_faakhte_myket'), 'مایکت', 'دریافت از', ' rel="noopener" target="_blank"'],
+            ['apk', $a['url'], 'دانلود مستقیم', $apk_sub, ' download'],
+            ['web', home_url('/faakhte/'), 'نسخهٔ وب', 'آیفون و کامپیوتر', ''],
+        ];
+        $h = '<div class="fka-btns' . ($compact ? ' sm' : '') . '">';
+        foreach ($b as $x) $h .= '<a class="fka-b fka-' . $x[0] . '" href="' . esc_url($x[1]) . '"' . $x[4] . '><span class="ic">' . self::ico($x[0]) . '</span><span class="tx">' . ($compact ? '' : '<small>' . esc_html($x[3]) . '</small>') . '<b>' . esc_html($x[2]) . '</b></span></a>';
+        return $h . '</div>';
+    }
+    static function app_css() {
+        return '<style id="avpr-fka-css">
+.fka-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fka-b{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-radius:16px;background:#fff;color:#14213D!important;text-decoration:none!important;border:1.5px solid transparent;box-shadow:0 6px 18px rgba(20,33,61,.1);transition:transform .15s,box-shadow .15s,border-color .15s}
+.fka-b:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,33,61,.16)}
+.fka-b .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.fka-b .tx{display:flex;flex-direction:column;line-height:1.5;text-align:right}.fka-b small{font-size:12px;color:#6B6455}.fka-b b{font-size:16px;font-weight:800}
+.fka-bazaar .ic{background:#2E9E5B}.fka-bazaar:hover{border-color:#2E9E5B}
+.fka-myket .ic{background:#1E73E8}.fka-myket:hover{border-color:#1E73E8}
+.fka-apk .ic{background:#1F3563}.fka-apk:hover{border-color:#1F3563}
+.fka-web .ic{background:#C9962B}.fka-web:hover{border-color:#C9962B}
+.fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:40px;padding:4px 12px 4px 6px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13.5px}
+@media(max-width:900px){.fka-btns{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.fka-b{transition:none}.fka-b:hover{transform:none}}
+</style>';
+    }
+    static function app_strip() {
+        if (is_admin() || is_page('faakhte-app')) return;
+        $page = home_url('/faakhte-app/'); ?>
+<template id="avpr-fka-strip"><div class="fka-strip"><div class="container"><a class="fka-s-main" href="<?php echo esc_url($page); ?>"><img src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="" width="44" height="44"><span><b>اپ تقویم هوانوردی فاخته</b><small>رایگان؛ برای اندروید، آیفون و کامپیوتر</small></span></a><?php echo self::app_buttons(true); ?></div></div></template>
+<?php echo self::app_css(); ?>
+<style>.fka-strip{padding:14px 0 4px}.fka-strip>.container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#1F3563,#14213D);border-radius:20px;padding:12px 16px;box-shadow:0 10px 24px rgba(20,33,61,.15)}
+.fka-s-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important}.fka-s-main img{border-radius:12px;background:#fff}.fka-s-main span{display:flex;flex-direction:column;line-height:1.6}.fka-s-main b{font-size:16px}.fka-s-main small{font-size:12.5px;color:rgba(255,255,255,.75)}
+.fka-strip .fka-btns.sm .fka-b{background:rgba(255,255,255,.1);color:#fff!important;border-color:rgba(255,255,255,.18)}.fka-strip .fka-btns.sm .fka-b:hover{background:#fff;color:#14213D!important}
+@media(max-width:768px){.fka-strip>.container{border-radius:16px;margin:0 10px;width:auto}.fka-strip .fka-btns.sm{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.fka-strip .fka-btns.sm .fka-b{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;min-height:62px}.fka-strip .fka-btns.sm b{font-size:12px;white-space:nowrap}}</style>
+<script>(function(){var t=document.getElementById('avpr-fka-strip'),h=document.querySelector('header.header__comfort');if(t&&h)h.insertAdjacentElement('afterend',t.content.firstElementChild.cloneNode(true));})();</script>
+<?php }
+    static function sc_app() {
+        $shop = 'https://avpr.ir/shop/wp-content/uploads/2026/11/';
+        $shots = ['faakhte-app-today.jpg' => 'نمای امروز', 'faakhte-app-month.jpg' => 'تقویم ماه', 'faakhte-app-aviation.jpg' => 'مناسبت‌های هوانوردی', 'faakhte-app-date-converter.jpg' => 'تبدیل تاریخ'];
+        $feat = [
+            ['cal', 'مناسبت‌های هوانوردی، ملی و مذهبی', 'همهٔ روزهای مهم صنعت هوانوردی ایران و جهان، کنار تعطیلات رسمی، با توضیح کوتاه هر مناسبت.'],
+            ['moon', 'تاریخ شمسی، قمری و میلادی', 'تاریخ قمری در تقویم ماه و کنار هر مناسبت، تبدیل تاریخ و رفتن به هر روز از ۱۳۰۰ تا ۱۵۰۰.'],
+            ['shift', 'برنامهٔ شیفت کاری', 'روزهای کار و آف را یک بار تنظیم کنید تا روی تقویم مشخص شوند؛ با ویدیوی آموزشی داخل اپ.'],
+            ['qibla', 'اوقات شرعی و قبله‌نما', 'اوقات شرعی بر اساس موقعیت شما در هر جای دنیا، و قبله‌نمایی که قطب‌نما لازم ندارد.'],
+            ['air', 'آب‌وهوا و آلودگی هوا', 'آب‌وهوای شهرها و فرودگاه‌ها با پیش‌بینی ساعتی و هفت‌روزه، و شاخص آلودگی هوا تا ۴۸ ساعت آینده.'],
+            ['plane', 'فرودگاه‌ها و ساعت جهانی', 'جست‌وجوی فرودگاه با کد و نام فارسی، و ساعت زندهٔ شهرهای دنیا با اختلاف زمانی.'],
+            ['bell', 'یادآور و ویجت', 'یادآور مناسبت‌ها، ویجت صفحهٔ اصلی و تاریخ روز روی صفحهٔ قفل گوشی.'],
+            ['clock', 'ابزارهای روزمره', 'محاسبهٔ سن، لحظهٔ تحویل سال، ذکرشمار و دانستنی هوانوردی هر روز.'],
+        ];
+        ob_start(); echo self::app_css(); ?>
+<div class="fka" dir="rtl">
+<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها. رایگان است و بدون ثبت‌نام کار می‌کند.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «Add to Home Screen» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
+<h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy"><figcaption>' . esc_html($c) . '</figcaption></figure>'; ?></div>
+<h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
+<h2>پرسش‌های رایج</h2><div class="fka-faq">
+<details><summary>اپ رایگان است؟</summary><p>بله. همهٔ امکانات فاخته رایگان است و ثبت‌نام لازم ندارد.</p></details>
+<details><summary>از بازار نصب کنم یا دانلود مستقیم؟</summary><p>فرقی ندارد؛ هر دو همان اپ هستند. اگر بازار یا مایکت روی گوشی‌تان نیست، «دانلود مستقیم» را بزنید و فایل را نصب کنید. ممکن است گوشی برای نصب، اجازهٔ «نصب از منابع ناشناس» بخواهد.</p></details>
+<details><summary>اپ چطور به‌روز می‌شود؟</summary><p>مناسبت‌ها و محتوای تازه خودکار از avpr.ir می‌رسد، کافی است گاهی اپ را با اینترنت باز کنید. نسخه‌های تازهٔ اپ هم در بازار و مایکت منتشر می‌شوند.</p></details>
+<details><summary>تقویم چاپی هم دارید؟</summary><p>بله، تقویم رومیزی فاخته ۱۴۰۶ با کارت‌های نگارگری را از <a href="https://avpr.ir/shop/faakhte/">فروشگاه AVPR</a> سفارش دهید.</p></details>
+</div></div>
+<style>
+.fka{color:#14213D;max-width:1080px;margin:0 auto}.fka h2{font-size:22px;margin:40px 0 16px;display:flex;align-items:center;gap:10px}.fka h2:before{content:"";width:6px;height:24px;border-radius:3px;background:#C80000}
+.fka-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#1F3563,#14213D);border-radius:28px;padding:40px 36px 30px;color:#fff;box-shadow:0 16px 36px rgba(20,33,61,.2)}
+.fka-hero .t{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin-bottom:26px}.fka-hero .logo{grid-row:1/3;border-radius:22px;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.fka-hero h1{color:#fff!important;font-size:32px;margin:0;line-height:1.5}.fka-hero .t p{margin:0;color:rgba(255,255,255,.8);font-size:16px;line-height:2}
+.fka-hero .ios{margin:18px 0 0;font-size:13.5px;color:rgba(255,255,255,.75);line-height:2}
+.fka-shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fka-shots figure{margin:0;text-align:center}.fka-shots img{width:100%;border-radius:20px;box-shadow:0 10px 24px rgba(20,33,61,.12);aspect-ratio:9/19;object-fit:cover}.fka-shots figcaption{font-size:13.5px;color:#6B6455;margin-top:8px}
+.fka-feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.fka-feat>div{background:#fff;border:1px solid #ECE6DA;border-radius:18px;padding:18px;transition:border-color .15s,transform .15s}.fka-feat>div:hover{border-color:#1F3563;transform:translateY(-2px)}
+.fka-feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#EEF2F8;color:#1F3563;margin-bottom:10px}.fka-feat b{display:block;font-size:15.5px;margin-bottom:4px}.fka-feat p{margin:0;font-size:13.5px;color:#5B6070;line-height:1.9}
+.fka-faq details{background:#fff;border:1px solid #ECE6DA;border-radius:16px;padding:0 18px;margin-bottom:10px}.fka-faq summary{cursor:pointer;font-weight:700;min-height:54px;display:flex;align-items:center}.fka-faq p{margin:0 0 16px;line-height:2;color:#3A4560}
+@media(max-width:900px){.fka-shots{grid-template-columns:1fr 1fr}.fka-feat{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fka-hero{padding:26px 18px 22px;border-radius:22px}.fka-hero .t{grid-template-columns:1fr;text-align:center}.fka-hero .logo{grid-row:auto;margin:0 auto}.fka-hero h1{font-size:25px}.fka-feat{grid-template-columns:1fr}}
+</style>
+<?php return ob_get_clean();
+    }
 
     /* ---------- 6) «تبلیغ در فاخته» landing page styles (page slug faakhte-ads) ---------- */
     static function ads_css() {

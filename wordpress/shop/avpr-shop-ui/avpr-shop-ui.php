@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.2.2
+ * Version: 1.2.3
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -319,8 +319,10 @@ add_shortcode('avpr_home', function ($a) {
 <?php if (!empty($bp['pdf'])): $off = $bp['pdf']['reg'] > $bp['pdf']['price'] ? round(100 - $bp['pdf']['price'] * 100 / $bp['pdf']['reg']) : 0; ?>
 <a class="bundle" href="<?php echo esc_url(get_permalink((int) $a['bundle'])); ?>"><span class="st"><?php foreach (array_reverse(array_slice($ids, 0, 3)) as $k => $cid) echo '<img src="' . esc_url(avpr_ui_cover($cid, 'medium')) . '" alt="" style="--k:' . $k . '">'; ?></span>
 <span class="tx"><?php if ($off) echo '<span class="off">' . avpr_ui_fa($off) . '٪ تخفیف</span>'; ?><span class="nm">بستهٔ کامل ۵ جلدی</span><span class="pr"><bdi>PDF</bdi> <b><?php echo avpr_ui_toman($bp['pdf']['price']); ?></b><?php if ($off) echo ' <s>' . avpr_ui_toman($bp['pdf']['reg']) . '</s>'; ?><?php if (!empty($bp['print'])) echo ' · چاپی <b>' . avpr_ui_toman($bp['print']['price']) . '</b>'; ?> تومان</span></span></a>
-<?php endif; if ($app): ?>
+<?php endif; if ($app && $app->get_status() === 'publish'): ?>
 <a class="app" href="<?php echo esc_url($app->get_permalink()); ?>"><img src="<?php echo esc_url(avpr_ui_cover($app->get_id(), 'medium')); ?>" alt="<?php echo esc_attr($app->get_name()); ?>" loading="lazy"><span class="tx"><span class="nm"><?php echo esc_html(avpr_ui_short($app->get_id())); ?></span><span class="pr"><b><?php echo avpr_ui_toman($app->get_price()); ?></b> تومان</span></span></a>
+<?php elseif ($app): ?>
+<a class="app" href="https://avpr.ir/faakhte-app/"><img src="<?php echo esc_url(avpr_ui_cover($app->get_id(), 'medium')); ?>" alt="اپلیکیشن فاخته" loading="lazy"><span class="tx"><span class="nm">اپلیکیشن تقویم فاخته</span><span class="pr"><b>رایگان</b> · بازار، مایکت، دانلود مستقیم و نسخهٔ وب</span></span></a>
 <?php endif; ?>
 </div>
 <ul class="trust"><li><?php echo avpr_ui_icon('lock'); ?>پرداخت امن با درگاه بانک سامان</li><li><?php echo avpr_ui_icon('down'); ?>دانلود فوری فایل پس از پرداخت</li><li><?php echo avpr_ui_icon('truck'); ?>ارسال پستی نسخه‌های چاپی</li></ul>

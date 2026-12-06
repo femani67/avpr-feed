@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ورود با پیامک
  * Description: ورود و ثبت‌نام مشتری‌های فروشگاه با شمارهٔ موبایل و کد یک‌بارمصرف. ارسال پیامک با پنل پیامکی که در افزونهٔ فاخته (سایت اصلی) تنظیم شده است. روی سایت اصلی فقط نقش «ارسال‌کننده» را دارد.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -85,6 +85,7 @@ add_action('plugins_loaded', function () {
 			$uid = wp_insert_user(['user_login' => $login, 'user_pass' => wp_generate_password(24), 'user_email' => '', 'role' => 'customer', 'display_name' => 'کاربر ' . substr($m, -4)]);
 			if (is_wp_error($uid)) wp_send_json_error(['msg' => 'ساخت حساب انجام نشد. با پشتیبانی تماس بگیرید.']);
 			$new = true;
+			update_user_meta($uid, 'avpr_otp_nopass', 1);
 		}
 		update_user_meta($uid, 'avpr_mobile', $m);
 		if (!get_user_meta($uid, 'billing_phone', true)) update_user_meta($uid, 'billing_phone', $m);
@@ -101,7 +102,7 @@ add_action('plugins_loaded', function () {
 		if (is_user_logged_in()) return;
 		$to = $ctx === 'checkout' ? wc_get_checkout_url() : (isset($_GET['redirect_to']) ? esc_url($_GET['redirect_to']) : wc_get_page_permalink('myaccount'));
 		?>
-<div class="avpr-otp" dir="rtl" data-to="<?php echo esc_attr($to); ?>" data-n="<?php echo esc_attr(wp_create_nonce('avpr_otp')); ?>" data-u="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
+<div class="avpr-otp"<?php echo $ctx === 'account' ? ' id="avpr-otp"' : ''; ?> dir="rtl" data-to="<?php echo esc_attr($to); ?>" data-n="<?php echo esc_attr(wp_create_nonce('avpr_otp')); ?>" data-u="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
 <div class="avpr-otp-h"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><b><?php echo $ctx === 'checkout' ? 'ورود سریع با موبایل' : 'ورود یا ثبت‌نام با موبایل'; ?></b></div>
 <p class="avpr-otp-d"><?php echo $ctx === 'checkout' ? 'اگر قبلاً خرید کرده‌اید یا می‌خواهید سفارش‌ها و فایل‌هایتان در حساب بماند، با شمارهٔ موبایل وارد شوید. رمز عبور لازم نیست.' : 'شمارهٔ موبایلتان را وارد کنید تا یک کد برایتان پیامک شود. حساب نداشته باشید، خودکار ساخته می‌شود.'; ?></p>
 <div class="s1"><label>شمارهٔ موبایل<input type="tel" inputmode="numeric" autocomplete="tel" class="m" placeholder="۰۹۱۲۱۲۳۴۵۶۷" dir="ltr"></label><button type="button" class="go">دریافت کد</button></div>

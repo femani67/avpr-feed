@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -25,7 +25,7 @@ body.woocommerce-checkout .woocommerce>.avpr-steps{background:#fff;border-radius
 body.woocommerce-checkout .avpr-steps li{flex-direction:row!important;align-items:center;justify-content:center;gap:10px!important;font-size:14px;counter-increment:st}
 body.woocommerce-checkout .avpr-steps li:before{content:counter(st,persian)!important;flex:none;width:30px;height:30px!important;border-radius:50%!important;display:grid;place-items:center;background:#F1F3F7!important;color:#8C8573;font-weight:800;font-size:13px}
 body.woocommerce-checkout .avpr-steps li.on:before{background:#1F3563!important;color:#fff;box-shadow:0 0 0 5px rgba(31,53,99,.12)}
-body.woocommerce-checkout .avpr-steps li.done:before,body.woocommerce-checkout .avpr-steps li:first-child:not(.on):before{background:#2E9E5B!important;color:#fff}
+body.woocommerce-checkout .avpr-steps li.on:has(+li.on):before{content:"✓"!important;background:#2E9E5B!important;color:#fff;box-shadow:none}
 
 /* coupon bar */
 .woocommerce-form-coupon-toggle .woocommerce-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff!important;border:1.5px dashed #D9D1C1!important;border-radius:16px!important;padding:14px 18px!important;margin:0 0 18px!important;color:#14213D!important;box-shadow:none!important;font-size:14px}
@@ -38,9 +38,10 @@ form.checkout.woocommerce-checkout{display:grid!important;grid-template-columns:
 form.checkout.woocommerce-checkout:before,form.checkout.woocommerce-checkout:after{display:none!important}
 form.checkout>.woocommerce-NoticeGroup,form.checkout>.woocommerce-notices-wrapper{grid-column:1/-1}
 form.checkout>#customer_details,form.checkout>.checkout-order-review{width:auto!important;max-width:none!important;float:none!important;margin:0!important;flex:none!important}
-form.checkout>#customer_details{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);padding:28px 28px 12px!important;counter-reset:sec}
+form.checkout>#customer_details{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(20,33,61,.07);padding:26px 28px 12px!important;counter-reset:sec}
 #customer_details .woocommerce-billing-fields>h3,#customer_details .woocommerce-additional-fields>h3{display:flex!important;align-items:center;gap:12px;font-size:19px!important;margin:0 0 16px!important;color:#14213D;counter-increment:sec}
 #customer_details .woocommerce-billing-fields>h3:before,#customer_details .woocommerce-additional-fields>h3:before{content:counter(sec,persian);width:34px;height:34px;border-radius:11px;background:#1F3563;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;flex:none}
+#customer_details .woocommerce-billing-fields{margin-top:0!important}
 #customer_details .woocommerce-additional-fields{margin-top:14px;padding-top:22px;border-top:1px solid #F0EBE0}
 #customer_details .form-row{margin:0 0 16px!important;padding:0!important}
 #customer_details .form-row label{font-weight:600;font-size:14px;color:#14213D;margin-bottom:6px}
@@ -86,3 +87,8 @@ body.woocommerce-checkout .avpr-steps li{flex-direction:column!important;gap:6px
 @media (prefers-reduced-motion:reduce){.checkout-order-review #place_order{transition:none!important}.checkout-order-review #place_order:hover{transform:none}}
 </style>
 <?php }, 40);
+
+/* site-wide: keep the cart count badge visible on every header (WoodMart hides .wd-tools-text on some layouts) */
+add_action('wp_head', function () { ?>
+<style id="avpr-design-global">html body .whb-header .wd-header-cart .wd-tools-text{display:contents!important}</style>
+<?php }, 41);

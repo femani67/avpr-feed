@@ -1465,7 +1465,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();try{show(S.tab)}catch(e){};renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.12';
+const APP_VER='2.0.13';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت (آف)','آ'],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
@@ -1613,7 +1613,7 @@ function qiblaOf(lat,lon){const r=Math.PI/180,f1=lat*r,f2=KAABA[0]*r,dl=(KAABA[1
 function nearPlace(lat,lon){let best=null,bd=1e9;for(const a of AP){const d=hav(lat,lon,a[5],a[6]);if(d<bd){bd=d;best=a}}
   if(best&&bd<70){const n=(best[7]||best[3]||best[2]).replace(/\s*\(.*\)\s*/,'').trim();return n}return faD(lat.toFixed(2))+'، '+faD(lon.toFixed(2))}
 let PR_LOC=store.get('prLoc',null),GPS_I=-1;
-function locApply(){if(!PR_LOC)return;const e=['موقعیت من: '+PR_LOC.name,PR_LOC.lat,PR_LOC.lon,PR_LOC.tz];if(GPS_I<0){CITIES.push(e);GPS_I=CITIES.length-1}else CITIES[GPS_I]=e;
+function locApply(){if(!PR_LOC)return;let tzz=PR_LOC.tz;try{let bd=1e9,bc='';for(const a of AP){const d=hav(PR_LOC.lat,PR_LOC.lon,a[5],a[6]);if(d<bd){bd=d;bc=a[4]}}if(bc==='IR'&&bd<250)tzz='Asia/Tehran'}catch(x){const a=PR_LOC.lat,o=PR_LOC.lon;if(a>25&&a<39.8&&o>44.5&&o<63.3)tzz='Asia/Tehran'}const e=['موقعیت من: '+PR_LOC.name,PR_LOC.lat,PR_LOC.lon,tzz];if(GPS_I<0){CITIES.push(e);GPS_I=CITIES.length-1}else CITIES[GPS_I]=e;
   const sel=$('prCity');sel.innerHTML=CITIES.map(([n],k)=>`<option value="${k}">${n}</option>`).join('');sel.value=PR_CITY;['wxCity','aqCity'].forEach(id=>{const wc=$(id);if(wc){const v=wc.value;wc.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');wc.value=v}})}
 function locate(btn){const st=$('prLocMsg');if(!navigator.geolocation){st.textContent='این گوشی یا مرورگر موقعیت‌یابی ندارد.';return}
   st.textContent='در حال پیدا کردن موقعیت…';btn&&(btn.disabled=true);

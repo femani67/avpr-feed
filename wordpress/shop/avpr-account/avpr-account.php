@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -33,7 +33,7 @@ add_action('plugins_loaded', function () {
 		];
 		return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? $p['user']) . '</svg>';
 	}
-	function avpr_acc_mask($k) { return 'url("data:image/svg+xml,' . rawurlencode(str_replace(['currentColor', 'width="20" height="20" '], ['#000', ''], avpr_acc_icon($k))) . '")'; }
+	function avpr_acc_mask($k) { return 'url("data:image/svg+xml,' . rawurlencode(str_replace(['currentColor', 'width="20" height="20" '], ['#000', 'xmlns="http://www.w3.org/2000/svg" '], avpr_acc_icon($k))) . '")'; }
 	function avpr_acc_user() {
 		$u = wp_get_current_user();
 		$name = trim($u->first_name . ' ' . $u->last_name);

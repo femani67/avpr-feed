@@ -94,3 +94,13 @@
 - پنهان‌سازی مسیرها: بافر خروجی صفحه‌ها wp-content/wp-includes/admin-ajax را به /assets/(media|t|x|f|core|ajax) تبدیل می‌کند؛ بلوک «AVPR Guard» در ابتدای .htaccess هر سایت آن‌ها را برمی‌گرداند. نشانی‌های قدیمی هم کار می‌کنند. تنظیمات ← AVPR Guard برای روشن/خاموش.
 - اضطراری: تغییر نام پوشهٔ wp-content/plugins/avpr-guard (بلوک .htaccess بی‌خطر باقی می‌ماند).
 - Guard 1.1.0: صفحهٔ ۴۰۴ اختصاصی (هواپیما روی مسیر، جست‌وجو، پیوندها) برای همهٔ نشانی‌های ناموجود هر دو سایت؛ wp-login.php برای همه ۴۰۴.
+
+## 2026-12-06 — Shop account menu and customer panel
+- **avpr-otp 1.0.2** (shop + main 1.0.0 as relay): SMS login box on /my-account (id `avpr-otp`) and checkout. New accounts get meta `avpr_otp_nopass`.
+- **avpr-account 1.0.3** (shop, new plugin):
+  - Header: avatar button inserted (JS, from `<template id="avpr-acc-tpl">`) before every `.whb-header .wd-header-cart`; click dropdown. Guest: OTP login, email login (#login), register (#register). Logged-in: dashboard, orders (count), files (count), account details, addresses, «تنظیمات و امنیت», logout.
+  - Cart icon restyled to a bag mask icon in a 44px circle with red count badge (`.avpr-zero` hides it at 0).
+  - Menu item «حساب کاربری» (id 15595) removed from menu 125.
+  - My account: menu labels/order + mask icons, profile card, own `dashboard.php` and `downloads.php` templates (via `wc_get_template`), downloads table columns (file, purchase date + order link, download button), new endpoint `avpr-settings` (SMS mobile, set/change password, log out other devices). Password fieldset hidden on edit-account.
+  - Jalali dates via `date_i18n` filter, only inside the account navigation/content.
+- Admin account (id 4) test names «تست سفارش» cleared.

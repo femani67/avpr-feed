@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -116,7 +116,9 @@ add_action('plugins_loaded', function () {
 
 	/* ---------- dashboard ---------- */
 	add_filter('wc_get_template', function ($located, $name) {
-		return $name === 'myaccount/dashboard.php' ? __DIR__ . '/dashboard.php' : $located;
+		if ($name === 'myaccount/dashboard.php') return __DIR__ . '/dashboard.php';
+		if ($name === 'myaccount/downloads.php') return __DIR__ . '/downloads.php';
+		return $located;
 	}, 20, 2);
 
 	/* profile card above the account navigation */
@@ -271,7 +273,8 @@ window.addEventListener('hashchange',function(){close();hash()});setTimeout(hash
 .avpr-file{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #ECE6DA;border-radius:16px;padding:12px 14px}
 .avpr-file .ic{flex:none;width:42px;height:42px;border-radius:12px;background:#EEF2F8;color:#1F3563;display:grid;place-items:center}
 .avpr-file .tx{flex:1;min-width:0}.avpr-file .tx b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avpr-file .tx small{color:#8C8573;font-size:12.5px}
-.avpr-empty{background:#fff;border:1px dashed #D9D1C1;border-radius:18px;padding:22px;text-align:center;color:#6B6455;margin:0 0 24px}
+.avpr-empty svg{color:#1F3563;margin-bottom:6px}.avpr-empty b{color:#14213D;font-size:16px;line-height:2.2}
+.avpr-empty{line-height:1.9;background:#fff;border:1px dashed #D9D1C1;border-radius:18px;padding:22px;text-align:center;color:#6B6455;margin:0 0 24px}
 .avpr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .avpr-tile{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;background:#fff;border:1px solid #ECE6DA;border-radius:16px;color:#14213D!important;font-weight:500;text-decoration:none!important;transition:background-color .15s,border-color .15s}
 .avpr-tile svg{color:#1F3563}.avpr-tile:hover{background:#EEF2F8;border-color:#1F3563}

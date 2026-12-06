@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -354,8 +354,11 @@ add_action('woocommerce_before_checkout_form', function () {
 }, 1);
 add_action('woocommerce_before_checkout_billing_form', function () {
 	if (!WC()->cart) return;
-	foreach (WC()->cart->get_cart() as $it) { $p = $it['data']; if ($p && !($p->is_virtual() || $p->is_downloadable())) return; }
-	echo '<p class="avpr-note">سفارش شما فقط فایل است؛ آدرس پستی لازم نیست. لینک دانلود به ایمیلی که وارد می‌کنید فرستاده می‌شود.</p>';
+	$sub = false; $files = false;
+	foreach (WC()->cart->get_cart() as $it) { $p = $it['data']; if ($p && !($p->is_virtual() || $p->is_downloadable())) return; if ((int) $it['product_id'] === 15589) $sub = true; else $files = true; }
+	if ($sub && !$files) echo '<p class="avpr-note">سفارش شما اشتراک نسخهٔ ویژهٔ اپ فاخته است و آدرس پستی لازم نیست. شمارهٔ موبایلی که اینجا وارد می‌کنید، همان شماره‌ای است که با آن وارد اپ می‌شوید.</p>';
+	elseif ($sub) echo '<p class="avpr-note">سفارش شما دیجیتال است و آدرس پستی لازم نیست. فایل‌ها بعد از پرداخت در «فایل‌های من» و ایمیلتان می‌آیند و اشتراک اپ فاخته با همین شمارهٔ موبایل فعال می‌شود.</p>';
+	else echo '<p class="avpr-note">سفارش شما فقط فایل است؛ آدرس پستی لازم نیست. لینک دانلود به ایمیلی که وارد می‌کنید فرستاده می‌شود.</p>';
 });
 add_filter('woocommerce_gateway_icon', function ($icon, $id) {
 	if ($id === 'avpr_c2c') return '<span class="avpr-pm-ic">' . avpr_ui_icon('card') . '</span>';

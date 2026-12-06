@@ -90,3 +90,10 @@ add_filter('woocommerce_checkout_fields', function ($f) {
 	}
 	return $f;
 }, 30);
+
+/* admin warning only if the shared key can't be read (never shows the key) */
+add_action('admin_notices', function () {
+	if (!current_user_can('manage_woocommerce') || (get_current_screen()->id ?? '') !== 'plugins') return;
+	$ok = is_readable(AVPR_FL_KEYFILE) && trim((string) file_get_contents(AVPR_FL_KEYFILE)) !== '';
+	echo $ok ? '<div class="notice notice-success" id="avpr-fl-key"><p>اتصال فاخته: کلید مشترک خوانده شد.</p></div>' : '<div class="notice notice-error" id="avpr-fl-key"><p>اتصال فاخته: کلید مشترک روی سرور خوانده نمی‌شود؛ اشتراک‌ها به اپ فرستاده نمی‌شوند.</p></div>';
+});

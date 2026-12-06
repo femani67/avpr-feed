@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -388,6 +388,18 @@ body.woocommerce-account .woocommerce-MyAccount-content label{font-weight:600;fo
 .avpr-tile:hover{background:#fff!important;border-color:#1F3563!important}.avpr-tile:hover .bub{background:#1F3563;color:#fff}
 .avpr-tile:hover .bub svg{color:#fff}
 .avpr-card{background:#FAF8F4!important;border-color:#F0EBE0!important}
+@media (max-width:1024px){
+body.woocommerce-account .woocommerce-my-account-wrapper{padding-inline:12px}
+body.woocommerce-account .wd-my-account-sidebar{width:100%;margin-bottom:14px}
+body.woocommerce-account .avpr-prof{padding:16px}
+body.woocommerce-account .woocommerce-MyAccount-navigation{padding:10px 8px}
+body.woocommerce-account .woocommerce-MyAccount-navigation ul{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px!important}
+body.woocommerce-account .woocommerce-MyAccount-navigation ul::-webkit-scrollbar{display:none}
+body.woocommerce-account .woocommerce-MyAccount-navigation li{flex:none;margin:0!important}
+body.woocommerce-account .woocommerce-MyAccount-navigation li a{min-height:42px;padding:0 14px!important;white-space:nowrap;font-size:14px;background:#F5F7FB;border-radius:99px!important}
+body.woocommerce-account .woocommerce-MyAccount-navigation li:not(.is-active) a:hover{padding-inline-start:14px!important}
+body.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a{background:#1F3563}
+}
 @media (prefers-reduced-motion:reduce){.avpr-stat,.avpr-hero .acts a,.woocommerce-MyAccount-navigation li a{transition:none!important}.avpr-stat:hover{transform:none}}
 @media (max-width:768px){.avpr-stats{grid-template-columns:1fr 1fr}.avpr-stats .avpr-stat:last-child{grid-column:1/-1}.avpr-tiles{grid-template-columns:1fr 1fr}.avpr-file{flex-wrap:wrap}.avpr-file .avpr-btn{width:100%}}
 </style>

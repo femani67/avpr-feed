@@ -106,3 +106,4 @@
 - Admin account (id 4) test names «تست سفارش» cleared.
 - **avpr-account 1.1.4** design layer: navy title band with dotted flight-path motif for every WoodMart page title (gold current breadcrumb), white card shell for account sidebar/content, navy profile header, dashboard hero with actions, tinted stat cards, address cards, form inputs, mobile account nav as horizontal chips.
 - Download limit of all 6 downloadable variations set to unlimited (-1).
+- **avpr-shop-design 1.0.2** (shop, new plugin, CSS-only design layer, future page redesigns go here): checkout as two white cards (buyer details with numbered sections / order summary with navy header), white step bar with numbered circles (done step = green check), coupon bar card, larger pay button. Checkout headings relabelled via gettext (اطلاعات خریدار / توضیحات (اختیاری) / خلاصهٔ سفارش). Global fix keeps the header cart count badge visible.

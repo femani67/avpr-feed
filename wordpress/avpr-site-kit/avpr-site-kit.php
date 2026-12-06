@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -159,17 +159,17 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
     }
     static function app_css() {
         return '<style id="avpr-fka-css">
-.fka-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fka-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .fka-b{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-radius:16px;background:#fff;color:#14213D!important;text-decoration:none!important;border:1.5px solid transparent;box-shadow:0 6px 18px rgba(20,33,61,.1);transition:transform .15s,box-shadow .15s,border-color .15s}
 .fka-b:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,33,61,.16)}
 .fka-b .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
-.fka-b .tx{display:flex;flex-direction:column;line-height:1.5;text-align:right}.fka-b small{font-size:12px;color:#6B6455}.fka-b b{font-size:16px;font-weight:800}
+.fka-b .tx{min-width:0;display:flex;flex-direction:column;line-height:1.5;text-align:right}.fka-b small{font-size:12px;color:#6B6455;white-space:nowrap}.fka-b b{font-size:16px;font-weight:800}
 .fka-bazaar .ic{background:#2E9E5B}.fka-bazaar:hover{border-color:#2E9E5B}
 .fka-myket .ic{background:#1E73E8}.fka-myket:hover{border-color:#1E73E8}
 .fka-apk .ic{background:#1F3563}.fka-apk:hover{border-color:#1F3563}
 .fka-web .ic{background:#C9962B}.fka-web:hover{border-color:#C9962B}
 .fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:40px;padding:4px 12px 4px 6px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13.5px}
-@media(max-width:900px){.fka-btns{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.fka-btns{grid-template-columns:1fr 1fr}.fka-b{padding:10px;gap:8px}.fka-b .ic{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.fka-b{transition:none}.fka-b:hover{transform:none}}
 </style>';
     }
@@ -199,7 +199,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ];
         ob_start(); echo self::app_css(); ?>
 <div class="fka" dir="rtl">
-<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها. رایگان است و بدون ثبت‌نام کار می‌کند.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «Add to Home Screen» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
+<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها. رایگان است و بدون ثبت‌نام کار می‌کند.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
 <h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy"><figcaption>' . esc_html($c) . '</figcaption></figure>'; ?></div>
 <h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
 <h2>پرسش‌های رایج</h2><div class="fka-faq">

@@ -104,3 +104,5 @@
   - My account: menu labels/order + mask icons, profile card, own `dashboard.php` and `downloads.php` templates (via `wc_get_template`), downloads table columns (file, purchase date + order link, download button), new endpoint `avpr-settings` (SMS mobile, set/change password, log out other devices). Password fieldset hidden on edit-account.
   - Jalali dates via `date_i18n` filter, only inside the account navigation/content.
 - Admin account (id 4) test names «تست سفارش» cleared.
+- **avpr-account 1.1.4** design layer: navy title band with dotted flight-path motif for every WoodMart page title (gold current breadcrumb), white card shell for account sidebar/content, navy profile header, dashboard hero with actions, tinted stat cards, address cards, form inputs, mobile account nav as horizontal chips.
+- Download limit of all 6 downloadable variations set to unlimited (-1).

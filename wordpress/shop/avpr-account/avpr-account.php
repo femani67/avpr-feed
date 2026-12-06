@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.1.3
+ * Version: 1.1.4
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -389,7 +389,9 @@ body.woocommerce-account .woocommerce-MyAccount-content label{font-weight:600;fo
 .avpr-tile:hover .bub svg{color:#fff}
 .avpr-card{background:#FAF8F4!important;border-color:#F0EBE0!important}
 @media (max-width:1024px){
-body.woocommerce-account .wd-my-account-sidebar{flex:0 0 calc(100% - 20px)!important;max-width:calc(100% - 20px)!important;width:auto!important;margin:0 10px 14px!important}
+body.woocommerce-account .woocommerce-my-account-wrapper{margin-inline:0!important}
+body.woocommerce-account .wd-my-account-sidebar,body.woocommerce-account .woocommerce-MyAccount-content{flex:0 0 100%!important;max-width:100%!important;width:100%!important;margin-inline:0!important}
+body.woocommerce-account .wd-my-account-sidebar{margin-bottom:14px!important}
 body.woocommerce-account .avpr-prof{padding:16px}
 body.woocommerce-account .woocommerce-MyAccount-navigation{padding:10px 8px}
 body.woocommerce-account .woocommerce-MyAccount-navigation ul{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px!important}

@@ -267,7 +267,14 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
 .lglinks{display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pw{display:flex;gap:6px;align-items:stretch}.pw input{flex:1}
 .pweye{border:1px solid var(--line);background:var(--card);border-radius:10px;font:inherit;font-size:12px;padding:0 10px;color:var(--muted);cursor:pointer}
+.aqtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}
+.aqtabs button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);transition:border-color .15s,background .15s,transform .1s}
+.aqtabs button:hover{border-color:#C9962B}.aqtabs button:active{transform:scale(.97)}
+.aqtabs button.on{border-color:var(--lapis);background:var(--gold-soft);box-shadow:0 2px 6px rgba(31,53,99,.12)}
+.aqtabs .n{font-size:12.5px;font-weight:700}.aqtabs .v{font-size:22px;font-weight:900;line-height:1.2}.aqtabs small{font-size:10.5px;color:var(--muted)}
 .aqsrc{font-size:12px;color:var(--muted);margin:8px 0 2px;text-align:center}
+.aqabout{font-size:12.5px;line-height:1.8;color:var(--muted);background:var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
+.aqabout a{color:var(--lapis)}
 .aqfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 .hubsec{font-size:13px;font-weight:900;color:var(--muted);margin:14px 4px 8px;display:flex;align-items:center;gap:8px}
 .hubsec::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -1473,7 +1480,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();try{show(S.tab)}catch(e){};renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.16';
+const APP_VER='2.0.17';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت (آف)','آ'],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
@@ -1729,31 +1736,52 @@ async function aqRender(){const sel=$('aqCity');const c=CITIES[+sel.value]||CITI
     <p class="hint">شاخص به مقیاس AQI آمریکا (EPA) است. منبع: سرویس پایش جو اروپا (کوپرنیکوس، CAMS) که از داده‌های ماهواره و مدل جوی به‌دست می‌آید و مستقل از سازمان‌های داخلی است؛ پس ممکن است با عدد ایستگاه محلهٔ شما کمی فرق داشته باشد.</p>`}
   catch(e){o.innerHTML='<p class="hint">داده دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p>'}}
 
-/* ---- air quality v2: station measurement (IQAir) when available, CAMS model for pollutants + forecast; refreshes on every visit ---- */
-const AQ_MAIN={p2:'PM2.5',p1:'PM10',o3:'ازن',n2:'NO₂',s2:'SO₂',co:'CO'};
-async function aqStation(lat,lon){try{const r=await tfetch(`${WXP}?t=aqs&lat=${lat}&lon=${lon}&_=${Math.floor(Date.now()/6e5)}`,9000);if(!r.ok)return null;const j=await r.json();const p=j&&j.data&&j.data.current&&j.data.current.pollution;
-  if(!p||p.aqius==null)return null;if(Date.now()-Date.parse(p.ts)>3*36e5)return null;return {v:p.aqius,main:p.mainus,ts:p.ts,city:j.data.city}}catch(e){return null}}
+/* ---- air quality v3: three sources side by side (IQAir · official stations via WAQI · Copernicus CAMS) ---- */
+const AQ_MAIN={p2:'PM2.5',p1:'PM10',o3:'ازن',n2:'NO₂',s2:'SO₂',co:'CO',pm25:'PM2.5',pm10:'PM10',no2:'NO₂',so2:'SO₂'};
 const hhmm=ms=>faD(new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}));
-let AQ_LAST=0;
-aqRender=async function(force){const sel=$('aqCity');const c=CITIES[+sel.value]||CITIES[0];store.set('aqCity',+sel.value);const o=$('aqOut');
-  if(!o.innerHTML.trim()||force!==false)o.innerHTML='<p class="hint">در حال دریافت…</p>';AQ_LAST=Date.now();
-  const tz=x=>x;let j=null,st=null;
-  [j,st]=await Promise.all([aqFetch(c[1],c[2]).catch(()=>null),aqStation(c[1],c[2])]);
-  if(!j&&!st){o.innerHTML='<p class="hint">داده دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p><div class="row2"><button type="button" class="btn ghost" id="aqRe">تلاش دوباره</button></div>';$('aqRe').onclick=()=>aqRender();return}
-  const x=j?j.current:{};const v=Math.round(st?st.v:x.us_aqi),k=aqCat(v),pct=Math.min(100,v/300*100);
-  const P=j?[['PM2.5','ذرات معلق ریز',x.pm2_5,'µg/m³'],['PM10','ذرات معلق درشت',x.pm10,'µg/m³'],['O₃','ازن',x.ozone,'µg/m³'],['NO₂','دی‌اکسید نیتروژن',x.nitrogen_dioxide,'µg/m³'],['SO₂','دی‌اکسید گوگرد',x.sulphur_dioxide,'µg/m³'],['CO','مونوکسید کربن',x.carbon_monoxide,'µg/m³'],['گرد و غبار','',x.dust,'µg/m³']].filter(p=>p[2]!=null):[];
-  let bars='';if(j&&j.hourly&&j.hourly.time){const nowS=new Date(Date.now()+(j.utc_offset_seconds||0)*1000).toISOString().slice(0,13);let i0=j.hourly.time.findIndex(t=>t.slice(0,13)>=nowS);if(i0<0)i0=0;
-    for(let i=i0;i<Math.min(j.hourly.time.length,i0+48);i+=2){const hv=j.hourly.us_aqi[i];if(hv==null)continue;const kk=aqCat(hv);bars+=`<div title="${faD(Math.round(hv))}"><i style="height:${Math.max(6,Math.min(100,hv/300*100))}%;background:${kk[2]}"></i><span>${(i-i0)%12===0?faD(j.hourly.time[i].slice(11,13)):''}</span></div>`}}
-  const src=st?`اندازه‌گیری ایستگاه‌ها · IQAir · ساعت ${hhmm(Date.parse(st.ts))}${st.main&&AQ_MAIN[st.main]?' · آلایندهٔ اصلی: '+AQ_MAIN[st.main]:''}`:`برآورد مدل CAMS${x.time?' · ساعت '+faD(x.time.slice(11,16)):''}`;
+let AQ_LAST=0,AQ_SRC=store.get('aqSrc',''),AQ_D={};
+async function aqIQ(lat,lon){try{const r=await tfetch(`${WXP}?t=aqs&lat=${lat}&lon=${lon}&_=${Math.floor(Date.now()/6e5)}`,9000);if(!r.ok)return null;const j=await r.json();const p=j&&j.data&&j.data.current&&j.data.current.pollution;
+  if(!p||p.aqius==null||Date.now()-Date.parse(p.ts)>3*36e5)return null;return {v:p.aqius,main:p.mainus,t:Date.parse(p.ts),place:j.data.city}}catch(e){return null}}
+async function aqWA(lat,lon){try{const r=await tfetch(`${WXP}?t=aqw&lat=${lat}&lon=${lon}&_=${Math.floor(Date.now()/6e5)}`,9000);if(!r.ok)return null;const j=await r.json();const d=j&&j.data;
+  if(!d||typeof d.aqi!=='number')return null;const t=d.time&&d.time.iso?Date.parse(d.time.iso):0;if(t&&Date.now()-t>4*36e5)return null;
+  return {v:d.aqi,main:d.dominentpol,t,place:d.city&&d.city.name,attr:(d.attributions||[]).map(a=>a.name).filter(n=>n&&!/WAQI|World Air Quality/i.test(n)),iaqi:d.iaqi||{}}}catch(e){return null}}
+async function aqCA(lat,lon){try{const j=await aqFetch(lat,lon);return {v:j.current.us_aqi,t:j.current.time?Date.parse(j.current.time+':00Z')-(j.utc_offset_seconds||0)*1000:0,j}}catch(e){return null}}
+const AQS=[
+ {k:'iq',n:'IQAir',sub:'ایستگاه‌ها',f:aqIQ,
+  about:d=>`<b>IQAir</b> شرکتی سوئیسی است که دادهٔ ایستگاه‌های اندازه‌گیری دولتی، حسگرهای خودش و منابع مستقل را جمع می‌کند و میانگین ایستگاه‌های نزدیک را می‌دهد${d&&d.place?' (محدودهٔ '+esc(d.place)+')':''}. ساعتی به‌روز می‌شود. <a href="https://www.iqair.com/iran/tehran" target="_blank" rel="noopener">iqair.com</a>`},
+ {k:'wa',n:'ایستگاه‌های رسمی',sub:'سنجش داخلی',f:aqWA,
+  about:d=>`عدد نزدیک‌ترین ایستگاه سنجش رسمی${d&&d.place?' («'+esc(d.place)+'»)':''}${d&&d.attr&&d.attr.length?' از '+esc(d.attr.slice(0,2).join('، ')):' (سامانهٔ کنترل کیفیت هوای تهران یا سازمان حفاظت محیط زیست)'}. پروژهٔ جهانی WAQI این داده را به مقیاس AQI آمریکا تبدیل و منتشر می‌کند. <a href="https://aqicn.org/city/tehran/" target="_blank" rel="noopener">aqicn.org</a>`},
+ {k:'ca',n:'کوپرنیکوس',sub:'مدل ماهواره‌ای',f:aqCA,
+  about:()=>`سرویس پایش جو اتحادیهٔ اروپا (<b>Copernicus CAMS</b>). با داده‌های ماهواره و مدل جوی محاسبه می‌شود و به ایستگاه‌های داخلی وابسته نیست؛ برای کل منطقه است و چون شاخص ذرات را از میانگین ۲۴ ساعته می‌سازد، آرام‌تر بالا و پایین می‌رود. <a href="https://atmosphere.copernicus.eu" target="_blank" rel="noopener">atmosphere.copernicus.eu</a>`}];
+const IAQ={pm25:['PM2.5','ذرات معلق ریز'],pm10:['PM10','ذرات معلق درشت'],o3:['O₃','ازن'],no2:['NO₂','دی‌اکسید نیتروژن'],so2:['SO₂','دی‌اکسید گوگرد'],co:['CO','مونوکسید کربن']};
+function aqDetail(){const o=$('aqBody');if(!o)return;const s=AQS.find(x=>x.k===AQ_SRC)||AQS[0],d=AQ_D[s.k];
+  document.querySelectorAll('.aqtabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k===s.k);b.setAttribute('aria-selected',b.dataset.k===s.k)});
+  if(!d){o.innerHTML=`<p class="hint" style="margin:14px 0">${AQ_D.__loading?'در حال دریافت…':'این منبع الان برای این شهر داده ندارد.'}</p><div class="aqabout">${s.about(null)}</div>`;return}
+  const v=Math.round(d.v),k=aqCat(v),pct=Math.min(100,v/300*100);
+  let extra='';
+  if(s.k==='ca'&&d.j){const x=d.j.current,j=d.j;
+    const P=[['PM2.5','ذرات معلق ریز',x.pm2_5],['PM10','ذرات معلق درشت',x.pm10],['O₃','ازن',x.ozone],['NO₂','دی‌اکسید نیتروژن',x.nitrogen_dioxide],['SO₂','دی‌اکسید گوگرد',x.sulphur_dioxide],['CO','مونوکسید کربن',x.carbon_monoxide],['گرد و غبار','',x.dust]].filter(p=>p[2]!=null);
+    let bars='';if(j.hourly&&j.hourly.time){const nowS=new Date(Date.now()+(j.utc_offset_seconds||0)*1000).toISOString().slice(0,13);let i0=j.hourly.time.findIndex(t=>t.slice(0,13)>=nowS);if(i0<0)i0=0;
+      for(let i=i0;i<Math.min(j.hourly.time.length,i0+48);i+=2){const hv=j.hourly.us_aqi[i];if(hv==null)continue;const kk=aqCat(hv);bars+=`<div title="${faD(Math.round(hv))}"><i style="height:${Math.max(6,Math.min(100,hv/300*100))}%;background:${kk[2]}"></i><span>${(i-i0)%12===0?faD(j.hourly.time[i].slice(11,13)):''}</span></div>`}}
+    extra=`<h4 class="aqh">آلاینده‌ها (میکروگرم بر مترمکعب)</h4><div class="aqgrid">${P.map(p=>`<div><b>${p[0]}</b><small>${p[1]}</small><span>${faD(Math.round(p[2]))} <em>µg/m³</em></span></div>`).join('')}</div>${bars?`<h4 class="aqh">پیش‌بینی شاخص در ۴۸ ساعت آینده</h4><div class="aqbars">${bars}</div>`:''}`}
+  if(s.k==='wa'){const P=Object.keys(IAQ).filter(n=>d.iaqi[n]&&d.iaqi[n].v!=null);if(P.length)extra=`<h4 class="aqh">شاخص هر آلاینده در این ایستگاه</h4><div class="aqgrid">${P.map(n=>`<div><b>${IAQ[n][0]}</b><small>${IAQ[n][1]}</small><span>${faD(Math.round(d.iaqi[n].v))} <em>AQI</em></span></div>`).join('')}</div>`}
   o.innerHTML=`<div class="aqhero" style="--c:${k[2]}"><div class="aqg"><svg viewBox="0 0 120 70"><path d="M10 64a50 50 0 0 1 100 0" fill="none" stroke="#E6DCCB" stroke-width="12" stroke-linecap="round"/><path d="M10 64a50 50 0 0 1 100 0" fill="none" stroke="${k[2]}" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/></svg><b>${faD(v)}</b></div><div><div class="aql">${k[1]}</div><p>${k[3]}</p></div></div>
-  <div class="aqsrc">${src}</div>
-  <div class="aqscale">${AQC.map(q=>`<span style="background:${q[2]}"></span>`).join('')}</div>
-  ${P.length?`<h4 class="aqh">آلاینده‌ها${st?' (برآورد مدل)':''}</h4><div class="aqgrid">${P.map(p=>`<div><b>${p[0]}</b><small>${p[1]}</small><span>${faD(Math.round(p[2]))} <em>${p[3]}</em></span></div>`).join('')}</div>`:''}
-  ${bars?`<h4 class="aqh">پیش‌بینی شاخص در ۴۸ ساعت آینده (مدل)</h4><div class="aqbars">${bars}</div>`:''}
-  <div class="aqfoot"><span class="hint">به‌روزرسانی: ${hhmm(Date.now())}</span><button type="button" class="btn ghost" id="aqRe">به‌روزرسانی</button></div>
-  <p class="hint">شاخص به مقیاس AQI آمریکا (EPA) است. ${st?'عدد اصلی از میانگین ایستگاه‌های اندازه‌گیری نزدیک است که سرویس بین‌المللی IQAir (سوئیس) جمع‌آوری می‌کند.':''} آلاینده‌ها و پیش‌بینی از سرویس پایش جو اروپا (کوپرنیکوس، CAMS) است که با ماهواره و مدل جوی محاسبه می‌شود و مستقل از سازمان‌های داخلی است؛ برآورد مدل برای کل منطقه است و ممکن است با ایستگاه محلهٔ شما فرق کند.</p>`;
-  $('aqRe').onclick=()=>aqRender()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const c=$('aqCard');if(c&&!c.hidden&&S.tab==='more'&&Date.now()-AQ_LAST>10*6e4)aqRender(false)});
+   <div class="aqsrc">${s.n}${d.t?' · دادهٔ ساعت '+hhmm(d.t):''}${d.main&&AQ_MAIN[d.main]?' · آلایندهٔ اصلی: '+AQ_MAIN[d.main]:''}</div>
+   <div class="aqscale">${AQC.map(q=>`<span style="background:${q[2]}"></span>`).join('')}</div>${extra}
+   <div class="aqabout">${s.about(d)}</div>`}
+aqRender=async function(){const sel=$('aqCity');const c=CITIES[+sel.value]||CITIES[0];store.set('aqCity',+sel.value);const o=$('aqOut');AQ_LAST=Date.now();
+  AQ_D={__loading:1};
+  o.innerHTML=`<div class="aqtabs" role="tablist">${AQS.map(s=>`<button type="button" role="tab" data-k="${s.k}"><span class="n">${s.n}</span><b class="v">…</b><small>${s.sub}</small></button>`).join('')}</div><div id="aqBody"></div>
+   <div class="aqfoot"><span class="hint" id="aqUpd"></span><button type="button" class="btn ghost" id="aqRe">به‌روزرسانی</button></div>
+   <p class="hint">همهٔ عددها به مقیاس شاخص کیفیت هوای آمریکا (US EPA AQI) است. منبع‌ها روش‌های متفاوتی دارند و عددشان می‌تواند فرق کند؛ هر کدام را لمس کنید تا جزئیات و توضیحش را ببینید.</p>`;
+  o.querySelectorAll('.aqtabs button').forEach(b=>b.onclick=()=>{AQ_SRC=b.dataset.k;store.set('aqSrc',AQ_SRC);aqDetail()});$('aqRe').onclick=()=>aqRender();
+  if(!AQ_SRC)AQ_SRC='iq';aqDetail();
+  await Promise.all(AQS.map(async s=>{const d=await s.f(c[1],c[2]);AQ_D[s.k]=d;const b=o.querySelector(`.aqtabs button[data-k="${s.k}"] .v`);
+    if(b){b.textContent=d?faD(Math.round(d.v)):'—';b.style.color=d?aqCat(Math.round(d.v))[2]:''}if(s.k===AQ_SRC)aqDetail()}));
+  delete AQ_D.__loading;
+  if(!AQ_D[AQ_SRC]&&!store.get('aqSrc','')){const f=AQS.find(s=>AQ_D[s.k]);if(f)AQ_SRC=f.k}
+  aqDetail();const u=$('aqUpd');if(u)u.textContent='به‌روزرسانی: '+hhmm(Date.now())};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const c=$('aqCard');if(c&&!c.hidden&&S.tab==='more'&&Date.now()-AQ_LAST>10*6e4)aqRender()});
 /* ---- qibla: static dial + sun-direction time (no sensors) ---- */
 function sunAzAlt(ms,lat,lon){const r=Math.PI/180,jd=ms/864e5+2440587.5,n=jd-2451545,T=n/36525;
   const L0=(280.46646+36000.76983*T)%360,M=(357.52911+35999.05029*T)*r;

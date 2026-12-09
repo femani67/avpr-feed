@@ -22,6 +22,15 @@ if ($t === 'metar') {
   if ($k === '') { http_response_code(404); echo '{}'; exit; }
   $url = 'https://api.airvisual.com/v2/nearest_city?lat=' . $lat . '&lon=' . $lon . '&key=' . rawurlencode($k);
   $ttl = 3600; $key = 'aqs_' . $lat . '_' . $lon;
+} elseif ($t === 'aqw') {
+  // nearest official station (Tehran AQCC / DoE) as republished by the World Air Quality Index project
+  $lat = round(floatval(isset($_GET['lat']) ? $_GET['lat'] : 0), 2); $lon = round(floatval(isset($_GET['lon']) ? $_GET['lon'] : 0), 2);
+  if (abs($lat) > 90 || abs($lon) > 180) { http_response_code(400); echo '{}'; exit; }
+  $kf = dirname(rtrim($_SERVER['DOCUMENT_ROOT'], '/')) . '/faakhte-waqi.key';
+  $k = is_readable($kf) ? trim((string)file_get_contents($kf)) : '';
+  if ($k === '') { http_response_code(404); echo '{}'; exit; }
+  $url = 'https://api.waqi.info/feed/geo:' . $lat . ';' . $lon . '/?token=' . rawurlencode($k);
+  $ttl = 1800; $key = 'aqw_' . $lat . '_' . $lon;
 } elseif ($t === 'wx2') {
   $lat = round(floatval(isset($_GET['lat']) ? $_GET['lat'] : 0), 2); $lon = round(floatval(isset($_GET['lon']) ? $_GET['lon'] : 0), 2);
   if (abs($lat) > 90 || abs($lon) > 180) { http_response_code(400); echo '{}'; exit; }
@@ -39,7 +48,7 @@ if (is_file($f) && time() - filemtime($f) < $ttl) { readfile($f); exit; }
 $ch = curl_init($url);
 curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => 'FaakhteCalendar/1.8 (avpr.ir)']);
 $body = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-if ($body !== false && $code == 200) { if ($t === 'aqs') { $j = json_decode($body, true); if (($j['status'] ?? '') !== 'success') { http_response_code(502); echo '{}'; exit; } $c = $j['data']['current'] ?? []; $body = json_encode(['status' => 'success', 'data' => ['city' => $j['data']['city'] ?? '', 'current' => ['pollution' => $c['pollution'] ?? null]]]); } @file_put_contents($f, $body); echo $body; exit; }
+if ($body !== false && $code == 200) { if ($t === 'aqs') { $j = json_decode($body, true); if (($j['status'] ?? '') !== 'success') { http_response_code(502); echo '{}'; exit; } $c = $j['data']['current'] ?? []; $body = json_encode(['status' => 'success', 'data' => ['city' => $j['data']['city'] ?? '', 'current' => ['pollution' => $c['pollution'] ?? null]]]); } if ($t === 'aqw') { $j = json_decode($body, true); if (($j['status'] ?? '') !== 'ok') { http_response_code(502); echo '{}'; exit; } $d = $j['data']; $body = json_encode(['status' => 'ok', 'data' => ['aqi' => $d['aqi'] ?? null, 'dominentpol' => $d['dominentpol'] ?? '', 'time' => ['iso' => $d['time']['iso'] ?? ''], 'city' => ['name' => $d['city']['name'] ?? ''], 'attributions' => $d['attributions'] ?? [], 'iaqi' => $d['iaqi'] ?? new stdClass()]], JSON_UNESCAPED_UNICODE); } @file_put_contents($f, $body); echo $body; exit; }
 // a stale copy is only better than nothing for a short while
-if (is_file($f) && time() - filemtime($f) < ($t === 'aq' || $t === 'aqs' ? 3 * 3600 : 6 * 3600)) { header('X-Faakhte-Stale: ' . (time() - filemtime($f))); readfile($f); exit; }
+if (is_file($f) && time() - filemtime($f) < ($t === 'aq' || $t === 'aqs' || $t === 'aqw' ? 3 * 3600 : 6 * 3600)) { header('X-Faakhte-Stale: ' . (time() - filemtime($f))); readfile($f); exit; }
 http_response_code(502); echo $t === 'metar' ? '[]' : '{}';

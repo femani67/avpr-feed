@@ -57,10 +57,12 @@ if ($t === 'metar') {
 $dir = sys_get_temp_dir() . '/faakhte_wx'; if (!is_dir($dir)) @mkdir($dir, 0700, true);
 $f = $dir . '/' . md5($key) . '.json';
 if (is_file($f) && time() - filemtime($f) < $ttl) { readfile($f); exit; }
+if ($t === 'aqs' && is_file($f . '.fail') && time() - filemtime($f . '.fail') < 120) { http_response_code(502); echo '{}'; exit; }   // IQAir allows a few calls a minute
 $ch = curl_init($url);
 curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => 'FaakhteCalendar/1.8 (avpr.ir)']);
 $body = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
 if ($body !== false && $code == 200) { if ($t === 'aqs') { $j = json_decode($body, true); if (($j['status'] ?? '') !== 'success') { http_response_code(502); echo '{}'; exit; } if (!isset($_GET['list'])) { $c = $j['data']['current'] ?? []; $body = json_encode(['status' => 'success', 'data' => ['city' => $j['data']['city'] ?? '', 'location' => $j['data']['location'] ?? null, 'current' => ['pollution' => $c['pollution'] ?? null]]]); } } if ($t === 'aqw') { $j = json_decode($body, true); if (($j['status'] ?? '') !== 'ok') { http_response_code(502); echo '{}'; exit; } $d = $j['data']; $body = json_encode(['status' => 'ok', 'data' => ['aqi' => $d['aqi'] ?? null, 'dominentpol' => $d['dominentpol'] ?? '', 'time' => ['iso' => $d['time']['iso'] ?? ''], 'city' => ['name' => $d['city']['name'] ?? ''], 'attributions' => $d['attributions'] ?? [], 'iaqi' => $d['iaqi'] ?? new stdClass()]], JSON_UNESCAPED_UNICODE); } @file_put_contents($f, $body); echo $body; exit; }
 // a stale copy is only better than nothing for a short while
 if (is_file($f) && time() - filemtime($f) < ($t === 'aq' || $t === 'aqs' || $t === 'aqw' ? 3 * 3600 : 6 * 3600)) { header('X-Faakhte-Stale: ' . (time() - filemtime($f))); readfile($f); exit; }
+if ($t === 'aqs') @touch($f . '.fail');
 http_response_code(502); echo $t === 'metar' ? '[]' : '{}';

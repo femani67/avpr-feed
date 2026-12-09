@@ -276,6 +276,13 @@ button:active,.btn:active,.hub button:active,.ap:active,.ev:active,.row:active,.
 .aqabout{font-size:12.5px;line-height:1.8;color:var(--muted);background:var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
 .aqabout a{color:var(--lapis)}
 .aqfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.tn{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.wxdays i.bar{margin:0!important}
+.wxdays div{grid-template-columns:64px 34px 1fr 96px!important}
+.wxdays .mm{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.wxdays .mm b{font-weight:800;min-width:38px;text-align:center;border-radius:8px;padding:1px 4px;font-size:13px}
+.wxdays .mm .mx{color:#C25E14;background:rgba(240,138,75,.14)}.wxdays .mm .mn{color:#2F6DB5;background:rgba(61,124,201,.12)}
+.wxdays .wxleg{padding:4px 0 2px!important;font-size:11px}.wxdays .wxleg .mm b{font-size:10.5px;font-weight:700;background:none}
 .hubsec{font-size:13px;font-weight:900;color:var(--muted);margin:14px 4px 8px;display:flex;align-items:center;gap:8px}
 .hubsec::after{content:"";flex:1;height:1px;background:var(--line)}
 .hub{margin-top:0}
@@ -986,6 +993,18 @@ const now=new Date();const TODAY=(()=>{const t=Date.UTC(now.getFullYear(),now.ge
 const isToday=D=>D.y===TODAY.y&&D.i===TODAY.i;
 function setYear(y){YR=getYear(y);DAYS=YR.days;ML=YR.ml;MS=YR.ms;S.y=y}
 const store={get(k,d){try{const v=localStorage.getItem('faakhte.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('faakhte.'+k,JSON.stringify(v))}catch(e){}}};
+/* ---- numeric fields show Persian digits; code always reads Latin digits ---- */
+(function(){const D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');if(!D||!D.get)return;
+  const isN=el=>(el.getAttribute('inputmode')==='numeric'||el.type==='tel')&&el.type!=='number';
+  const toE=s=>String(s).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const toF=s=>String(s).replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);
+  Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:D.enumerable,
+    get(){const v=D.get.call(this);return isN(this)?toE(v):v},set(v){D.set.call(this,isN(this)&&v!=null?toF(v):v)}});
+  document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||!isN(t))return;const raw=D.get.call(t);
+    if(/[0-9٠-٩]/.test(raw)){const p=t.selectionStart;D.set.call(t,toF(toE(raw)));try{t.setSelectionRange(p,p)}catch(x){}}},true);
+  const fix=root=>{if(!root.querySelectorAll)return;const L=root.matches&&root.matches('input')?[root]:root.querySelectorAll('input[inputmode="numeric"],input[type="tel"]');L.forEach(i=>{if(!isN(i))return;const r=D.get.call(i);if(/[0-9]/.test(r))D.set.call(i,toF(r))})};
+  const go=()=>{fix(document.body);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(fix))).observe(document.body,{childList:true,subtree:true})};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 let SH=store.get('sh',{on:false,start:null,pat:'2D2E2N2O'}),SHOV=store.get('shOv',{}),SHC=store.get('shCustom',[]),NOTES=store.get('notes',{});
 const S={lockNote:store.get('lockNote',true),y:Y_OFF,i:0,m:0,tab:store.get('tab','day'),avOnly:store.get('avOnly',false),f:'all',bm:store.get('bm',[]),theme:store.get('theme','system'),rem:Object.assign({daily:false,time:'08:00',at:'10:00',cat:{av:{on:true,lead:2},nat:{on:false,lead:1},rel:{on:false,lead:1}}},store.get('rem',{}))};
 if(!S.rem.cat){S.rem.cat={av:{on:true,lead:2},nat:{on:false,lead:1},rel:{on:false,lead:1}}}delete S.rem.av;
@@ -1105,7 +1124,7 @@ function publishWidget(){const P=window.Capacitor&&window.Capacitor.Plugins&&win
       p:[fd(PRAYER.fmt(T.fajr)),fd(PRAYER.fmt(T.dhuhr)),fd(PRAYER.fmt(T.maghrib))],
       p5:['fajr','sunrise','dhuhr','maghrib','midnight'].map(k=>fd(PRAYER.fmt(T[k]))),
       pm:['fajr','sunrise','dhuhr','sunset','maghrib','isha','midnight'].map(k=>Math.round(T[k]*60))}});
-  P.update({days:JSON.stringify(days),notify:S.lockNote!==false,city}).catch(()=>{})}
+  const cc=CITIES[PR_CITY]||CITIES[0];P.update({days:JSON.stringify(days),notify:S.lockNote!==false,city,lat:cc[1],lon:cc[2]}).catch(()=>{})}
 
 function show(tab){S.tab=tab;store.set('tab',tab);setTimeout(()=>{try{liveTick()}catch(e){}},0);
   document.querySelectorAll('nav.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -1480,7 +1499,7 @@ document.querySelectorAll('#lockSeg button').forEach(b=>b.onclick=async()=>{S.lo
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))$('lockSet').hidden=true;lockUI();
 applyTheme();publishWidget();try{show(S.tab)}catch(e){};renderAvatar();scheduleReminders();
 /* live updates from avpr.ir: tell the updater this version started fine (otherwise it rolls back) */
-const APP_VER='2.0.18';
+const APP_VER='2.0.19';
 /* ===== my calendar: shifts, notes, airports, weather (1.8) ===== */
 const SHK={D:['روزکار','ر'],E:['عصرکار','ع'],N:['شبکار','ش'],O:['استراحت (آف)','آ'],X:['آف / تعطیل','آف'],F:['۲۴ ساعته','۲۴'],L:['مرخصی','م']};
 const SH_PATS=['1D3O','1D2O','1D1O','1D1E1N2O','1D1N2O','1D1N1O','1D1N3O','2D2O2N2O','2D2O','2D1O2E1O2N3O','2D1O2E1O2N1O','2D1O2N3O','2D1O','2D2E2O','2D2E2N4O','2D2E2N2O','2D2N4O','2D2N2O','2D2E1O2N1O','3D3O3N3O','3D3O','1F1O','1F2O','1F3O','2N2O','5D2O','6D1O'];
@@ -1556,7 +1575,7 @@ async function metarFetch(icao){const ok=j=>Array.isArray(j)&&j[0];
   const r2=await tfetch(`${WXP}?t=metar&ids=${icao}`,12000);const j2=await r2.json();if(!ok(j2))throw 0;return j2[0]}
 function wxHTML(j){const c=j.current,d=j.daily,[t,em]=wxc(c.weather_code);
   return `<div class="wxnow"><span class="em">${em}</span><span class="t">${faD(Math.round(c.temperature_2m)+'°')}</span><span>${t}<br><small class="hint">رطوبت ${faD(c.relative_humidity_2m)}٪ · باد ${faD(Math.round(c.wind_speed_10m))} کیلومتر بر ساعت</small></span></div>
-  <div class="wx">${d.time.map((x,i)=>{const g=new Date(x+'T00:00:00Z');return `<div>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}<b>${wxc(d.weather_code[i])[1]}</b>${faD(Math.round(d.temperature_2m_max[i]))}° / ${faD(Math.round(d.temperature_2m_min[i]))}°</div>`}).join('')}</div>`}
+  <div class="wx">${d.time.map((x,i)=>{const g=new Date(x+'T00:00:00Z');return `<div>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}<b>${wxc(d.weather_code[i])[1]}</b>${tF(d.temperature_2m_max[i])} / ${tF(d.temperature_2m_min[i])}</div>`}).join('')}</div>`}
 async function wxRender(){const c=CITIES[+$('wxCity').value]||CITIES[0];store.set('wxCity',+$('wxCity').value);const o=$('wxOut');o.innerHTML='<p class="hint">در حال دریافت…</p>';
   try{o.innerHTML=wxHTML(await wxFetch(c[1],c[2]))+'<p class="hint">مدل پیش‌بینی ECMWF (مرکز اروپایی پیش‌بینی میان‌مدت جوی)، از طریق Open-Meteo</p>'}catch(e){o.innerHTML='<p class="hint">آب‌وهوا دریافت نشد؛ اتصال اینترنت را بررسی کنید.</p>'}}
 async function apOpen(a){if(!a)return;const s=mSheet(`<h3>${esc(a[7]||a[3]||a[2])}</h3><div class="kv"><span>نام</span><b style="font-family:var(--f-en)">${esc(a[2])}</b><span>شهر و کشور</span><b>${esc(a[3]||'—')} · ${APCC[a[4]]||a[4]}</b><span>کد IATA</span><b style="font-family:var(--f-en)">${a[0]}</b><span>کد ICAO</span><b style="font-family:var(--f-en)">${a[1]||'—'}</b><span>ساعت محلی</span><b id="apTime">…</b></div><h3 style="margin-top:14px">وضعیت جوی (METAR)</h3><div id="apMet"><p class="hint">در حال دریافت…</p></div><div id="apWx"></div><div class="row2"><button type="button" class="btn ghost" id="apX">بستن</button></div>`);
@@ -1567,7 +1586,7 @@ async function apOpen(a){if(!a)return;const s=mSheet(`<h3>${esc(a[7]||a[3]||a[2]
     const cl=(x.clouds||[]).map(c=>c.cover+(c.base!=null?' '+c.base+'ft':'')).join('، ')||'—';
     const age=x.obsTime?(Date.now()/1000-x.obsTime)/3600:99;if(age>3)throw 0;const obs=new Date(x.obsTime*1000);
     const ot=faD(obs.toISOString().slice(11,16))+' UTC';
-    m.innerHTML=`<div class="kv"><span>زمان گزارش</span><b>${ot}</b><span>باد</span><b>${x.wdir==='VRB'?'متغیر':faD(String(x.wdir))+'°'} · ${faD(String(x.wspd))} گره${x.wgst?' (تندباد '+faD(String(x.wgst))+')':''}</b><span>دید</span><b>${faD(String(x.visib))}${typeof x.visib==='number'&&x.visib>50?' متر':' مایل'}</b><span>دما / نقطهٔ شبنم</span><b>${faD(String(x.temp))}° / ${faD(String(x.dewp))}°</b><span>QNH</span><b>${faD(String(Math.round(x.altim)))} هکتوپاسکال</b><span>ابر</span><b style="font-family:var(--f-en)">${esc(cl)}</b>${x.fltCat?`<span>وضعیت پرواز</span><b style="font-family:var(--f-en)">${esc(x.fltCat)}</b>`:''}</div><div class="metar">${esc(x.rawOb||'')}</div><p class="hint">منبع: مرکز هواشناسی هوانوردی آمریکا (NOAA Aviation Weather Center)، که METAR همهٔ فرودگاه‌های دنیا را از شبکهٔ سازمان جهانی هواشناسی دریافت می‌کند.</p>`}
+    m.innerHTML=`<div class="kv"><span>زمان گزارش</span><b>${ot}</b><span>باد</span><b>${x.wdir==='VRB'?'متغیر':faD(String(x.wdir))+'°'} · ${faD(String(x.wspd))} گره${x.wgst?' (تندباد '+faD(String(x.wgst))+')':''}</b><span>دید</span><b>${faD(String(x.visib))}${typeof x.visib==='number'&&x.visib>50?' متر':' مایل'}</b><span>دما / نقطهٔ شبنم</span><b>${tF(x.temp)} / ${tF(x.dewp)}</b><span>QNH</span><b>${faD(String(Math.round(x.altim)))} هکتوپاسکال</b><span>ابر</span><b style="font-family:var(--f-en)">${esc(cl)}</b>${x.fltCat?`<span>وضعیت پرواز</span><b style="font-family:var(--f-en)">${esc(x.fltCat)}</b>`:''}</div><div class="metar">${esc(x.rawOb||'')}</div><p class="hint">منبع: مرکز هواشناسی هوانوردی آمریکا (NOAA Aviation Weather Center)، که METAR همهٔ فرودگاه‌های دنیا را از شبکهٔ سازمان جهانی هواشناسی دریافت می‌کند.</p>`}
   catch(e){const h=m.previousElementSibling;if(h)h.remove();m.innerHTML='<p class="hint">METAR این فرودگاه در دسترس نیست.</p>'}}
 function mineInit(){try{
   $('shOn').onchange=shSave;['shD','shY'].forEach(id=>$(id).addEventListener('change',shSave));$('shM').onchange=shSave;$('shCustom').onclick=shCustomEdit;shUI();
@@ -1703,16 +1722,17 @@ const WXQ='&current=temperature_2m,apparent_temperature,relative_humidity_2m,win
 wxFetch=async function(lat,lon){const ok=j=>j&&j.current&&j.current.temperature_2m!=null&&j.daily;
   try{const r=await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=ecmwf_ifs025${WXQ}`,7000);if(r.ok){const j=await r.json();if(ok(j))return j}}catch(e){}
   const r2=await tfetch(`${WXP}?t=wx2&lat=${lat}&lon=${lon}`,12000);const j2=await r2.json();if(!ok(j2))throw 0;return j2};
+function tF(v){const r=Math.round(v);return `<span class="tn">${r<0?'\u2212':''}${faD(Math.abs(r))}°</span>`}
 wxHTML=function(j){const c=j.current,d=j.daily,hh=j.hourly,day=c.is_day!==0,[t]=wxc(c.weather_code);
   const tf=s=>faD(String(s).slice(11,16));let hrs='';
   if(hh&&hh.time){const nowS=new Date(Date.now()+(j.utc_offset_seconds||0)*1000).toISOString().slice(0,13);let i0=hh.time.findIndex(x=>x.slice(0,13)>=nowS);if(i0<0)i0=0;
-    for(let i=i0;i<Math.min(hh.time.length,i0+24);i+=2)hrs+=`<div>${i===i0?'اکنون':tf(hh.time[i])}${wxIcon(hh.weather_code[i],hh.is_day?hh.is_day[i]!==0:true)}<b>${faD(Math.round(hh.temperature_2m[i]))}°</b>${hh.precipitation_probability&&hh.precipitation_probability[i]>20?`<br><small><svg class=\"ii sm\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5s6 6.6 6 10.6a6 6 0 0 1-12 0c0-4 6-10.6 6-10.6z\"/></svg>${faD(hh.precipitation_probability[i])}٪</small>`:''}</div>`}
+    for(let i=i0;i<Math.min(hh.time.length,i0+24);i+=2)hrs+=`<div>${i===i0?'اکنون':tf(hh.time[i])}${wxIcon(hh.weather_code[i],hh.is_day?hh.is_day[i]!==0:true)}<b>${tF(hh.temperature_2m[i])}</b>${hh.precipitation_probability&&hh.precipitation_probability[i]>20?`<br><small><svg class=\"ii sm\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5s6 6.6 6 10.6a6 6 0 0 1-12 0c0-4 6-10.6 6-10.6z\"/></svg>${faD(hh.precipitation_probability[i])}٪</small>`:''}</div>`}
   const mn=Math.min(...d.temperature_2m_min),mx=Math.max(...d.temperature_2m_max),sp=Math.max(1,mx-mn);
   const days=d.time.map((x,i)=>{const g=new Date(x+'T00:00:00Z');const a=(d.temperature_2m_min[i]-mn)/sp*100,b=(d.temperature_2m_max[i]-mn)/sp*100;
-    return `<div><span>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}</span>${wxIcon(d.weather_code[i],true)}<span style="position:relative;height:6px"><i class="bar" style="position:absolute;right:${a}%;left:${100-b}%;top:0;bottom:0;display:block"></i></span><span style="text-align:left">${faD(Math.round(d.temperature_2m_max[i]))}° <span style="color:var(--muted)">${faD(Math.round(d.temperature_2m_min[i]))}°</span>${d.precipitation_probability_max&&d.precipitation_probability_max[i]>20?` <span class="pp"><svg class=\"ii sm\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5s6 6.6 6 10.6a6 6 0 0 1-12 0c0-4 6-10.6 6-10.6z\"/></svg>${faD(d.precipitation_probability_max[i])}٪</span>`:''}</span></div>`}).join('');
-  return `<div class="wxhero ${wxKind(c.weather_code,day)}"><div class="top1"><div><div class="tt">${faD(Math.round(c.temperature_2m))}°</div><div class="ds">${t}</div><div class="fl">دمای احساسی ${faD(Math.round(c.apparent_temperature??c.temperature_2m))}° · بیشینه ${faD(Math.round(d.temperature_2m_max[0]))}° · کمینه ${faD(Math.round(d.temperature_2m_min[0]))}°</div></div><div class="big">${wxIcon(c.weather_code,day)}</div></div>${hrs?`<div class="wxhwrap"><button type="button" class="hb r" aria-label="ساعت‌های قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button><div class="hours">${hrs}</div><button type="button" class="hb l" aria-label="ساعت‌های بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button></div>`:''}</div>
+    return `<div><span>${i?WD[(g.getUTCDay()+6)%7]:'امروز'}</span>${wxIcon(d.weather_code[i],true)}<span style="position:relative;height:6px"><i class="bar" style="position:absolute;right:${a}%;left:${100-b}%;top:0;bottom:0;display:block"></i></span><span class="mm"><b class="mx" title="بیشینه">${tF(d.temperature_2m_max[i])}</b><b class="mn" title="کمینه">${tF(d.temperature_2m_min[i])}</b>${d.precipitation_probability_max&&d.precipitation_probability_max[i]>20?` <span class="pp"><svg class=\"ii sm\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5s6 6.6 6 10.6a6 6 0 0 1-12 0c0-4 6-10.6 6-10.6z\"/></svg>${faD(d.precipitation_probability_max[i])}٪</span>`:''}</span></div>`}).join('');
+  return `<div class="wxhero ${wxKind(c.weather_code,day)}"><div class="top1"><div><div class="tt">${tF(c.temperature_2m)}</div><div class="ds">${t}</div><div class="fl">دمای احساسی ${tF(c.apparent_temperature??c.temperature_2m)} · بیشینه ${tF(d.temperature_2m_max[0])} · کمینه ${tF(d.temperature_2m_min[0])}</div></div><div class="big">${wxIcon(c.weather_code,day)}</div></div>${hrs?`<div class="wxhwrap"><button type="button" class="hb r" aria-label="ساعت‌های قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button><div class="hours">${hrs}</div><button type="button" class="hb l" aria-label="ساعت‌های بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button></div>`:''}</div>
   <div class="wxgrid"><div>رطوبت<b>${faD(c.relative_humidity_2m)}٪</b></div><div>باد<b>${faD(Math.round(c.wind_speed_10m))}</b>کیلومتر بر ساعت</div><div>احتمال بارش<b>${faD(d.precipitation_probability_max?d.precipitation_probability_max[0]:0)}٪</b></div>${d.sunrise?`<div>طلوع<b>${tf(d.sunrise[0])}</b></div><div>غروب<b>${tf(d.sunset[0])}</b></div>`:''}<div>منطقهٔ زمانی<b style="font-size:12px;font-family:var(--f-en)">${esc(j.timezone||'')}</b></div></div>
-  <div class="wxdays">${days}</div>`};
+  <div class="wxdays"><div class="wxleg"><span></span><span></span><span></span><span class="mm"><b class="mx">بیشینه</b><b class="mn">کمینه</b></span></div>${days}</div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('.wxhwrap .hb');if(!b)return;const h=b.parentNode.querySelector('.hours');h.scrollBy({left:b.classList.contains('l')?-220:220,behavior:'smooth'})});
 document.addEventListener('wheel',e=>{const h=e.target.closest&&e.target.closest('.wxhero .hours');if(!h||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;h.scrollLeft-=e.deltaY;e.preventDefault()},{passive:false});
 (function(){let H=null,x0=0,s0=0,mv=false;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest&&e.target.closest('.wxhero .hours');if(!h)return;H=h;x0=e.clientX;s0=h.scrollLeft;mv=false;h.classList.add('drag')});

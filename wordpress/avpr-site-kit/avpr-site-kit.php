@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.5.1
+ * Version: 1.6.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -27,6 +27,7 @@ final class AVPR_Site_Kit {
         add_action('after_setup_theme', function () { register_nav_menus(['avpr_useful' => 'فوتر: پیوندهای مفید (AVPR)']); }, 20);
         add_action('wp_footer', [__CLASS__, 'footer_layout'], 5);
         add_action('admin_init', [__CLASS__, 'settings']);
+        add_action('admin_menu', [__CLASS__, 'apk_menu']);
         add_shortcode('avpr_admin_contact', [__CLASS__, 'sc_admin']);
         add_shortcode('avpr_faakhte_app', [__CLASS__, 'sc_app']);
         add_action('wp_footer', [__CLASS__, 'app_strip'], 4);
@@ -144,12 +145,48 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ];
         return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? '') . '</svg>';
     }
+    static function bazaar_old() { return get_option('avpr_faakhte_bazaar_old', '1') === '1'; }
+    /* Tools → «فایل APK فاخته»: upload a new APK into /faakhte/ and mark the Bazaar version as outdated */
+    static function apk_menu() {
+        add_management_page('فایل APK فاخته', 'فایل APK فاخته', 'manage_options', 'avpr-faakhte-apk', [__CLASS__, 'apk_page']);
+    }
+    static function apk_page() {
+        if (!current_user_can('manage_options')) return;
+        $msg = '';
+        if (!empty($_POST['avpr_apk_nonce']) && wp_verify_nonce($_POST['avpr_apk_nonce'], 'avpr_apk')) {
+            update_option('avpr_faakhte_bazaar_old', empty($_POST['bazaar_old']) ? '0' : '1');
+            $f = $_FILES['apk'] ?? null;
+            if ($f && !empty($f['tmp_name']) && $f['error'] === UPLOAD_ERR_OK) {
+                $ver = preg_replace('/[^0-9.]/', '', (string) ($_POST['ver'] ?? ''));
+                if ($ver === '' && preg_match('/(\d+[._]\d+[._]\d+)/', $f['name'], $m)) $ver = str_replace('_', '.', $m[1]);
+                $fh = fopen($f['tmp_name'], 'rb'); $magic = fread($fh, 2); fclose($fh);
+                if (!preg_match('/^\d+\.\d+(\.\d+)?$/', $ver)) $msg = '<div class="notice notice-error"><p>شمارهٔ نسخه را بنویسید (مثل 2.0.29).</p></div>';
+                elseif (strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'apk' || $magic !== 'PK') $msg = '<div class="notice notice-error"><p>این فایل APK نیست.</p></div>';
+                else {
+                    $dir = ABSPATH . 'faakhte/'; if (!is_dir($dir)) wp_mkdir_p($dir);
+                    $dest = $dir . 'Faakhte-' . $ver . '.apk';
+                    $msg = move_uploaded_file($f['tmp_name'], $dest) ? '<div class="notice notice-success"><p>فایل نسخهٔ ' . esc_html($ver) . ' گذاشته شد و دکمهٔ «دانلود مستقیم» حالا همین فایل را می‌دهد.</p></div>' : '<div class="notice notice-error"><p>ذخیرهٔ فایل روی سرور انجام نشد.</p></div>';
+                    if (file_exists($dest)) @chmod($dest, 0644);
+                }
+            } elseif ($f && $f['error'] !== UPLOAD_ERR_NO_FILE) $msg = '<div class="notice notice-error"><p>بارگذاری انجام نشد (کد خطا ' . (int) $f['error'] . '). شاید حجم فایل از سقف بارگذاری سرور بیشتر است.</p></div>';
+            else $msg = '<div class="notice notice-success"><p>ذخیره شد.</p></div>';
+        }
+        $a = self::apk();
+        echo '<div class="wrap"><h1>فایل APK فاخته</h1>' . $msg;
+        echo '<p>فایل فعلی دکمهٔ «دانلود مستقیم»: <a href="' . esc_url($a['url']) . '" dir="ltr">' . esc_html(basename($a['url'])) . '</a>' . ($a['size'] ? ' (' . esc_html($a['size']) . ' MB)' : '') . '. همیشه جدیدترین فایل پوشهٔ faakhte انتخاب می‌شود، مگر در «تنظیمات ← همگانی» نشانی دیگری داده باشید.</p>';
+        echo '<p>سقف بارگذاری این سرور: ' . esc_html(size_format(wp_max_upload_size())) . '</p>';
+        echo '<form method="post" enctype="multipart/form-data">' . wp_nonce_field('avpr_apk', 'avpr_apk_nonce', true, false);
+        echo '<table class="form-table"><tr><th>فایل APK تازه</th><td><input type="file" name="apk" accept=".apk"></td></tr>';
+        echo '<tr><th>شمارهٔ نسخه</th><td><input type="text" name="ver" dir="ltr" placeholder="2.0.29" class="regular-text"><p class="description">خالی بگذارید تا از نام فایل خوانده شود.</p></td></tr>';
+        echo '<tr><th>کافه‌بازار</th><td><label><input type="checkbox" name="bazaar_old" value="1"' . checked(self::bazaar_old(), true, false) . '> نسخهٔ بازار قدیمی‌تر است (روی صفحهٔ دانلود و نوار بالای سایت گفته شود)</label></td></tr></table>';
+        submit_button('ذخیره') ; echo '</form></div>';
+    }
     static function app_buttons($compact = false) {
         $a = self::apk(); $img = plugins_url('img/', __FILE__);
         $apk_sub = $a['ver'] ? 'نسخهٔ ' . self::fa($a['ver']) . ($a['size'] ? ' · ' . self::fa($a['size']) . ' مگابایت' : '') : 'فایل APK';
         $myket = self::link('avpr_faakhte_myket');
         $b = [
-            ['bazaar', self::link('avpr_faakhte_bazaar'), '<img class="lg" src="' . esc_url($img . 'bazaar.svg') . '" alt="کافه‌بازار" width="64" height="28">', 'دریافت از بازار', ' rel="noopener" target="_blank"'],
+            ['bazaar', self::link('avpr_faakhte_bazaar'), '<img class="lg" src="' . esc_url($img . 'bazaar.svg') . '" alt="کافه‌بازار" width="64" height="28">', 'دریافت از بازار', ' rel="noopener" target="_blank"', self::bazaar_old() ? 'نسخهٔ قدیمی‌تر' : ''],
             ['myket', $myket, '<img class="lg" src="' . esc_url($img . 'myket.svg') . '" alt="مایکت" width="84" height="28">', $myket ? 'دریافت از مایکت' : 'به‌زودی در مایکت', ' rel="noopener" target="_blank"'],
             ['apk', $a['url'], '<img class="lg sq" src="' . esc_url($img . 'android.svg') . '" alt="" width="36" height="20">', 'دانلود مستقیم', ' download', $apk_sub],
             ['web', home_url('/faakhte/'), '<span class="gl">' . self::ico('web') . '</span>', 'نسخهٔ وب', '', 'آیفون و کامپیوتر'],
@@ -157,6 +194,8 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         $h = '<div class="fka-btns' . ($compact ? ' sm' : '') . '">';
         foreach ($b as $x) {
             $inner = '<span class="ic">' . $x[2] . '</span><span class="tx"><b>' . esc_html($x[3]) . '</b>' . (!$compact && !empty($x[5]) ? '<small>' . esc_html($x[5]) . '</small>' : '') . '</span>';
+            if ($compact && $x[0] === 'bazaar' && self::bazaar_old()) $inner .= '<em class="old">قدیمی</em>';
+            if ($x[0] === 'apk' && self::bazaar_old()) $inner .= '<em class="new">جدیدترین</em>';
             if ($x[1] === '') $h .= '<span class="fka-b fka-' . $x[0] . ' off" aria-disabled="true">' . $inner . '</span>';
             else $h .= '<a class="fka-b fka-' . $x[0] . '" href="' . esc_url($x[1]) . '"' . $x[4] . '>' . $inner . '</a>';
         }
@@ -171,6 +210,8 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fka-b .ic .gl{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#C9962B;color:#fff}
 .fka-b .tx{min-width:0;display:flex;flex-direction:column;line-height:1.6;text-align:right}.fka-b b{font-size:15px;font-weight:800}.fka-b small{font-size:12px;color:#6B6455;white-space:nowrap}
 .fka-bazaar:hover{border-color:#52BD24}.fka-myket:hover{border-color:#0091EA}.fka-apk:hover{border-color:#2EDF85}.fka-web:hover{border-color:#C9962B}
+.fka-b{position:relative}.fka-b em{position:absolute;top:-9px;inset-inline-start:12px;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;color:#fff;line-height:1.7}.fka-b em.new{background:#2E9E5B}.fka-b em.old{background:#8E8E93}
+.fka-old{margin:14px 0 0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.9;color:#fff}
 .fka-b.off{opacity:.55;cursor:default;filter:grayscale(.6)}.fka-b.off:hover{transform:none;border-color:transparent;box-shadow:0 6px 18px rgba(20,33,61,.1)}
 .fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:44px;padding:4px 12px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{height:30px;min-width:30px}.fka-btns.sm .ic .lg{height:22px}.fka-btns.sm .ic .lg.sq{height:18px}.fka-btns.sm .ic .gl{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13px}
 @media(max-width:480px){.fka-btns{grid-template-columns:1fr 1fr}.fka-b{padding:10px;gap:8px;flex-direction:column;text-align:center}.fka-b .tx{text-align:center}.fka-b .ic .lg{height:26px}}
@@ -203,7 +244,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ];
         ob_start(); echo self::app_css(); ?>
 <div class="fka" dir="rtl">
-<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها.</p></div><?php echo self::app_buttons(); ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
+<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها.</p></div><?php echo self::app_buttons(); ?><?php if (self::bazaar_old()) { $av = self::apk(); echo '<p class="fka-old"><b>توجه:</b> نسخهٔ کافه‌بازار هنوز به‌روز نشده است. برای نصب جدیدترین نسخه' . ($av['ver'] ? ' (' . esc_html(self::fa($av['ver'])) . ')' : '') . '، «دانلود مستقیم» را بزنید.</p>'; } ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
 <h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy"><figcaption>' . esc_html($c) . '</figcaption></figure>'; ?></div>
 <h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
 <h2>پرسش‌های رایج</h2><div class="fka-faq">

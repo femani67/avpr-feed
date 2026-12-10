@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -142,7 +142,7 @@ body.fkp-page .single_add_to_cart_button{background:var(--fk-grad)!important;col
 body.fkp-page .single_add_to_cart_button:hover{filter:brightness(1.06)}body.fkp-page .single_add_to_cart_button:active{transform:scale(.95)}
 body.fkp-page .quantity{display:none!important}
 .fkp-note{flex-basis:100%;margin:12px 0 0!important;font-size:13.5px;color:var(--fk-muted);line-height:1.9}
-body.fkp-page .woocommerce-product-gallery img{border-radius:22px}
+body.fkp-page .woocommerce-product-gallery{background:transparent!important}body.fkp-page .woocommerce-product-gallery img{border-radius:22px}
 body.fkp-page .woocommerce-tabs,body.fkp-page .wc-tabs-wrapper{background:#fff;border-radius:22px;padding:8px 20px}
 body.fkp-page a{color:var(--fk-blue)}
 @keyframes fkpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}

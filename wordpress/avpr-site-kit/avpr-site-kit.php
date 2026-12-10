@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.6.0
+ * Version: 1.7.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -231,7 +231,8 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 <?php }
     static function sc_app() {
         $shop = plugins_url('img/', __FILE__);
-        $shots = ['app-today.jpg' => 'امروز و اوقات شرعی', 'app-aviation.jpg' => 'مناسبت‌های هوانوردی', 'app-airports.jpg' => 'جست‌وجوی فرودگاه‌ها', 'app-weather.jpg' => 'آب‌وهوای شهرها', 'app-month.jpg' => 'تقویم ماه با تاریخ قمری', 'app-shift.jpg' => 'برنامهٔ شیفت کاری', 'app-worldclock.jpg' => 'ساعت جهانی', 'app-airquality.jpg' => 'آلودگی هوا'];
+        $shots = ['promo-today.jpg' => 'تقویم هوانوردی', 'promo-fl.jpg' => 'اطلاعات پرواز، زنده', 'promo-hub.jpg' => 'ابزار هر واحد', 'promo-pr.jpg' => 'اوقات شرعی و اذان'];
+        $pshots = ['promo-lb.jpg' => 'لاگ‌بوک خلبان', 'promo-book.jpg' => 'نمای دفترچه و خروجی PDF', 'promo-gps.jpg' => 'زمان‌سنج پرواز با GPS', 'promo-eng.jpg' => 'لاگ‌بوک مهندسی و فرم ۱'];
         $feat = [
             ['cal', 'مناسبت‌های هوانوردی، ملی و مذهبی', 'همهٔ روزهای مهم صنعت هوانوردی ایران و جهان، کنار تعطیلات رسمی، با توضیح کوتاه هر مناسبت.'],
             ['moon', 'تاریخ شمسی، قمری و میلادی', 'تاریخ قمری در تقویم ماه و کنار هر مناسبت، تبدیل تاریخ و رفتن به هر روز از ۱۳۰۰ تا ۱۵۰۰.'],
@@ -245,7 +246,8 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ob_start(); echo self::app_css(); ?>
 <div class="fka" dir="rtl">
 <section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها.</p></div><?php echo self::app_buttons(); ?><?php if (self::bazaar_old()) { $av = self::apk(); echo '<p class="fka-old"><b>توجه:</b> نسخهٔ کافه‌بازار هنوز به‌روز نشده است. برای نصب جدیدترین نسخه' . ($av['ver'] ? ' (' . esc_html(self::fa($av['ver'])) . ')' : '') . '، «دانلود مستقیم» را بزنید.</p>'; } ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
-<h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy"><figcaption>' . esc_html($c) . '</figcaption></figure>'; ?></div>
+<h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy" width="720" height="900"></figure>'; ?></div>
+<section class="fka-prem"><div class="hd"><span class="tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک خلبان و مهندسی، زمان‌سنج پرواز با GPS و دفترچه‌ای که ورق می‌خورد؛ با اشتراک سه‌ماهه از فروشگاه AVPR.</p><a class="btn" href="https://avpr.ir/shop/product/faakhte-app-premium/">خرید نسخهٔ ویژه</a></div><div class="fka-shots"><?php foreach ($pshots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('نسخهٔ ویژهٔ فاخته: ' . $c) . '" loading="lazy" width="720" height="900"></figure>'; ?></div></section>
 <h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
 <h2>پرسش‌های رایج</h2><div class="fka-faq">
 <details><summary>اپ رایگان است؟</summary><p>بله. همهٔ امکانات فاخته رایگان است.</p></details>
@@ -259,7 +261,13 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fka-hero .t{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin-bottom:26px}.fka-hero .logo{grid-row:1/3;border-radius:22px;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
 .fka-hero h1{color:#fff!important;font-size:32px;margin:0;line-height:1.5}.fka-hero .t p{margin:0;color:rgba(255,255,255,.8);font-size:16px;line-height:2}
 .fka-hero .ios{margin:18px 0 0;font-size:13.5px;color:rgba(255,255,255,.75);line-height:2}
-.fka-shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fka-shots figure{margin:0;text-align:center}.fka-shots img{width:100%;border-radius:20px;box-shadow:0 10px 24px rgba(20,33,61,.12);aspect-ratio:9/16;object-fit:cover}.fka-shots figcaption{font-size:13.5px;color:#6B6455;margin-top:8px}
+.fka-shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fka-shots figure{margin:0;text-align:center}.fka-shots img{width:100%;border-radius:20px;box-shadow:0 10px 24px rgba(20,33,61,.12);aspect-ratio:4/5;object-fit:cover;display:block}.fka-shots figcaption{font-size:13.5px;color:#6B6455;margin-top:8px}
+.fka-prem{margin:40px 0 0;background:radial-gradient(120% 90% at 80% 0%,#2B4BD6 0%,#0F1A4F 70%);border-radius:28px;padding:30px 28px 28px;color:#fff;box-shadow:0 16px 36px rgba(15,26,79,.25)}
+.fka-prem .hd{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:center;margin-bottom:22px}.fka-prem .tag{grid-column:1;justify-self:start;background:#A3164A;color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700}
+.fka-prem h2{grid-column:1;color:#fff!important;margin:0!important}.fka-prem h2:before{display:none}.fka-prem p{grid-column:1;margin:0;color:#B9C3E6;line-height:2}
+.fka-prem .btn{grid-column:2;grid-row:1/4;display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:16px;background:linear-gradient(135deg,#1A37B8,#2FAFB8);color:#fff!important;font-weight:800;text-decoration:none!important;box-shadow:0 8px 20px rgba(26,55,184,.35);white-space:nowrap;transition:filter .15s}.fka-prem .btn:hover{filter:brightness(1.08)}
+.fka-prem .fka-shots img{box-shadow:0 10px 24px rgba(0,0,0,.25)}
+@media(max-width:700px){.fka-prem{padding:22px 16px;border-radius:22px}.fka-prem .hd{grid-template-columns:1fr}.fka-prem .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:10px}}
 .fka-feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.fka-feat>div{background:#fff;border:1px solid #ECE6DA;border-radius:18px;padding:18px;transition:border-color .15s,transform .15s}.fka-feat>div:hover{border-color:#1F3563;transform:translateY(-2px)}
 .fka-feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#EEF2F8;color:#1F3563;margin-bottom:10px}.fka-feat b{display:block;font-size:15.5px;margin-bottom:4px}.fka-feat p{margin:0;font-size:13.5px;color:#5B6070;line-height:1.9}
 .fka-faq details{background:#fff;border:1px solid #ECE6DA;border-radius:16px;padding:0 18px;margin-bottom:10px}.fka-faq summary{cursor:pointer;font-weight:700;min-height:54px;display:flex;align-items:center}.fka-faq p{margin:0 0 16px;line-height:2;color:#3A4560}

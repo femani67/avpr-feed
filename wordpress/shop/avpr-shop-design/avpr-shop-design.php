@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -100,10 +100,10 @@ function avpr_fk_check() { return '<span class="fkp-ck"><svg viewBox="0 0 24 24"
 
 add_action('woocommerce_before_single_product', function () {
 	if (!avpr_is_premium_page()) return;
-	$feat = ['لاگ‌بوک خلبان: ثبت هر پرواز با مبدأ، مقصد، هواپیما و زمان‌ها', 'محاسبهٔ خودکار زمان شب', 'هشدار محدودیت‌های زمان پرواز بر اساس EASA', 'پشتیبان روی حساب و همگام‌سازی بین گوشی‌ها', 'خروجی CSV از همهٔ پروازها', 'همهٔ امکانات نسخهٔ رایگان فاخته']; ?>
+	$feat = ['لاگ‌بوک خلبان: ساعت بلاک، فرمانده، کمک‌خلبان، IFR و فرود', 'زمان‌سنج پرواز با GPS که خروج از جایگاه، برخاست و نشستن را خودکار ثبت می‌کند', 'نمای دفترچهٔ کاغذی و خروجی PDF در قالب EASA و قالب کشوری', 'محاسبهٔ خودکار زمان شب و هشدار محدودیت‌های زمان پرواز EASA', 'لاگ‌بوک مهندسی Part-66، آرشیو EASA Form 1 و هواپیماهای من', 'پشتیبان روی حساب، همگام‌سازی و خروجی CSV']; ?>
 <section class="fkp-hero">
 	<div class="fkp-mark"><img src="https://avpr.ir/faakhte/icon-192.png" alt="نشان فاخته" width="72" height="72"></div>
-	<div class="fkp-t"><span class="fkp-tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک حرفه‌ای خلبان، داخل همان اپ تقویم هوانوردی. اشتراک سه‌ماهه.</p></div>
+	<div class="fkp-t"><span class="fkp-tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک خلبان و مهندسی، زمان‌سنج پرواز با GPS و دفترچه‌ای که ورق می‌خورد. اشتراک سه‌ماهه.</p></div>
 </section>
 <section class="fkp-feat"><h3>با نسخهٔ ویژه</h3><ul><?php foreach ($feat as $f) echo '<li>' . avpr_fk_check() . '<span>' . esc_html($f) . '</span></li>'; ?></ul></section>
 <?php }, 5);

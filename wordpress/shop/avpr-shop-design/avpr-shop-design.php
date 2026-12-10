@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.0.2
+ * Version: 1.1.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -92,3 +92,62 @@ body.woocommerce-checkout .avpr-steps li{flex-direction:column!important;gap:6px
 add_action('wp_head', function () { ?>
 <style id="avpr-design-global">html body .whb-header .wd-header-cart .wd-tools-text{display:contents!important}</style>
 <?php }, 41);
+
+/* ---------- «نسخهٔ ویژهٔ فاخته» product page (product 15589), styled with the Faakhte design system ---------- */
+define('AVPR_PREMIUM_ID', 15589);
+function avpr_is_premium_page() { return function_exists('is_product') && is_product() && (int) get_queried_object_id() === AVPR_PREMIUM_ID; }
+function avpr_fk_check() { return '<span class="fkp-ck"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'; }
+
+add_action('woocommerce_before_single_product', function () {
+	if (!avpr_is_premium_page()) return;
+	$feat = ['لاگ‌بوک خلبان: ثبت هر پرواز با مبدأ، مقصد، هواپیما و زمان‌ها', 'محاسبهٔ خودکار زمان شب', 'هشدار محدودیت‌های زمان پرواز بر اساس EASA', 'پشتیبان روی حساب و همگام‌سازی بین گوشی‌ها', 'خروجی CSV از همهٔ پروازها', 'همهٔ امکانات نسخهٔ رایگان فاخته']; ?>
+<section class="fkp-hero">
+	<div class="fkp-mark"><img src="https://avpr.ir/faakhte/icon-192.png" alt="نشان فاخته" width="72" height="72"></div>
+	<div class="fkp-t"><span class="fkp-tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک حرفه‌ای خلبان، داخل همان اپ تقویم هوانوردی. اشتراک یک‌ساله.</p></div>
+</section>
+<section class="fkp-feat"><h3>با نسخهٔ ویژه</h3><ul><?php foreach ($feat as $f) echo '<li>' . avpr_fk_check() . '<span>' . esc_html($f) . '</span></li>'; ?></ul></section>
+<?php }, 5);
+
+add_action('woocommerce_after_add_to_cart_button', function () {
+	if (avpr_is_premium_page()) echo '<p class="fkp-note">بعد از خرید، با همان شمارهٔ موبایل یا ایمیلی که در فروشگاه دادید وارد اپ شوید تا خودکار فعال شود.</p>';
+});
+
+add_filter('body_class', function ($c) { if (avpr_is_premium_page()) $c[] = 'fkp-page'; return $c; });
+
+add_action('wp_head', function () {
+	if (!avpr_is_premium_page()) return;
+	$f = plugins_url('fonts/', __FILE__); ?>
+<style id="avpr-fk-premium">
+@font-face{font-family:Abar;src:url(<?php echo esc_url($f); ?>abar-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Abar;src:url(<?php echo esc_url($f); ?>abar-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Abar;src:url(<?php echo esc_url($f); ?>abar-900.woff) format("woff");font-weight:900;font-display:swap}
+body.fkp-page{--fk-blue:#1A37B8;--fk-green:#2FAFB8;--fk-red:#A3164A;--fk-navy:#0F1A4F;--fk-surface:#F2F2F7;--fk-ink:#1C1C1E;--fk-muted:#8E8E93;--fk-fill:rgba(118,118,128,.12);--fk-grad:linear-gradient(135deg,#1A37B8,#2FAFB8);--fk-ease:cubic-bezier(.3,.7,.2,1);background:var(--fk-surface)!important}
+body.fkp-page .main-page-wrapper,body.fkp-page .wd-page-content,body.fkp-page .website-wrapper{background:var(--fk-surface)!important}
+body.fkp-page .single-product-page,body.fkp-page .single-product-page *:not(.wd-icon):not([class*=wd-icon]):not(i){font-family:Abar,inherit!important}
+body.fkp-page .wd-page-title.page-title{display:none!important}
+body.fkp-page .single-product-page{color:var(--fk-ink)}
+.fkp-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;background:radial-gradient(120% 90% at 80% 0%,#2B4BD6 0%,#0F1A4F 70%);border-radius:26px;padding:32px 28px;margin:22px 0 12px;color:#fff;box-shadow:0 18px 40px rgba(15,26,79,.28);animation:fkpIn .5s var(--fk-ease) both}
+.fkp-mark{flex:none;width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(26,55,184,.25)}.fkp-mark img{width:72px;height:72px;border-radius:50%}
+.fkp-tag{display:inline-block;background:var(--fk-red);color:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;margin-bottom:8px}
+.fkp-hero h2{color:#fff!important;font-size:34px!important;font-weight:900!important;line-height:1.4;margin:0 0 6px!important}.fkp-hero p{margin:0;color:#B9C3E6;font-size:15px;line-height:1.9}
+.fkp-feat{background:#fff;border-radius:22px;padding:22px 24px;margin:0 0 22px;animation:fkpIn .5s .08s var(--fk-ease) both}
+.fkp-feat h3{font-size:20px!important;font-weight:900!important;margin:0 0 14px!important;color:var(--fk-ink)}
+.fkp-feat ul{list-style:none;margin:0!important;padding:0!important;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.fkp-feat li{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;line-height:1.8;margin:0!important}
+.fkp-ck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fk-grad);display:grid;place-items:center;box-shadow:0 4px 10px rgba(26,55,184,.22)}
+body.fkp-page .single-product-page .summary-inner,body.fkp-page .single-product-page .entry-summary{background:#fff;border-radius:22px;padding:24px!important}
+body.fkp-page .product_title{font-weight:900!important;color:var(--fk-ink)!important}
+body.fkp-page .summary .price,body.fkp-page .summary .price .amount{color:var(--fk-blue)!important;font-weight:900!important}
+body.fkp-page .single_add_to_cart_button{background:var(--fk-grad)!important;color:#fff!important;border:0!important;border-radius:16px!important;min-height:52px;padding:0 30px!important;font-weight:800!important;font-size:16px!important;box-shadow:0 8px 20px rgba(26,55,184,.28)!important;transition:transform .15s var(--fk-ease),filter .15s!important}
+body.fkp-page .single_add_to_cart_button:hover{filter:brightness(1.06)}body.fkp-page .single_add_to_cart_button:active{transform:scale(.95)}
+body.fkp-page .quantity{display:none!important}
+.fkp-note{flex-basis:100%;margin:12px 0 0!important;font-size:13.5px;color:var(--fk-muted);line-height:1.9}
+body.fkp-page .woocommerce-product-gallery img{border-radius:22px}
+body.fkp-page .woocommerce-tabs,body.fkp-page .wc-tabs-wrapper{background:#fff;border-radius:22px;padding:8px 20px}
+body.fkp-page a{color:var(--fk-blue)}
+@keyframes fkpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:768px){.fkp-hero{flex-direction:column;text-align:center;padding:26px 18px;margin:12px 0}.fkp-hero h2{font-size:26px!important}.fkp-feat ul{grid-template-columns:1fr}.fkp-feat{padding:18px}}
+@media(prefers-reduced-motion:reduce){.fkp-hero,.fkp-feat{animation:none}body.fkp-page .single_add_to_cart_button{transition:none!important}}
+</style>
+<?php }, 45);
+

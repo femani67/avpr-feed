@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -103,7 +103,7 @@ add_action('woocommerce_before_single_product', function () {
 	$feat = ['لاگ‌بوک خلبان: ثبت هر پرواز با مبدأ، مقصد، هواپیما و زمان‌ها', 'محاسبهٔ خودکار زمان شب', 'هشدار محدودیت‌های زمان پرواز بر اساس EASA', 'پشتیبان روی حساب و همگام‌سازی بین گوشی‌ها', 'خروجی CSV از همهٔ پروازها', 'همهٔ امکانات نسخهٔ رایگان فاخته']; ?>
 <section class="fkp-hero">
 	<div class="fkp-mark"><img src="https://avpr.ir/faakhte/icon-192.png" alt="نشان فاخته" width="72" height="72"></div>
-	<div class="fkp-t"><span class="fkp-tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک حرفه‌ای خلبان، داخل همان اپ تقویم هوانوردی. اشتراک یک‌ساله.</p></div>
+	<div class="fkp-t"><span class="fkp-tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک حرفه‌ای خلبان، داخل همان اپ تقویم هوانوردی. اشتراک سه‌ماهه.</p></div>
 </section>
 <section class="fkp-feat"><h3>با نسخهٔ ویژه</h3><ul><?php foreach ($feat as $f) echo '<li>' . avpr_fk_check() . '<span>' . esc_html($f) . '</span></li>'; ?></ul></section>
 <?php }, 5);

@@ -1,13 +1,14 @@
 <?php
 /**
  * Plugin Name: AVPR – اتصال اشتراک فاخته
- * Description: بعد از پرداخت موفق «اشتراک یک‌سالهٔ نسخهٔ ویژهٔ اپلیکیشن فاخته»، شمارهٔ موبایل خریدار را به افزونهٔ فاخته روی avpr.ir می‌فرستد تا نسخهٔ ویژه با ورود پیامکی در اپ فعال شود. بازپرداخت، اشتراک را لغو می‌کند.
- * Version: 1.0.0
+ * Description: بعد از پرداخت موفق «نسخهٔ ویژهٔ فاخته» (اشتراک سه‌ماهه)، شمارهٔ موبایل خریدار را به افزونهٔ فاخته روی avpr.ir می‌فرستد تا نسخهٔ ویژه با ورود پیامکی در اپ فعال شود. بازپرداخت، اشتراک را لغو می‌کند.
+ * Version: 1.1.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
 
 define('AVPR_FL_PRODUCT', 15589);
+define('AVPR_FL_DAYS', 90); // length of one subscription unit (3 months)
 define('AVPR_FL_URL', 'https://avpr.ir/wp-json/faakhte/v1/shop/grant');
 define('AVPR_FL_KEYFILE', '/home/avprinn/domains/avpr.ir/faakhte-shop.key');
 
@@ -36,7 +37,7 @@ function avpr_fl_send($order, $action = 'grant') {
 	if ($action === 'revoke' && $state === 'revoked') return;
 	$key = is_readable(AVPR_FL_KEYFILE) ? trim((string) file_get_contents(AVPR_FL_KEYFILE)) : '';
 	if ($key === '') { $order->add_order_note('اتصال فاخته: کلید مشترک روی سرور پیدا نشد؛ اشتراک فرستاده نشد.'); return; }
-	$body = ['order_id' => 'shop-' . $order->get_id(), 'product_id' => AVPR_FL_PRODUCT, 'phone' => avpr_fl_phone($order), 'email' => $order->get_billing_email(), 'days' => 365 * $qty, 'ts' => time()];
+	$body = ['order_id' => 'shop-' . $order->get_id(), 'product_id' => AVPR_FL_PRODUCT, 'phone' => avpr_fl_phone($order), 'email' => $order->get_billing_email(), 'days' => AVPR_FL_DAYS * $qty, 'ts' => time()];
 	if ($action === 'revoke') $body['action'] = 'revoke';
 	$raw = wp_json_encode($body);
 	$r = wp_remote_post(AVPR_FL_URL, ['timeout' => 20, 'headers' => ['Content-Type' => 'application/json', 'X-Faakhte-Sign' => hash_hmac('sha256', $raw, $key)], 'body' => $raw]);

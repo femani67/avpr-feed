@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -142,6 +142,9 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
             'plane'  => '<path d="M10.5 3.5 13 10l6.5 2.5c1 .4 1 1.6 0 2L13 15l-2.5 5.5h-2L9.5 15 5 14l-1.5 2h-1.5l1-3.5-1-3.5h1.5L5 11l4.5-.9-1-6.6z"/>',
             'bell'   => '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
             'clock'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            'radar'  => '<path d="M19.1 4.9A10 10 0 1 0 21 12"/><path d="M16.2 7.8A6 6 0 1 0 18 12"/><circle cx="12" cy="12" r="2"/><path d="m13.4 10.6 5.7-5.7"/>',
+            'wrench' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+            'cloud'  => '<path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4"/><path d="M15.9 13A4 4 0 0 0 8.5 9.6"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/>',
         ];
         return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? '') . '</svg>';
     }
@@ -221,7 +224,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
     static function app_strip() {
         if (is_admin() || is_page('faakhte-app')) return;
         $page = home_url('/faakhte-app/'); ?>
-<template id="avpr-fka-strip"><div class="fka-strip"><div class="container"><a class="fka-s-main" href="<?php echo esc_url($page); ?>"><img src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="" width="44" height="44"><span><b>اپ تقویم هوانوردی فاخته</b><small>رایگان؛ برای اندروید، آیفون و کامپیوتر</small></span></a><?php echo self::app_buttons(true); ?></div></div></template>
+<template id="avpr-fka-strip"><div class="fka-strip"><div class="container"><a class="fka-s-main" href="<?php echo esc_url($page); ?>"><img src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="" width="44" height="44"><span><b>اپ تقویم هوانوردی فاخته</b><small>پرواز زنده، لاگ‌بوک و تقویم هوانوردی در جیب شما</small></span></a><?php echo self::app_buttons(true); ?></div></div></template>
 <?php echo self::app_css(); ?>
 <style>.fka-strip{padding:14px 0 4px}.fka-strip>.container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#1F3563,#14213D);border-radius:20px;padding:12px 16px;box-shadow:0 10px 24px rgba(20,33,61,.15)}
 .fka-s-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important}.fka-s-main img{border-radius:12px;background:#fff}.fka-s-main span{display:flex;flex-direction:column;line-height:1.6}.fka-s-main b{font-size:16px}.fka-s-main small{font-size:12.5px;color:rgba(255,255,255,.75)}
@@ -234,25 +237,28 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         $shots = ['promo-today.jpg' => 'تقویم هوانوردی', 'promo-fl.jpg' => 'اطلاعات پرواز، زنده', 'promo-hub.jpg' => 'ابزار هر واحد', 'promo-pr.jpg' => 'اوقات شرعی و اذان'];
         $pshots = ['promo-lb.jpg' => 'لاگ‌بوک خلبان', 'promo-book.jpg' => 'نمای دفترچه و خروجی PDF', 'promo-gps.jpg' => 'زمان‌سنج پرواز با GPS', 'promo-eng.jpg' => 'لاگ‌بوک مهندسی و فرم ۱'];
         $feat = [
-            ['cal', 'مناسبت‌های هوانوردی، ملی و مذهبی', 'همهٔ روزهای مهم صنعت هوانوردی ایران و جهان، کنار تعطیلات رسمی، با توضیح کوتاه هر مناسبت.'],
-            ['moon', 'تاریخ شمسی، قمری و میلادی', 'تاریخ قمری در تقویم ماه و کنار هر مناسبت، تبدیل تاریخ و رفتن به هر روز از ۱۳۰۰ تا ۱۵۰۰.'],
-            ['shift', 'برنامهٔ شیفت کاری', 'روزهای کار و آف را یک بار تنظیم کنید تا روی تقویم مشخص شوند؛ با ویدیوی آموزشی داخل اپ.'],
-            ['qibla', 'اوقات شرعی و قبله‌نما', 'اوقات شرعی بر اساس موقعیت شما در هر جای دنیا، و قبله‌نمایی که قطب‌نما لازم ندارد.'],
-            ['air', 'آب‌وهوا و آلودگی هوا', 'آب‌وهوای شهرها و فرودگاه‌ها با پیش‌بینی ساعتی و هفت‌روزه، و شاخص آلودگی هوا تا ۴۸ ساعت آینده.'],
-            ['plane', 'فرودگاه‌ها و ساعت جهانی', 'جست‌وجوی فرودگاه با کد و نام فارسی، و ساعت زندهٔ شهرهای دنیا با اختلاف زمانی.'],
-            ['bell', 'یادآور و ویجت', 'یادآور مناسبت‌ها، ویجت صفحهٔ اصلی و تاریخ روز روی صفحهٔ قفل گوشی.'],
-            ['clock', 'ابزارهای روزمره', 'محاسبهٔ سن، لحظهٔ تحویل سال، ذکرشمار و دانستنی هوانوردی هر روز.'],
+            ['radar', 'پروازهای کشور، زنده', 'تابلوی ورودی و خروجی فرودگاه‌های کشور همیشه در دست شماست. شمارهٔ پرواز، نام شرکت یا شهر را بنویسید و وضعیت پرواز را همان لحظه ببینید.'],
+            ['wrench', 'جعبه‌ابزار تخصصی هوانوردی', 'لاگ‌بوک خلبان، لاگ‌بوک مهندسی Part-66، آرشیو فرم ۱ و زمان‌سنج پرواز با GPS؛ هر واحد، از عملیات پرواز تا فنی و ایمنی، ابزار خودش را دارد.'],
+            ['cal', 'تقویم هوانوردی', 'همهٔ مناسبت‌های رسمی و هوانوردی، با تاریخ شمسی، میلادی و قمری و توضیح کوتاه هر مناسبت. هیچ روز مهمی از قلم نمی‌افتد.'],
+            ['air', 'کیفیت هوا از سه ایستگاه', 'شاخص آلایندگی هوا از سه ایستگاه و منبع مختلف، کنار هم؛ تا تصمیم بگیرید امروز بیرون بروید یا نه.'],
+            ['cloud', 'آب‌وهوای شهرها و فرودگاه‌ها', 'دما، باد، رطوبت و احتمال بارش با پیش‌بینی ساعتی و هفت‌روزه، پیش از هر سفر و هر شیفت.'],
+            ['moon', 'اوقات شرعی و اذان', 'اوقات شرعی بر اساس موقعیت شما در هر جای دنیا، یادآور پیش از قضا شدن نماز و قبله‌نمای بدون قطب‌نما.'],
+            ['shift', 'شیفت کاری', 'چرخهٔ شیفتتان را یک بار تنظیم کنید؛ روزهای کار و استراحت روی تقویم رنگ می‌گیرند و برنامهٔ ماه یک‌نگاه معلوم است.'],
+            ['clock', 'ابزارهای هر روز', 'ساعت جهانی و تبدیل ساعت، جست‌وجوی فرودگاه‌ها با کد IATA و ICAO، یادداشت و یادآور، ویجت صفحهٔ اصلی و بیشتر.'],
         ];
         ob_start(); echo self::app_css(); ?>
 <div class="fka" dir="rtl">
-<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>تقویم ۱۴۰۶ برای کارکنان و روابط عمومی‌های صنعت هوانوردی، با مناسبت‌ها، ابزارهای روزانه و آب‌وهوای فرودگاه‌ها.</p></div><?php echo self::app_buttons(); ?><?php if (self::bazaar_old()) { $av = self::apk(); echo '<p class="fka-old"><b>توجه:</b> نسخهٔ کافه‌بازار هنوز به‌روز نشده است. برای نصب جدیدترین نسخه' . ($av['ver'] ? ' (' . esc_html(self::fa($av['ver'])) . ')' : '') . '، «دانلود مستقیم» را بزنید.</p>'; } ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
+<section class="fka-hero"><div class="t"><img class="logo" src="<?php echo esc_url(home_url('/faakhte/icon-192.png')); ?>" alt="آیکون اپ فاخته" width="84" height="84"><h1>فاخته؛ تقویم هوانوردی</h1><p>همراه روزانهٔ کارکنان صنعت هوانوردی: پروازهای کشور را زنده دنبال کنید، لاگ‌بوکتان را همیشه همراه داشته باشید و تقویم، هوا و اوقات شرعی را یک‌جا ببینید.</p></div><?php echo self::app_buttons(); ?><?php if (self::bazaar_old()) { $av = self::apk(); echo '<p class="fka-old"><b>توجه:</b> نسخهٔ کافه‌بازار هنوز به‌روز نشده است. برای نصب جدیدترین نسخه' . ($av['ver'] ? ' (' . esc_html(self::fa($av['ver'])) . ')' : '') . '، «دانلود مستقیم» را بزنید.</p>'; } ?><p class="ios">آیفون دارید؟ «نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و «<bdi dir="ltr">Add to Home Screen</bdi>» را انتخاب کنید تا مثل اپ روی گوشی بماند.</p></section>
 <h2>نگاهی به اپ</h2><div class="fka-shots"><?php foreach ($shots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('اپ فاخته: ' . $c) . '" loading="lazy" width="720" height="900"></figure>'; ?></div>
 <section class="fka-prem"><div class="hd"><span class="tag">ویژه</span><h2>نسخهٔ ویژهٔ فاخته</h2><p>لاگ‌بوک خلبان و مهندسی، زمان‌سنج پرواز با GPS و دفترچه‌ای که ورق می‌خورد؛ با اشتراک سه‌ماهه از فروشگاه AVPR.</p><a class="btn" href="https://avpr.ir/shop/product/faakhte-app-premium/">خرید نسخهٔ ویژه</a></div><div class="fka-shots"><?php foreach ($pshots as $f => $c) echo '<figure><img src="' . esc_url($shop . $f) . '" alt="' . esc_attr('نسخهٔ ویژهٔ فاخته: ' . $c) . '" loading="lazy" width="720" height="900"></figure>'; ?></div></section>
-<h2>امکانات</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
+<h2>هر آنچه در فاخته دارید</h2><div class="fka-feat"><?php foreach ($feat as $f) echo '<div><span class="ic">' . self::ico($f[0]) . '</span><b>' . esc_html($f[1]) . '</b><p>' . esc_html($f[2]) . '</p></div>'; ?></div>
 <h2>پرسش‌های رایج</h2><div class="fka-faq">
-<details><summary>اپ رایگان است؟</summary><p>بله. همهٔ امکانات فاخته رایگان است.</p></details>
-<details><summary>از بازار نصب کنم یا دانلود مستقیم؟</summary><p>فرقی ندارد؛ هر دو همان اپ هستند. اگر بازار یا مایکت روی گوشی‌تان نیست، «دانلود مستقیم» را بزنید و فایل را نصب کنید. ممکن است گوشی برای نصب، اجازهٔ «نصب از منابع ناشناس» بخواهد.</p></details>
-<details><summary>اپ چطور به‌روز می‌شود؟</summary><p>مناسبت‌ها و محتوای تازه خودکار از avpr.ir می‌رسد، کافی است گاهی اپ را با اینترنت باز کنید. نسخه‌های تازهٔ اپ هم در بازار و مایکت منتشر می‌شوند.</p></details>
+<details><summary>فاخته برای چه کسانی است؟</summary><p>برای همهٔ کسانی که در صنعت هوانوردی کار می‌کنند: خلبان‌ها، مهندسان و تکنسین‌ها، کارکنان عملیات، ایمنی، فرودگاه، کیترینگ، بازرگانی و روابط عمومی. واحدتان را انتخاب کنید تا ابزارهای مخصوص شما بالای صفحه بیایند.</p></details>
+<details><summary>نسخهٔ ویژه چه امکاناتی دارد؟</summary><p>لاگ‌بوک خلبان با ساعت بلاک، زمان شب خودکار و محدودیت‌های زمان پرواز EASA؛ زمان‌سنج پرواز با GPS؛ نمای دفترچه و خروجی PDF در قالب EASA و کشوری؛ لاگ‌بوک مهندسی Part-66 و آرشیو فرم ۱؛ همه با پشتیبان روی حساب شما. اشتراک سه‌ماههٔ آن را از <a href="https://avpr.ir/shop/product/faakhte-app-premium/">فروشگاه AVPR</a> تهیه کنید.</p></details>
+<details><summary>نسخهٔ ویژه چطور فعال می‌شود؟</summary><p>بعد از خرید، در اپ با همان شمارهٔ موبایل یا ایمیلی که در فروشگاه دادید وارد شوید. نسخهٔ ویژه خودکار فعال می‌شود.</p></details>
+<details><summary>از بازار نصب کنم یا دانلود مستقیم؟</summary><p>برای داشتن جدیدترین نسخه، «دانلود مستقیم» را بزنید. نسخهٔ مارکت‌ها گاهی چند روز عقب‌تر از سایت است. ممکن است گوشی برای نصب، اجازهٔ «نصب از منابع ناشناس» بخواهد.</p></details>
+<details><summary>اپ چطور به‌روز می‌شود؟</summary><p>مناسبت‌ها و محتوای تازه خودکار از avpr.ir می‌رسد؛ کافی است گاهی اپ را با اینترنت باز کنید. نسخه‌های تازهٔ اپ هم روی همین صفحه و در مارکت‌ها منتشر می‌شوند.</p></details>
+<details><summary>آیفون دارم؛ چطور استفاده کنم؟</summary><p>«نسخهٔ وب» را در سافاری باز کنید، دکمهٔ اشتراک‌گذاری را بزنید و <bdi dir="ltr">Add to Home Screen</bdi> را انتخاب کنید تا فاخته مثل یک اپ روی گوشی بماند.</p></details>
 <details><summary>تقویم چاپی هم دارید؟</summary><p>بله، تقویم رومیزی فاخته ۱۴۰۶ با کارت‌های نگارگری را از <a href="https://avpr.ir/shop/faakhte/">فروشگاه AVPR</a> سفارش دهید.</p></details>
 </div></div>
 <style>

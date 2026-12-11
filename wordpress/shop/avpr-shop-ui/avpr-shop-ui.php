@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -112,11 +112,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .whb-header .wd-nav-main>li+li:before{content:"";position:absolute;inset-inline-start:-1px;top:50%;width:2px;height:14px;margin-top:-7px;border-radius:1px;background:#A3164A}
 .whb-header .wd-nav-main{gap:6px}
 /* slider hero */
-.avpr-sl-item{background:var(--avpr-navy)!important;border-radius:26px!important}
-.avpr-sl h2{color:#fff!important;font-weight:900}.avpr-sl p{color:#D9DEEA!important}
-.avpr-sl .b{background:rgba(233,196,106,.18)!important;color:#E9C46A!important;border-radius:20px!important}
-.avpr-sl .avpr-sl-item .btn,.avpr-sl .btn{background:#fff!important;color:var(--avpr-navy)!important;border-radius:14px!important;min-height:48px;line-height:48px!important;padding:0 26px!important}
-.avpr-sl-item img{box-shadow:none!important;border-radius:18px!important}
+
+.avpr-sl-item.dk h2{color:#fff!important;font-weight:900}.avpr-sl-item.dk p{color:#D9DEEA!important}
+
+
+
 /* checkout */
 .avpr-steps{list-style:none;margin:0 0 22px!important;padding:0!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}
 .avpr-steps li{display:flex;flex-direction:column;gap:7px;color:#8E8E93;margin:0!important}.avpr-steps li:before{content:"";height:4px;border-radius:2px;background:#E1E1E8}

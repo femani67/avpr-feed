@@ -138,3 +138,8 @@
 - Weight hierarchy: sidebar headers 900, headline links 600, «پربازدید» card titles 800, view counts/time 400 gray; news column h5 900, summary 400 gray.
 - Sharing: `share_data($id)` gives short URL, title, Yoast description (≤190 chars) and large featured image. Telegram/WhatsApp links carry title + summary + short link; copy copies the same text; on mobile Bale/Instagram/Telegram open the phone share sheet with the featured image attached (Web Share API with files) plus the text.
 - `/n/{id}`: link-preview bots (TelegramBot, WhatsApp, facebookexternalhit, Twitterbot, LinkedInBot, Bale …) get a small 200 page with og:title/description/image directly; everyone else gets the 301 to the post.
+
+## avpr-site-kit 1.12.0 — fast link previews (Telegram)
+- Finding: avpr.ir is reachable from abroad (check-host: EU/US/Asia all OK), but a post page takes 3–5 s and /n/ adds a 301 (~2 s), too slow for Telegram's preview fetch. ISNA uses the same og tags; it is simply fast.
+- Each published post gets a tiny static page `/og/{id}.html` (og:title, description, medium_large image, JS redirect for humans), written on save and back-filled once on admin_init (option `avpr_og_v`=2).
+- `.htaccess` (block `AVPR-OG`, prepended before WordPress; backup `.htaccess.avpr-bak`): preview bots' UA on `/n/{id}` → static file, no PHP. `?ogtest=1` forces it for testing. Measured 0.24 s vs 3.5 s.

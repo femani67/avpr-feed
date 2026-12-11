@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – لایهٔ طراحی فروشگاه
  * Description: طراحی صفحه‌های فروشگاه (اول صفحهٔ پرداخت) با کارت‌های سفید، سربرگ سرمه‌ای و فاصله‌گذاری درست. فقط CSS و چند برچسب؛ به تنظیمات فروشگاه دست نمی‌زند.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -184,7 +184,7 @@ body.fkx-page .main-page-wrapper{padding-top:18px!important}
 .fkx-card:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.09);inset-inline-start:-50px;bottom:-70px}
 .fkx-card.c1{background:linear-gradient(135deg,#1A37B8,#2FAFB8)}.fkx-card.c2{background:linear-gradient(135deg,#1A37B8,#A3164A)}.fkx-card.c3{background:linear-gradient(135deg,#2FAFB8,#1A9E8F)}.fkx-card.c4{background:radial-gradient(120% 90% at 80% 0%,#2B4BD6 0%,#0F1A4F 70%)}
 .fkx-card h3{color:#fff!important;font-size:19px!important;font-weight:900!important;margin:18px 0 8px!important;position:relative;z-index:1}.fkx-card p{position:relative;z-index:1;margin:0;font-size:14px;line-height:2;color:rgba(255,255,255,.88)}
-.fkx-card .pill{position:absolute;top:18px;inset-inline-start:18px;background:#fff;color:#A3164A;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800;z-index:2}
+.fkx-card .pill{position:absolute;top:20px;inset-inline-end:20px;background:#fff;color:#A3164A;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800;z-index:2}
 /* 3D icon */
 .fk3d{position:relative;z-index:1;width:78px;height:78px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(232,236,248,.9));box-shadow:inset 0 -6px 0 rgba(15,26,79,.14),0 14px 24px rgba(0,0,0,.22);transform:perspective(500px) rotateX(14deg) rotateY(-16deg);animation:fk3d 5s ease-in-out infinite}
 .fk3d:before{content:"";position:absolute;inset:4px 4px 50% 4px;border-radius:20px 20px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
@@ -232,7 +232,7 @@ body{background:#F2F2F7}
 /* footer */
 footer.wd-footer{background:radial-gradient(120% 120% at 85% 0%,#2B4BD6 0%,#0F1A4F 65%)!important;border-radius:32px 32px 0 0;margin-top:48px;overflow:hidden;position:relative;color:#C9D2F0}
 footer.wd-footer:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,175,184,.28),transparent);left:-120px;top:-140px;pointer-events:none}
-.avpr-ft{position:relative;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;padding:44px 0 30px;color:#C9D2F0}
+.avpr-ft{position:relative;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;padding:44px 24px 30px!important;color:#C9D2F0}
 .avpr-ft h4{color:#fff!important;font-size:16px!important;font-weight:800!important;margin:0 0 14px!important;display:flex;align-items:center;gap:8px}.avpr-ft h4:before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(180deg,#2FAFB8,#1A37B8)}
 .avpr-ft p{margin:0 0 14px;line-height:2;font-size:14px}
 .avpr-ft ul{list-style:none;margin:0!important;padding:0!important;display:grid;gap:8px}.avpr-ft li{margin:0!important}

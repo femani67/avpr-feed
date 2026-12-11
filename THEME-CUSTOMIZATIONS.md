@@ -121,3 +121,10 @@
 - **avpr-faakhte-link 1.1.0**: `AVPR_FL_DAYS = 90` per unit.
 - **avpr-site-kit 1.6.0**: Tools → «فایل APK فاخته» uploads an APK into /faakhte/ (newest version wins on the download button); option `avpr_faakhte_bazaar_old` shows «نسخهٔ کافه‌بازار هنوز به‌روز نشده» on the download page, a «قدیمی» badge on Bazaar and «جدیدترین» on direct download.
 - **v3 promo images (10 Dec)**: download page (site kit 1.7.0) shows 4 portrait promos (today, flight info, unit tools, prayer times) and a navy «نسخهٔ ویژهٔ فاخته» section with 4 premium promos (pilot logbook, book view/PDF, GPS timer, engineering logbook + Form 1) and a buy button. Shop product 15589 images: media 15736 (lb, main), 15737 (book), 15738 (gps), 15740 (eng); square sources in `wordpress/shop/media/`. Premium feature list and short description updated to match (shop-design 1.1.3).
+
+## 2026-12-11 — Shop moves to the Faakhte app design system
+- Palette swap in avpr-shop-ui 1.3.1 / avpr-account 1.2.0 / avpr-shop-design: cream/sand/old navy → surface #F2F2F7, persian blue #1A37B8, green #2FAFB8, red #A3164A, navy radial hero gradient.
+- avpr-shop-home 1.4.0 slider: slide meta `_avpr_slide_link2`, `_avpr_slide_button2`, `_avpr_slide_dark` (white text), bg accepts gradients; app-style buttons/dots, floating image on dark slides. Slides: 15759 «فاخته؛ تقویم هوانوردی» (order 0, «تهیهٔ اشتراک ویژه» + «آشنایی با فاخته», image 15748), 15663 booklets (1), 15662 printed calendar (2).
+- avpr-shop-design 1.2.1: shop-wide gradient buttons + white product cards; new footer (brand + app card, shop/guide links, social icons, Enamad moved inside) on a navy radial background; Faakhte landing styles (`body.fkx-page`): hero, 8 gradient cards with floating 3D icons, premium block, promo grids, FAQ accordion with rotating plus.
+- Page 15653 (/shop/faakhte/) content rebuilt from `wordpress/shop/pages/faakhte.html` (tokens replaced with shop media 15748, 15750–15757).
+- Product 15589 main image now «تقویم هوانوردی» square (15749), then 15736/15737/15738/15740.

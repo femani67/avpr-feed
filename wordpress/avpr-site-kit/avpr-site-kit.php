@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.10.0
+ * Version: 1.11.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -165,32 +165,81 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fk-side-btns{display:flex;gap:8px;padding:0 4px 4px}.fk-side-btns a{flex:1;display:inline-flex;justify-content:center;align-items:center;height:42px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none!important;transition:filter .15s}
 .fk-side-btns .p{background:linear-gradient(135deg,#1A37B8,#2FAFB8);color:#fff!important}.fk-side-btns .g{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff!important}.fk-side-btns a:hover{filter:brightness(1.1)}
 @media(prefers-reduced-motion:reduce){.fk-side-shot img{transition:none}}</style>
-<script>(function(){var t=document.getElementById('avpr-fk-side'),sb=document.querySelector('aside.l-sidebar');if(!t||!sb)return;var n=t.content.firstElementChild.cloneNode(true);sb.appendChild(n);var im=n.querySelectorAll('.fk-side-shot img'),c=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){im[c].classList.remove('on');c=(c+1)%im.length;im[c].classList.add('on')},4000)})();</script>
+<?php if (is_front_page()) { $fq = new WP_Query(['post_type' => 'post', 'posts_per_page' => 40, 'ignore_sticky_posts' => true, 'no_found_rows' => true]);
+echo '<template id="avpr-more-tpl"><div class="widget avpr-more"><header class="widget__header"><h3>بیشتر بخوانید</h3></header><ul>';
+while ($fq->have_posts()) { $fq->the_post(); echo '<li><a href="' . esc_url(get_permalink()) . '">' . esc_html(get_the_title()) . '</a></li>'; } wp_reset_postdata();
+echo '</ul></div></template>'; } ?>
+<style>.r-sidebar .fk-side{padding:10px;border-radius:18px}.r-sidebar .fk-side-tx b{font-size:14px}.r-sidebar .fk-side-tx span{font-size:12px}.r-sidebar .fk-side-btns{flex-direction:column;gap:6px}.r-sidebar .fk-side-btns a{height:38px;font-size:13px}</style>
+<script>(function(){var t=document.getElementById('avpr-fk-side'),sb=document.querySelector('aside.l-sidebar');if(!t||!sb)return;var home=<?php echo is_front_page() ? 'true' : 'false'; ?>,rs=document.querySelector('aside.r-sidebar');
+var n=t.content.firstElementChild.cloneNode(true);(home&&rs?rs:sb).appendChild(n);
+var im=n.querySelectorAll('.fk-side-shot img'),c=0;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){im[c].classList.remove('on');c=(c+1)%im.length;im[c].classList.add('on')},4000);
+if(!home)return;
+/* balance the home page columns: sidebars end where the news column ends */
+var row=sb.closest('.row');if(!row)return;var cols=[].slice.call(row.children),main=cols.filter(function(c){return !c.querySelector('aside')&&c.querySelector('section')})[0];if(!main)return;
+var asides=[sb,rs].filter(Boolean),mt=document.getElementById('avpr-more-tpl');
+function bottom(box){var k=[].slice.call(box.children).filter(function(e){return e.offsetParent!==null}),b=box.getBoundingClientRect().top;if(!k.length)return 0;var l=k[k.length-1],r=l.getBoundingClientRect();return r.bottom+parseFloat(getComputedStyle(l).marginBottom)-b}
+function lists(a){return [].slice.call(a.querySelectorAll('.widget ul')).filter(function(u){return !u.querySelector('img')&&u.children.length})}
+function reset(a){a.querySelectorAll('.avpr-more').forEach(function(x){x.remove()});a.querySelectorAll('li.avpr-cut').forEach(function(x){x.classList.remove('avpr-cut')});a.querySelectorAll('li[data-pad]').forEach(function(x){x.style.paddingTop=x.style.paddingBottom='';x.removeAttribute('data-pad')})}
+function run(){asides.forEach(reset);if(innerWidth<992)return;var T=bottom(main);if(T<300)return;
+asides.forEach(function(a){var H=bottom(a);
+ if(H>T){var ls=lists(a).reverse(),i=0;while(H>T&&i<ls.length){var li=[].slice.call(ls[i].children).filter(function(x){return !x.classList.contains('avpr-cut')});if(li.length<=3){i++;continue}li[li.length-1].classList.add('avpr-cut');H=bottom(a)}}
+ else if(T-H>60&&mt){var w=mt.content.firstElementChild.cloneNode(true),ul=w.querySelector('ul'),seen={};a.querySelectorAll('a[href]').forEach(function(x){seen[x.href]=1});var items=[].slice.call(ul.children);ul.innerHTML='';var ad=a.querySelector('.fk-side');a.insertBefore(w,ad||null);
+  if(bottom(a)>T){w.remove()}else{for(var j=0;j<items.length;j++){var x=items[j];if(seen[x.querySelector('a').href])continue;ul.appendChild(x);if(bottom(a)>T){x.remove();break}}if(!ul.children.length)w.remove()}H=bottom(a)}
+ var g=T-H,ls2=lists(a),L=ls2[ls2.length-1];if(g>2&&L){var vis=[].slice.call(L.children).filter(function(x){return !x.classList.contains('avpr-cut')}),p=Math.min(14,g/vis.length/2);vis.forEach(function(x){var cs=getComputedStyle(x);x.style.paddingTop=(parseFloat(cs.paddingTop)+p)+'px';x.style.paddingBottom=(parseFloat(cs.paddingBottom)+p)+'px';x.setAttribute('data-pad','1')})}
+});}
+var tm;function later(){clearTimeout(tm);tm=setTimeout(run,150)}
+if(document.readyState==='complete')later();else addEventListener('load',later);addEventListener('resize',later);
+row.addEventListener('load',function(e){if(e.target.tagName==='IMG')later()},true);if(document.fonts)document.fonts.ready.then(later);
+})();</script>
+<style>li.avpr-cut{display:none!important}</style>
 <?php }
     /* ---------- 10) Short links (avpr.ir/n/123), share bar under each post, readable text, comments ---------- */
     static function short_redirect() {
         $u = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
         if (!preg_match('#^/n/(\d+)/?$#', $u, $m)) return;
-        $l = get_permalink((int) $m[1]);
-        if ($l && get_post_status((int) $m[1]) === 'publish') { wp_redirect($l, 301); exit; }
+        $id = (int) $m[1]; $l = get_permalink($id);
+        if (!$l || get_post_status($id) !== 'publish') return;
+        if (preg_match('/TelegramBot|WhatsApp|facebookexternalhit|Twitterbot|Slackbot|LinkedInBot|Discordbot|vkShare|bale|Pinterest|Embedly|SkypeUriPreview|preview/i', $_SERVER['HTTP_USER_AGENT'] ?? '')) {
+            $d = self::share_data($id);
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' . esc_html($d['t']) . '</title><link rel="canonical" href="' . esc_url($l) . '">'
+               . '<meta property="og:type" content="article"><meta property="og:site_name" content="AVPR"><meta property="og:url" content="' . esc_url($d['u']) . '"><meta property="og:title" content="' . esc_attr($d['t']) . '"><meta property="og:description" content="' . esc_attr($d['e']) . '">'
+               . ($d['i'] ? '<meta property="og:image" content="' . esc_url($d['i']) . '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' . esc_url($d['i']) . '">' : '')
+               . '<meta name="description" content="' . esc_attr($d['e']) . '"></head><body><a href="' . esc_url($l) . '">' . esc_html($d['t']) . '</a></body></html>';
+            exit;
+        }
+        wp_redirect($l, 301); exit;
+    }
+    static function share_data($id) {
+        $e = '';
+        if (function_exists('YoastSEO')) { $m = YoastSEO()->meta->for_post($id); if ($m) $e = (string) $m->description; }
+        if ($e === '') $e = get_the_excerpt($id);
+        $e = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($e)));
+        if (mb_strlen($e) > 190) $e = rtrim(mb_substr($e, 0, 185)) . '…';
+        $i = get_the_post_thumbnail_url($id, 'large') ?: '';
+        return ['u' => home_url('/n/' . $id), 't' => wp_strip_all_tags(get_the_title($id)), 'e' => $e, 'i' => $i];
     }
     static function share_bar() {
         if (!is_singular('post')) return;
-        $id = get_queried_object_id(); $short = home_url('/n/' . $id); $title = wp_strip_all_tags(get_the_title($id)); ?>
-<template id="avpr-share-tpl"><div class="avpr-share" data-u="<?php echo esc_attr($short); ?>" data-t="<?php echo esc_attr($title); ?>">
+        $id = get_queried_object_id(); $d = self::share_data($id); $short = $d['u']; $title = $d['t']; $msg = $title . "\n\n" . ($d['e'] !== '' ? $d['e'] . "\n\n" : ''); ?>
+<template id="avpr-share-tpl"><div class="avpr-share" data-u="<?php echo esc_attr($short); ?>" data-t="<?php echo esc_attr($title); ?>" data-e="<?php echo esc_attr($d['e']); ?>" data-i="<?php echo esc_attr($d['i']); ?>">
 <div class="hd"><b>این خبر را به اشتراک بگذارید</b><span class="lk" dir="ltr"><?php echo esc_html(preg_replace('#^https?://#', '', $short)); ?></span></div>
 <div class="bt">
-<a class="s tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=<?php echo rawurlencode($short); ?>&text=<?php echo rawurlencode($title); ?>"><i class="bi bi-telegram"></i><span>تلگرام</span></a>
+<a class="s tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=<?php echo rawurlencode($short); ?>&text=<?php echo rawurlencode(rtrim($msg)); ?>"><i class="bi bi-telegram"></i><span>تلگرام</span></a>
 <button type="button" class="s bl" data-app="بله" data-open="https://web.bale.ai/"><i class="efa efa-bale"></i><span>بله</span></button>
 <button type="button" class="s ig" data-app="اینستاگرام" data-open="https://www.instagram.com/"><i class="bi bi-instagram"></i><span>اینستاگرام</span></button>
-<a class="s wa" target="_blank" rel="noopener" href="https://wa.me/?text=<?php echo rawurlencode($title . ' ' . $short); ?>"><i class="bi bi-whatsapp"></i><span>واتساپ</span></a>
+<a class="s wa" target="_blank" rel="noopener" href="https://wa.me/?text=<?php echo rawurlencode($msg . $short); ?>"><i class="bi bi-whatsapp"></i><span>واتساپ</span></a>
 <button type="button" class="s cp"><i class="bi bi-link-45deg"></i><span>کپی پیوند</span></button>
 </div><div class="toast" role="status" aria-live="polite"></div></div></template>
-<script>(function(){var t=document.getElementById('avpr-share-tpl'),d=document.querySelector('.posts_desc');if(!t||!d)return;var n=t.content.firstElementChild.cloneNode(true);d.parentNode.insertBefore(n,d.nextSibling);var u=n.dataset.u,ti=n.dataset.t,to=n.querySelector('.toast'),tm;
+<script>(function(){var t=document.getElementById('avpr-share-tpl'),d=document.querySelector('.posts_desc');if(!t||!d)return;var n=t.content.firstElementChild.cloneNode(true);d.parentNode.insertBefore(n,d.nextSibling);var u=n.dataset.u,ti=n.dataset.t,ex=n.dataset.e,img=n.dataset.i,to=n.querySelector('.toast'),tm,mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+var full=ti+'\n\n'+(ex?ex+'\n\n':'')+u,file=null;
+if(img&&mob&&window.File)fetch(img).then(function(r){return r.blob()}).then(function(b){var f=new File([b],'avpr-'+u.split('/').pop()+'.jpg',{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))file=f}).catch(function(){});
 function say(x){to.textContent=x;to.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){to.classList.remove('on')},2600)}
-function copy(){var ok=function(){say('پیوند کوتاه کپی شد')};if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(u).then(ok,fb)}fb();function fb(){var a=document.createElement('textarea');a.value=u;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){say(u)}a.remove()}}
-n.querySelector('.cp').onclick=copy;
-n.querySelectorAll('[data-app]').forEach(function(b){b.onclick=function(){if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:ti,text:ti,url:u}).catch(function(){})}else{copy();say('پیوند کپی شد؛ در '+b.dataset.app+' بچسبانید');window.open(b.dataset.open,'_blank','noopener')}}});
+function copy(msg){var ok=function(){say(msg||'تیتر، خلاصه و پیوند کوتاه کپی شد')};if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(full).then(ok,fb)}fb();function fb(){var a=document.createElement('textarea');a.value=full;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){say(u)}a.remove()}}
+function share(){var o={title:ti,text:full};if(file)o.files=[file];return navigator.share(o).catch(function(e){if(file&&e&&e.name!=='AbortError'){return navigator.share({title:ti,text:full}).catch(function(){})}})}
+n.querySelector('.cp').onclick=function(){copy()};
+n.querySelectorAll('[data-app]').forEach(function(b){b.onclick=function(){if(navigator.share&&mob){share()}else{copy('متن خبر کپی شد؛ در '+b.dataset.app+' بچسبانید');window.open(b.dataset.open,'_blank','noopener')}}});
+if(navigator.share&&mob){n.querySelector('.tg').addEventListener('click',function(e){if(file){e.preventDefault();share()}})}
 })();</script>
 <?php }
     static function read_css() {
@@ -199,9 +248,23 @@ n.querySelectorAll('[data-app]').forEach(function(b){b.onclick=function(){if(nav
 .posts_desc,.posts_desc p,.posts_desc li,.single_b .lead{color:#1F1F24!important}
 .posts_desc p,.posts_desc li{line-height:2.1}
 .single_b .lead{font-weight:600}
-aside.l-sidebar .widget a,aside.l-sidebar .widget li,aside.l-sidebar .widget h4,aside.l-sidebar .widget h5{font-weight:700!important;color:#1F1F24}
-aside.l-sidebar .widget a:hover{color:#1A37B8!important}
-aside.l-sidebar .widget__header,aside.l-sidebar .widget__header *{font-weight:900!important}
+/* sidebars: headers heaviest, headlines medium-bold, secondary text light */
+aside .widget a,aside .widget li{font-weight:600!important;color:#26262B}
+aside .widget .widget_card .info{font-weight:800!important;color:#1C1C1E;line-height:1.75}
+aside .widget .widget_card .time,aside .widget .time{font-weight:400!important;color:#8E8E93!important;font-size:12px}
+aside .widget a:hover,aside .widget a:hover .info{color:#1A37B8!important}
+aside .widget__header,aside .widget__header *{font-weight:900!important;color:#1C1C1E}
+aside .widget__header .avpr-wh-all{font-weight:600!important;color:#1A37B8!important}
+/* news column: headline heavy, summary light */
+.latest_news_inner h5{font-weight:900!important;color:#1C1C1E!important}
+.latest_news_inner p{font-weight:400!important;color:#6E6E73!important}
+.latest_news_inner span{font-weight:500!important;color:#8E8E93}
+/* category boxes (ارتباطات بحران، برند، تبلیغات …): same height, 2-line headlines */
+.mini_news_card{height:100%;display:flex;flex-direction:column}
+.mini_news_card_small{flex:1 1 auto}
+.mini_news_card_big a{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:900!important;font-size:15px!important;line-height:1.75!important;min-height:3.5em;color:#1C1C1E!important}
+.mini_news_card_small li a{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:400!important;font-size:13.5px!important;line-height:1.85!important;min-height:3.7em;color:#4A4A52!important}
+.mini_news_card_big a:hover,.mini_news_card_small li a:hover{color:#1A37B8!important}
 /* share bar */
 .avpr-share{position:relative;margin:28px 0 8px;background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(15,26,79,.08);direction:rtl}
 .avpr-share .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.avpr-share .hd b{font-size:16px;color:#1C1C1E}

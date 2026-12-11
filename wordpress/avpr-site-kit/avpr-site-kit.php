@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.11.0
+ * Version: 1.12.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -33,6 +33,9 @@ final class AVPR_Site_Kit {
         add_action('wp_footer', [__CLASS__, 'app_strip'], 4);
         add_action('wp_footer', [__CLASS__, 'side_ad'], 6);
         add_action('init', [__CLASS__, 'short_redirect'], 1);
+        add_action('save_post_post', [__CLASS__, 'og_write'], 99);
+        add_action('transition_post_status', function ($n, $o, $p) { if ($p->post_type === 'post' && $n !== 'publish') @unlink(self::og_dir() . $p->ID . '.html'); }, 10, 3);
+        add_action('admin_init', [__CLASS__, 'og_setup']);
         add_action('wp_footer', [__CLASS__, 'share_bar'], 7);
         add_action('wp_head', [__CLASS__, 'read_css'], 102);
         add_filter('pre_get_shortlink', function ($r, $id) { $id = $id ?: get_queried_object_id(); return $id ? home_url('/n/' . $id) : $r; }, 10, 2);
@@ -210,13 +213,43 @@ row.addEventListener('load',function(e){if(e.target.tagName==='IMG')later()},tru
         }
         wp_redirect($l, 301); exit;
     }
-    static function share_data($id) {
+    /* Fast link previews: a tiny static page per post in /og/, served by .htaccess to preview bots on /n/ID
+       (no PHP, so Telegram's short fetch timeout is met). */
+    static function og_dir() { return trailingslashit(ABSPATH) . 'og/'; }
+    static function og_write($id) {
+        if (wp_is_post_revision($id) || get_post_status($id) !== 'publish' || get_post_type($id) !== 'post') return;
+        $d = self::share_data($id, 'medium_large'); $l = get_permalink($id);
+        if (!is_dir(self::og_dir())) wp_mkdir_p(self::og_dir());
+        $h = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>' . esc_html($d['t']) . '</title>'
+           . '<meta property="og:type" content="article"><meta property="og:site_name" content="AVPR | مرجع روابط‌عمومی هوانوردی"><meta property="og:locale" content="fa_IR">'
+           . '<meta property="og:url" content="' . esc_url($d['u']) . '"><meta property="og:title" content="' . esc_attr($d['t']) . '"><meta property="og:description" content="' . esc_attr($d['e']) . '"><meta name="description" content="' . esc_attr($d['e']) . '">'
+           . ($d['i'] ? '<meta property="og:image" content="' . esc_url($d['i']) . '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' . esc_url($d['i']) . '">' : '')
+           . '<link rel="canonical" href="' . esc_url($l) . '"><script>location.replace(' . wp_json_encode($l) . ')</script></head><body><a href="' . esc_url($l) . '">' . esc_html($d['t']) . '</a></body></html>';
+        @file_put_contents(self::og_dir() . $id . '.html', $h);
+    }
+    static function og_setup() {
+        if (get_option('avpr_og_v') === '2' || !current_user_can('manage_options')) return;
+        wp_mkdir_p(self::og_dir());
+        @file_put_contents(self::og_dir() . 'index.html', '');
+        foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids']) as $id) self::og_write($id);
+        $f = trailingslashit(ABSPATH) . '.htaccess';
+        $ht = is_file($f) ? (string) file_get_contents($f) : '';
+        if ($ht !== '' && !is_file($f . '.avpr-bak')) @copy($f, $f . '.avpr-bak');
+        $ht = preg_replace('/# BEGIN AVPR-OG.*?# END AVPR-OG\s*/s', '', $ht);
+        $b = "# BEGIN AVPR-OG\n<IfModule mod_rewrite.c>\nRewriteEngine On\n"
+           . "RewriteCond %{HTTP_USER_AGENT} (TelegramBot|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Discordbot|Slackbot|bale|SkypeUriPreview|vkShare|Pinterest) [NC,OR]\n"
+           . "RewriteCond %{QUERY_STRING} (^|&)ogtest=1\n"
+           . "RewriteCond %{DOCUMENT_ROOT}/og/$1.html -f\n"
+           . "RewriteRule ^n/([0-9]+)/?$ og/$1.html [L,T=text/html]\n</IfModule>\n# END AVPR-OG\n\n";
+        if (@file_put_contents($f, $b . $ht) !== false) update_option('avpr_og_v', '2', false);
+    }
+    static function share_data($id, $size = 'large') {
         $e = '';
         if (function_exists('YoastSEO')) { $m = YoastSEO()->meta->for_post($id); if ($m) $e = (string) $m->description; }
         if ($e === '') $e = get_the_excerpt($id);
         $e = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($e)));
         if (mb_strlen($e) > 190) $e = rtrim(mb_substr($e, 0, 185)) . '…';
-        $i = get_the_post_thumbnail_url($id, 'large') ?: '';
+        $i = get_the_post_thumbnail_url($id, $size) ?: '';
         return ['u' => home_url('/n/' . $id), 't' => wp_strip_all_tags(get_the_title($id)), 'e' => $e, 'i' => $i];
     }
     static function share_bar() {

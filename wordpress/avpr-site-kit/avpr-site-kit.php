@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.8.0
+ * Version: 1.9.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -31,6 +31,7 @@ final class AVPR_Site_Kit {
         add_shortcode('avpr_admin_contact', [__CLASS__, 'sc_admin']);
         add_shortcode('avpr_faakhte_app', [__CLASS__, 'sc_app']);
         add_action('wp_footer', [__CLASS__, 'app_strip'], 4);
+        add_action('wp_footer', [__CLASS__, 'side_ad'], 6);
     }
 
     /* ---------- 5) Contact links (Settings → General → «راه‌های ارتباطی AVPR») ---------- */
@@ -39,7 +40,6 @@ final class AVPR_Site_Kit {
         'avpr_admin_bale'     => ['بلهٔ ادمین', 'https://ble.ir/ma_fakharmanesh'],
         'avpr_admin_telegram' => ['تلگرام ادمین', 'https://t.me/ma_fakharmanesh'],
         'avpr_faakhte_bazaar' => ['فاخته در کافه‌بازار', 'https://cafebazaar.ir/app/ir.faakhte.calendar'],
-        'avpr_faakhte_myket'  => ['فاخته در مایکت (تا وقتی خالی است، دکمه «به‌زودی» نشان داده می‌شود)', ''],
         'avpr_faakhte_apk'    => ['فایل APK فاخته (خالی بگذارید تا جدیدترین فایل پوشهٔ faakhte خودکار انتخاب شود)', ''],
     ];
     static function link($k) {
@@ -148,6 +148,21 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
         ];
         return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$k] ?? '') . '</svg>';
     }
+    /* sidebar ad: rotating Faakhte promos, sticky, on the home page and posts */
+    static function side_ad() {
+        if (is_admin() || !(is_front_page() || is_single())) return;
+        $img = plugins_url('img/', __FILE__); ?>
+<template id="avpr-fk-side"><div class="fk-side"><a class="fk-side-shot" href="<?php echo esc_url(home_url('/faakhte-app/')); ?>" aria-label="اپ تقویم هوانوردی فاخته"><?php $k = 0; foreach (['promo-today.jpg' => 'تقویم هوانوردی', 'promo-fl.jpg' => 'اطلاعات پرواز زنده', 'promo-lb.jpg' => 'لاگ‌بوک خلبان', 'promo-hub.jpg' => 'ابزار هر واحد'] as $f => $c) { echo '<img src="' . esc_url($img . $f) . '" alt="اپ فاخته: ' . esc_attr($c) . '" loading="lazy" width="720" height="900"' . ($k++ ? '' : ' class="on"') . '>'; } ?></a>
+<div class="fk-side-tx"><b>اپ تقویم هوانوردی فاخته</b><span>پرواز زنده، لاگ‌بوک خلبان و مهندسی، تقویم و اوقات شرعی</span></div>
+<div class="fk-side-btns"><a class="p" href="<?php echo esc_url(home_url('/faakhte-app/')); ?>">دانلود اپ</a><a class="g" href="https://avpr.ir/shop/product/faakhte-app-premium/">نسخهٔ ویژه</a></div></div></template>
+<style>.fk-side{position:sticky;top:90px;margin:16px 0;background:radial-gradient(120% 90% at 80% 0%,#2B4BD6 0%,#0F1A4F 70%);border-radius:22px;padding:12px;color:#fff;box-shadow:0 14px 30px rgba(15,26,79,.22);direction:rtl}
+.fk-side-shot{display:grid;border-radius:16px;overflow:hidden}.fk-side-shot img{grid-area:1/1;width:100%;height:auto;display:block;opacity:0;transition:opacity .8s}.fk-side-shot img.on{opacity:1}
+.fk-side-tx{padding:12px 6px 10px;line-height:1.8}.fk-side-tx b{display:block;font-size:15.5px}.fk-side-tx span{font-size:13px;color:#C9D2F0}
+.fk-side-btns{display:flex;gap:8px;padding:0 4px 4px}.fk-side-btns a{flex:1;display:inline-flex;justify-content:center;align-items:center;height:42px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none!important;transition:filter .15s}
+.fk-side-btns .p{background:linear-gradient(135deg,#1A37B8,#2FAFB8);color:#fff!important}.fk-side-btns .g{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff!important}.fk-side-btns a:hover{filter:brightness(1.1)}
+@media(prefers-reduced-motion:reduce){.fk-side-shot img{transition:none}}</style>
+<script>(function(){var t=document.getElementById('avpr-fk-side'),sb=document.querySelector('aside.l-sidebar');if(!t||!sb)return;var n=t.content.firstElementChild.cloneNode(true);sb.appendChild(n);var im=n.querySelectorAll('.fk-side-shot img'),c=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){im[c].classList.remove('on');c=(c+1)%im.length;im[c].classList.add('on')},4000)})();</script>
+<?php }
     static function bazaar_old() { return get_option('avpr_faakhte_bazaar_old', '1') === '1'; }
     /* Tools → «فایل APK فاخته»: upload a new APK into /faakhte/ and mark the Bazaar version as outdated */
     static function apk_menu() {
@@ -187,12 +202,10 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
     static function app_buttons($compact = false) {
         $a = self::apk(); $img = plugins_url('img/', __FILE__);
         $apk_sub = $a['ver'] ? 'نسخهٔ ' . self::fa($a['ver']) . ($a['size'] ? ' · ' . self::fa($a['size']) . ' مگابایت' : '') : 'فایل APK';
-        $myket = self::link('avpr_faakhte_myket');
         $b = [
-            ['bazaar', self::link('avpr_faakhte_bazaar'), '<img class="lg" src="' . esc_url($img . 'bazaar.svg') . '" alt="کافه‌بازار" width="64" height="28">', 'دریافت از بازار', ' rel="noopener" target="_blank"', self::bazaar_old() ? 'نسخهٔ قدیمی‌تر' : ''],
-            ['myket', $myket, '<img class="lg" src="' . esc_url($img . 'myket.svg') . '" alt="مایکت" width="84" height="28">', $myket ? 'دریافت از مایکت' : 'به‌زودی در مایکت', ' rel="noopener" target="_blank"'],
             ['apk', $a['url'], '<img class="lg sq" src="' . esc_url($img . 'android.svg') . '" alt="" width="36" height="20">', 'دانلود مستقیم', ' download', $apk_sub],
             ['web', home_url('/faakhte/'), '<span class="gl">' . self::ico('web') . '</span>', 'نسخهٔ وب', '', 'آیفون و کامپیوتر'],
+            ['bazaar', self::link('avpr_faakhte_bazaar'), '<img class="lg" src="' . esc_url($img . 'bazaar.svg') . '" alt="کافه‌بازار" width="64" height="28">', 'دریافت از بازار', ' rel="noopener" target="_blank"', self::bazaar_old() ? 'نسخهٔ قدیمی‌تر' : ''],
         ];
         $h = '<div class="fka-btns' . ($compact ? ' sm' : '') . '">';
         foreach ($b as $x) {
@@ -212,9 +225,10 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fka-b .ic{flex:none;height:42px;min-width:42px;display:grid;place-items:center}.fka-b .ic .lg{height:30px;width:auto;display:block}.fka-b .ic .lg.sq{height:26px}
 .fka-b .ic .gl{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#C9962B;color:#fff}
 .fka-b .tx{min-width:0;display:flex;flex-direction:column;line-height:1.6;text-align:right}.fka-b b{font-size:15px;font-weight:800}.fka-b small{font-size:12px;color:#6B6455;white-space:nowrap}
-.fka-bazaar:hover{border-color:#52BD24}.fka-myket:hover{border-color:#0091EA}.fka-apk:hover{border-color:#2EDF85}.fka-web:hover{border-color:#C9962B}
+.fka-bazaar:hover{border-color:#52BD24}.fka-apk:hover{border-color:#2EDF85}.fka-web:hover{border-color:#C9962B}
 .fka-b{position:relative}.fka-b em{position:absolute;top:-9px;inset-inline-start:12px;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;color:#fff;line-height:1.7}.fka-b em.new{background:#2E9E5B}.fka-b em.old{background:#8E8E93}
 .fka-old{margin:14px 0 0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.9;color:#fff}
+.fka-hero .fka-apk,.fka-strip .fka-btns.sm .fka-apk{background:linear-gradient(135deg,#1A37B8,#2FAFB8)!important;color:#fff!important}.fka-hero .fka-apk small{color:#E8ECF8}.fka-apk .ic .lg.sq{filter:brightness(0) invert(1)}
 .fka-b.off{opacity:.55;cursor:default;filter:grayscale(.6)}.fka-b.off:hover{transform:none;border-color:transparent;box-shadow:0 6px 18px rgba(20,33,61,.1)}
 .fka-btns.sm{display:flex;gap:8px;flex-wrap:wrap}.fka-btns.sm .fka-b{min-height:44px;padding:4px 12px;border-radius:12px;gap:8px;box-shadow:none}.fka-btns.sm .ic{height:30px;min-width:30px}.fka-btns.sm .ic .lg{height:22px}.fka-btns.sm .ic .lg.sq{height:18px}.fka-btns.sm .ic .gl{width:30px;height:30px;border-radius:9px}.fka-btns.sm .ic svg{width:18px;height:18px}.fka-btns.sm b{font-size:13px}
 @media(max-width:480px){.fka-btns{grid-template-columns:1fr 1fr}.fka-b{padding:10px;gap:8px;flex-direction:column;text-align:center}.fka-b .tx{text-align:center}.fka-b .ic .lg{height:26px}}
@@ -229,7 +243,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 <style>.fka-strip{padding:14px 0 4px}.fka-strip>.container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#1F3563,#14213D);border-radius:20px;padding:12px 16px;box-shadow:0 10px 24px rgba(20,33,61,.15)}
 .fka-s-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important}.fka-s-main img{border-radius:12px;background:#fff}.fka-s-main span{display:flex;flex-direction:column;line-height:1.6}.fka-s-main b{font-size:16px}.fka-s-main small{font-size:12.5px;color:rgba(255,255,255,.75)}
 .fka-strip .fka-btns.sm .fka-b{background:#fff;color:#14213D!important}.fka-strip .fka-btns.sm .fka-b.off{opacity:.7}
-@media(max-width:768px){.fka-strip>.container{border-radius:16px;margin:0 10px;width:auto}.fka-strip .fka-btns.sm{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.fka-strip .fka-btns.sm .fka-b{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;min-height:66px}.fka-strip .fka-btns.sm b{font-size:11px;white-space:nowrap;text-align:center}.fka-strip .fka-btns.sm .tx{text-align:center}}</style>
+@media(max-width:768px){.fka-strip>.container{border-radius:16px;margin:0 10px;width:auto}.fka-strip .fka-btns.sm{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.fka-strip .fka-btns.sm .fka-b{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;min-height:66px}.fka-strip .fka-btns.sm b{font-size:11px;white-space:nowrap;text-align:center}.fka-strip .fka-btns.sm .tx{text-align:center}}</style>
 <script>(function(){var t=document.getElementById('avpr-fka-strip'),h=document.querySelector('header.header__comfort');if(t&&h)h.insertAdjacentElement('afterend',t.content.firstElementChild.cloneNode(true));})();</script>
 <?php }
     static function sc_app() {

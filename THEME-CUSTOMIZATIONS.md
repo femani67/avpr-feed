@@ -128,3 +128,5 @@
 - avpr-shop-design 1.2.1: shop-wide gradient buttons + white product cards; new footer (brand + app card, shop/guide links, social icons, Enamad moved inside) on a navy radial background; Faakhte landing styles (`body.fkx-page`): hero, 8 gradient cards with floating 3D icons, premium block, promo grids, FAQ accordion with rotating plus.
 - Page 15653 (/shop/faakhte/) content rebuilt from `wordpress/shop/pages/faakhte.html` (tokens replaced with shop media 15748, 15750–15757).
 - Product 15589 main image now «تقویم هوانوردی» square (15749), then 15736/15737/15738/15740.
+- (11 Dec) Slider 1.4.1: slides stacked in one grid cell (fixed height, cross-fade). Myket removed everywhere (site kit 1.9.0); direct download first & highlighted, Bazaar marked «قدیمی». Sticky rotating Faakhte ad appended to `aside.l-sidebar` on home + posts.
+- Product images replaced with rendered mockups (scripts in `tools/`: book.py open-book 3D render from cover + 2 inner pages, bundle.py, cal.py GrabCut background swap): vols 15763–15767, bundle 15768, calendar 15769–15771; slides 15663/15662 use bundle/calendar mockups. Short title of 15589 = «نسخهٔ ویژهٔ فاخته».

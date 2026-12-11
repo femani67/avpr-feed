@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR صفحهٔ اول فروشگاه
  * Description: اسلایدر قابل مدیریت صفحهٔ اول فروشگاه (منوی «اسلایدهای فروشگاه»)، و نمایش جداگانهٔ قیمت هر نوع نسخه (مثلاً PDF و چاپی) به‌جای بازهٔ قیمت.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -14,7 +14,7 @@ add_action('init', function () {
 		'public' => false, 'show_ui' => true, 'show_in_menu' => true, 'menu_position' => 56, 'menu_icon' => 'dashicons-images-alt2',
 		'supports' => ['title', 'excerpt', 'thumbnail', 'page-attributes', 'custom-fields'], 'show_in_rest' => true,
 	]);
-	foreach (['_avpr_slide_link', '_avpr_slide_button', '_avpr_slide_badge', '_avpr_slide_bg'] as $k)
+	foreach (['_avpr_slide_link', '_avpr_slide_button', '_avpr_slide_badge', '_avpr_slide_bg', '_avpr_slide_link2', '_avpr_slide_button2', '_avpr_slide_dark'] as $k)
 		register_post_meta('avpr_slide', $k, ['type' => 'string', 'single' => true, 'show_in_rest' => true, 'auth_callback' => function () { return current_user_can('edit_posts'); }]);
 });
 add_action('add_meta_boxes', function () {
@@ -27,7 +27,10 @@ add_action('add_meta_boxes', function () {
 		$f('_avpr_slide_badge', 'برچسب کوچک بالای عنوان', 'مثلاً: پیش‌فروش');
 		$f('_avpr_slide_link', 'لینک دکمه', 'مثلاً: /shop/faakhte/');
 		$f('_avpr_slide_button', 'متن دکمه', 'مثلاً: مشاهده و خرید');
-		$f('_avpr_slide_bg', 'رنگ زمینه (اختیاری)', '#f2e9dc');
+		$f('_avpr_slide_link2', 'لینک دکمهٔ دوم (اختیاری)', 'مثلاً: https://avpr.ir/faakhte-app/');
+		$f('_avpr_slide_button2', 'متن دکمهٔ دوم (اختیاری)', 'مثلاً: دانلود اپ');
+		$f('_avpr_slide_bg', 'رنگ یا گرادیان زمینه (اختیاری)', 'radial-gradient(120% 90% at 80% 0%,#2B4BD6 0%,#0F1A4F 70%)');
+		$f('_avpr_slide_dark', 'زمینهٔ تیره است؟ (برای متن سفید بنویسید 1)', '1');
 	}, 'avpr_slide', 'normal', 'high');
 });
 add_action('save_post_avpr_slide', function ($id) {
@@ -45,13 +48,13 @@ add_shortcode('avpr_slider', function () {
 		<?php foreach ($q as $i => $s):
 			$img = get_the_post_thumbnail_url($s, 'large'); $link = get_post_meta($s->ID, '_avpr_slide_link', true);
 			$btn = get_post_meta($s->ID, '_avpr_slide_button', true) ?: 'مشاهده و خرید'; $badge = get_post_meta($s->ID, '_avpr_slide_badge', true);
-			$bg = get_post_meta($s->ID, '_avpr_slide_bg', true) ?: '#f2e9dc'; ?>
-			<div class="avpr-sl-item<?php echo $i ? '' : ' on'; ?>" style="background:<?php echo esc_attr($bg); ?>">
+			$bg = get_post_meta($s->ID, '_avpr_slide_bg', true) ?: '#FFFFFF'; $l2 = get_post_meta($s->ID, '_avpr_slide_link2', true); $b2 = get_post_meta($s->ID, '_avpr_slide_button2', true); $dk = get_post_meta($s->ID, '_avpr_slide_dark', true) === '1'; ?>
+			<div class="avpr-sl-item<?php echo ($i ? '' : ' on') . ($dk ? ' dk' : ''); ?>" style="background:<?php echo esc_attr($bg); ?>">
 				<div class="t">
 					<?php if ($badge) echo '<span class="b">' . esc_html($badge) . '</span>'; ?>
 					<h2><?php echo esc_html(get_the_title($s)); ?></h2>
 					<?php if ($s->post_excerpt) echo '<p>' . esc_html($s->post_excerpt) . '</p>'; ?>
-					<?php if ($link) echo '<a class="btn" href="' . esc_url($link) . '">' . esc_html($btn) . '</a>'; ?>
+					<div class="btns"><?php if ($link) echo '<a class="btn" href="' . esc_url($link) . '">' . esc_html($btn) . '</a>'; if ($l2 && $b2) echo '<a class="btn ghost" href="' . esc_url($l2) . '">' . esc_html($b2) . '</a>'; ?></div>
 				</div>
 				<?php if ($img) echo '<a class="i" href="' . esc_url($link ?: '#') . '"><img src="' . esc_url($img) . '" alt="' . esc_attr(get_the_title($s)) . '" loading="' . ($i ? 'lazy' : 'eager') . '"></a>'; ?>
 			</div>
@@ -60,14 +63,22 @@ add_shortcode('avpr_slider', function () {
 		<?php if (count($q) > 1): ?><div class="avpr-sl-dots"><?php foreach ($q as $i => $s) echo '<button type="button" aria-label="اسلاید ' . ($i + 1) . '"' . ($i ? '' : ' class="on"') . '></button>'; ?></div><?php endif; ?>
 	</div>
 	<style>
-	.avpr-sl{position:relative;margin:10px 0 40px}.avpr-sl-item{display:none;border-radius:28px;padding:40px;gap:32px;align-items:center;min-height:420px}.avpr-sl-item.on{display:flex;animation:avprf .6s}
-	@keyframes avprf{from{opacity:.2}to{opacity:1}}
-	.avpr-sl-item .t{flex:1 1 50%}.avpr-sl-item .i{flex:1 1 50%;text-align:center}.avpr-sl-item img{max-width:100%;max-height:420px;border-radius:18px;box-shadow:0 18px 40px rgba(20,20,60,.18)}
-	.avpr-sl h2{font-size:34px;line-height:1.5;color:#1c1a5e;margin:12px 0}.avpr-sl p{font-size:17px;line-height:2;color:#4a4f60}
-	.avpr-sl .b{display:inline-block;background:#c8102e;color:#fff;border-radius:8px;padding:3px 12px;font-size:13px;font-weight:700}
-	.avpr-sl .btn{display:inline-block;margin-top:14px;background:#1c1a8e;color:#fff!important;border-radius:12px;padding:12px 28px;font-weight:700}
-	.avpr-sl-dots{display:flex;gap:8px;justify-content:center;margin-top:14px}.avpr-sl-dots button{width:10px!important;height:10px!important;min-height:0!important;line-height:0!important;border-radius:50%!important;border:0!important;background:#c9c9d8!important;padding:0!important}.avpr-sl-dots button.on{background:#1c1a8e!important;width:26px!important;border-radius:6px!important}
-	@media(max-width:767px){.avpr-sl-item.on{flex-direction:column-reverse;padding:24px;min-height:0}.avpr-sl h2{font-size:24px}}
+	.avpr-sl{position:relative;margin:10px 0 40px}.avpr-sl-item{display:none;position:relative;overflow:hidden;border-radius:28px;padding:44px;gap:32px;align-items:center;min-height:440px}.avpr-sl-item.on{display:flex;animation:avprf .6s cubic-bezier(.3,.7,.2,1)}
+	@keyframes avprf{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
+	.avpr-sl-item .t{position:relative;flex:1 1 50%}.avpr-sl-item .i{position:relative;flex:1 1 50%;text-align:center}.avpr-sl-item img{max-width:100%;max-height:430px;border-radius:26px;box-shadow:0 22px 48px rgba(15,26,79,.28)}
+	.avpr-sl h2{font-size:36px;font-weight:900;line-height:1.45;color:#1C1C1E;margin:12px 0}.avpr-sl p{font-size:17px;line-height:2;color:#3A3A45}
+	.avpr-sl .b{display:inline-block;background:#A3164A;color:#fff;border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700}
+	.avpr-sl .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+	.avpr-sl .btn{display:inline-flex;align-items:center;height:52px;background:linear-gradient(135deg,#1A37B8,#2FAFB8);color:#fff!important;border-radius:16px;padding:0 28px;font-weight:800;box-shadow:0 10px 24px rgba(26,55,184,.3);transition:transform .15s,filter .15s;text-decoration:none!important}
+	.avpr-sl .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.avpr-sl .btn:active{transform:scale(.96)}
+	.avpr-sl .btn.ghost{background:rgba(26,55,184,.08);color:#1A37B8!important;box-shadow:none}
+	.avpr-sl-item.dk h2{color:#fff}.avpr-sl-item.dk p{color:#C9D2F0}.avpr-sl-item.dk .btn.ghost{background:rgba(255,255,255,.12);color:#fff!important;border:1px solid rgba(255,255,255,.3)}
+	.avpr-sl-item.dk:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,175,184,.35),transparent);inset-inline-end:-120px;bottom:-160px}
+	.avpr-sl-item.dk .i img{animation:avprfl 6s ease-in-out infinite}
+	@keyframes avprfl{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+	.avpr-sl-dots{display:flex;gap:8px;justify-content:center;margin-top:14px}.avpr-sl-dots button{width:10px!important;height:10px!important;min-height:0!important;line-height:0!important;border-radius:50%!important;border:0!important;background:#C7CCDA!important;padding:0!important}.avpr-sl-dots button.on{background:linear-gradient(135deg,#1A37B8,#2FAFB8)!important;width:28px!important;border-radius:6px!important}
+	@media(max-width:767px){.avpr-sl-item.on{flex-direction:column-reverse;padding:24px;min-height:0}.avpr-sl h2{font-size:25px}.avpr-sl-item img{max-height:340px}}
+	@media(prefers-reduced-motion:reduce){.avpr-sl-item.on,.avpr-sl-item.dk .i img{animation:none}}
 	</style>
 	<script>(function(){var r=document.currentScript.previousElementSibling.previousElementSibling;if(!r||!r.classList.contains('avpr-sl'))r=document.querySelector('.avpr-sl');var it=r.querySelectorAll('.avpr-sl-item'),dt=r.querySelectorAll('.avpr-sl-dots button'),c=0,t;function go(n){it[c].classList.remove('on');dt[c]&&dt[c].classList.remove('on');c=(n+it.length)%it.length;it[c].classList.add('on');dt[c]&&dt[c].classList.add('on')}function auto(){clearInterval(t);t=setInterval(function(){go(c+1)},6000)}dt.forEach(function(b,i){b.onclick=function(){go(i);auto()}});if(it.length>1)auto()})();</script>
 	<?php return ob_get_clean();

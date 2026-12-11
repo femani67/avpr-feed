@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.2.3
+ * Version: 1.3.0
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -36,7 +36,7 @@ add_filter('the_title', function ($title, $id = 0) {
 /* ---------- Global look ---------- */
 add_action('wp_head', function () { ?>
 <style id="avpr-ui">
-:root{--avpr-ink:#14213D;--avpr-navy:#1F3563;--avpr-ground:#F7F5F0;--avpr-line:#ECE6DA;--avpr-muted:#6B6455;--avpr-gold:#C9962B;--avpr-sand:#F1E6CC}
+:root{--avpr-ink:#1C1C1E;--avpr-navy:#1A37B8;--avpr-ground:#F2F2F7;--avpr-line:#E5E5EA;--avpr-muted:#6E6E73;--avpr-gold:#2FAFB8;--avpr-sand:#E8ECF8}
 body,.website-wrapper,.main-page-wrapper,.wd-page-content{background:var(--avpr-ground)!important}
 body{color:var(--avpr-ink)}
 .whb-header .whb-main-header,.whb-general-header,.whb-header-bottom,.whb-sticky-header .whb-general-header{background:var(--avpr-ground)!important;border:0!important}
@@ -45,7 +45,7 @@ body{color:var(--avpr-ink)}
 .button,button.button,a.button,.btn,.single_add_to_cart_button,.checkout-button,#place_order,.wc-proceed-to-checkout .button,.woocommerce-Button{border-radius:14px!important;min-height:48px;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
 .single_add_to_cart_button,.checkout-button,#place_order,.wc-proceed-to-checkout .button,.btn-color-primary,.button.alt{background:var(--avpr-navy)!important;color:#fff!important;border:0!important}
 .single_add_to_cart_button:hover,#place_order:hover,.checkout-button:hover{background:#18294d!important}
-input[type=text],input[type=email],input[type=tel],input[type=password],input[type=number],select,textarea,.select2-container .select2-selection{border-radius:14px!important;border:1px solid #E4DED2!important;background:#fff!important;min-height:50px;font-size:15px!important;box-shadow:none!important}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=number],select,textarea,.select2-container .select2-selection{border-radius:14px!important;border:1px solid #E1E1E8!important;background:#fff!important;min-height:50px;font-size:15px!important;box-shadow:none!important}
 input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;outline:2px solid rgba(31,53,99,.15)}
 /* product cards */
 .wd-product .product-wrapper{background:#fff;border:1px solid var(--avpr-line);border-radius:20px;padding:10px 10px 14px;height:100%}
@@ -57,11 +57,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 /* single product */
 .single-product .product_title{font-size:26px!important;font-weight:900!important;line-height:1.55!important}
 .single-product .woocommerce-product-gallery .wd-carousel-item img,.single-product .woocommerce-product-gallery img{border-radius:22px}
-.single-product .product-image-summary-wrap .woocommerce-product-gallery{background:#ECE6DA;border-radius:26px}
+.single-product .product-image-summary-wrap .woocommerce-product-gallery{background:#E5E5EA;border-radius:26px}
 .single-product .shop_attributes,.single-product .product_meta,.single-product .wd-social-icons{display:none!important}
 .avpr-ed{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
 .avpr-ed h3{font-size:15px!important;font-weight:700!important;margin:0 0 2px!important}
-.avpr-ed button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:18px;background:#fff;border:1px solid #E4DED2;cursor:pointer;color:var(--avpr-ink);font-family:inherit}
+.avpr-ed button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:18px;background:#fff;border:1px solid #E1E1E8;cursor:pointer;color:var(--avpr-ink);font-family:inherit}
 .avpr-ed button[aria-checked=true]{border:2px solid var(--avpr-navy);box-shadow:0 4px 14px rgba(31,53,99,.10)}
 .avpr-ed .dot{flex:0 0 22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid #C9C2B3}
 .avpr-ed button[aria-checked=true] .dot{border:7px solid var(--avpr-navy)}
@@ -93,10 +93,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .mobile-nav .wd-nav-mobile>li{border:0!important;margin:2px 10px}.mobile-nav .wd-nav-mobile>li>a{min-height:48px;padding:0 14px!important;font-size:15px!important;font-weight:500}
 .mobile-nav .wd-nav-mob-tab>li>a{min-height:48px}.mobile-nav .wd-nav-mob-tab>li.wd-active>a{color:var(--avpr-navy)!important;font-weight:700}
 .mobile-nav .wd-nav-mob-tab>li>a:hover{background:#EEF2F8}
-.whb-header .wd-tools-element>a{border-radius:12px;transition:background-color .15s}.whb-header .wd-tools-element>a:hover{background:#ECE6DA}
-.whb-header .wd-tools-element>a:active{background:#E4DED2}
+.whb-header .wd-tools-element>a{border-radius:12px;transition:background-color .15s}.whb-header .wd-tools-element>a:hover{background:#E5E5EA}
+.whb-header .wd-tools-element>a:active{background:#E1E1E8}
 .wd-footer a:hover,footer a:hover{color:var(--avpr-navy)!important;text-decoration:underline}
-.avpr-ac .add:hover,.avpr-bundle .add:hover{filter:brightness(1.12)}.avpr-seg button:hover{color:#14213D}
+.avpr-ac .add:hover,.avpr-bundle .add:hover{filter:brightness(1.12)}.avpr-seg button:hover{color:#1C1C1E}
 .avpr-home .chips a:hover{border-color:var(--avpr-navy)}.avpr-home .vc:hover,.avpr-vols .vol:hover{border-color:#CFC6B4}
 .avpr-enamad{display:flex;justify-content:center;margin:18px 0 4px}.avpr-enamad img{height:110px;width:auto;display:block}
 /* product cards: static, no hover-expand, one price line */
@@ -109,7 +109,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 /* desktop main menu: heavier weight + red AVPR separators */
 .whb-header .wd-nav-main>li>a{font-weight:800!important;font-size:15px!important}
 .whb-header .wd-nav-main>li{position:relative}
-.whb-header .wd-nav-main>li+li:before{content:"";position:absolute;inset-inline-start:-1px;top:50%;width:2px;height:14px;margin-top:-7px;border-radius:1px;background:#C80000}
+.whb-header .wd-nav-main>li+li:before{content:"";position:absolute;inset-inline-start:-1px;top:50%;width:2px;height:14px;margin-top:-7px;border-radius:1px;background:#A3164A}
 .whb-header .wd-nav-main{gap:6px}
 /* slider hero */
 .avpr-sl-item{background:var(--avpr-navy)!important;border-radius:26px!important}
@@ -119,18 +119,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .avpr-sl-item img{box-shadow:none!important;border-radius:18px!important}
 /* checkout */
 .avpr-steps{list-style:none;margin:0 0 22px!important;padding:0!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}
-.avpr-steps li{display:flex;flex-direction:column;gap:7px;color:#8C8573;margin:0!important}.avpr-steps li:before{content:"";height:4px;border-radius:2px;background:#E4DED2}
+.avpr-steps li{display:flex;flex-direction:column;gap:7px;color:#8E8E93;margin:0!important}.avpr-steps li:before{content:"";height:4px;border-radius:2px;background:#E1E1E8}
 .avpr-steps li.on{color:var(--avpr-ink);font-weight:700}.avpr-steps li.on:before{background:var(--avpr-navy)}
 .avpr-note{padding:11px 14px;border-radius:12px;background:#EEF2F8;color:#33426A;font-size:13.5px;line-height:1.9;margin:0 0 16px}
 .woocommerce-checkout-review-order,#order_review,.woocommerce-billing-fields,.shop_table{background:#fff;border-radius:20px}
 #payment{background:transparent!important}
 #payment ul.wc_payment_methods{border:0!important;padding:0!important;display:flex;flex-direction:column;gap:10px;margin:0 0 16px!important}
-#payment ul.wc_payment_methods li.wc_payment_method{background:#fff;border:1px solid #E4DED2;border-radius:18px;padding:14px 16px!important;margin:0!important;list-style:none}
+#payment ul.wc_payment_methods li.wc_payment_method{background:#fff;border:1px solid #E1E1E8;border-radius:18px;padding:14px 16px!important;margin:0!important;list-style:none}
 #payment ul.wc_payment_methods li.wc_payment_method:has(input:checked){border:2px solid var(--avpr-navy);box-shadow:0 4px 14px rgba(31,53,99,.08)}
 #payment li.wc_payment_method>label{display:flex!important;align-items:center;gap:10px;font-weight:700;font-size:15.5px;cursor:pointer;min-height:44px;flex-wrap:wrap}
 #payment li.wc_payment_method>label .avpr-pm-ic{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px}
 #payment li.wc_payment_method>label img.avpr-sep-logo{height:34px;width:auto;margin:0!important;max-height:34px!important}
-#payment .payment_box{background:#F7F5F0!important;border-radius:12px;margin:10px 0 0!important;font-size:13.5px}
+#payment .payment_box{background:#F2F2F7!important;border-radius:12px;margin:10px 0 0!important;font-size:13.5px}
 #payment .payment_box:before{display:none!important}
 .avpr-secure{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--avpr-muted);margin:12px 0 0;line-height:1.9;text-align:center}
 .avpr-secure img{height:28px;width:auto}
@@ -159,7 +159,7 @@ if(form){var sel=form.querySelector('select[name^="attribute_"]');var data=[];tr
 function cur(){var on=document.querySelector('.avpr-ed button[aria-checked=true]');var q=document.querySelector('form.cart input.qty');var n=q?Math.max(1,+q.value||1):1;
  if(on)return{label:on.querySelector('.tx b').textContent+(n>1?' × '+fa(n):''),p:on.dataset.price*n};
  var pe=document.querySelector('.summary-inner .price .woocommerce-Price-amount bdi, .summary .price .amount');return{label:'',p:pe?+pe.textContent.replace(/[^\d۰-۹]/g,'').replace(/[۰-۹]/g,function(d){return'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}):0}}
-var bar;function upd(){if(!bar)return;var c=cur();bar.querySelector('.p span').textContent=c.label||'قیمت';bar.querySelector('.p b').innerHTML=money(c.p)+' <small style="font-size:12px;font-weight:500;color:#6B6455">تومان</small>'}
+var bar;function upd(){if(!bar)return;var c=cur();bar.querySelector('.p span').textContent=c.label||'قیمت';bar.querySelector('.p b').innerHTML=money(c.p)+' <small style="font-size:12px;font-weight:500;color:#6E6E73">تومان</small>'}
 if(btn){bar=document.createElement('div');bar.className='avpr-bar';bar.innerHTML='<div class="p"><span></span><b></b></div><button type="button">افزودن به سبد خرید</button>';
  bar.querySelector('button').onclick=function(){btn.click()};document.body.appendChild(bar);document.body.classList.add('avpr-has-bar');
  document.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('input.qty'))upd()});upd()}
@@ -197,7 +197,7 @@ add_action('wp_footer', function () {
 	if (is_admin()) return; ?>
 <template id="avpr-enamad-tpl"><div class="avpr-enamad"><a referrerpolicy="origin" target="_blank" rel="noopener" href="https://trustseal.enamad.ir/?id=8669471&amp;Code=10Y6M67fdeZToHjQ7L8QPuD8tycg1ben"><img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8669471&amp;Code=10Y6M67fdeZToHjQ7L8QPuD8tycg1ben" alt="نماد اعتماد الکترونیکی" style="cursor:pointer" code="10Y6M67fdeZToHjQ7L8QPuD8tycg1ben"></a></div></template>
 <script>(function(){var f=document.querySelector('.wd-copyrights, .copyrights-wrapper, footer.footer-container, .footer-container');if(!f||document.querySelector('.avpr-enamad'))return;var n=document.getElementById('avpr-enamad-tpl').content.cloneNode(true);f.parentNode.insertBefore(n,f);
-var im=document.querySelector('.avpr-enamad img');function fb(){if(im.naturalWidth)return;var a=im.closest('a');if(a.dataset.fb)return;a.dataset.fb=1;im.style.display='none';a.style.cssText='display:inline-flex;align-items:center;gap:8px;border:1px solid #E4DED2;border-radius:12px;padding:8px 14px;font-size:13.5px;color:#14213D;background:#fff';a.insertAdjacentHTML('beforeend','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B45" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>نماد اعتماد الکترونیکی')}
+var im=document.querySelector('.avpr-enamad img');function fb(){if(im.naturalWidth)return;var a=im.closest('a');if(a.dataset.fb)return;a.dataset.fb=1;im.style.display='none';a.style.cssText='display:inline-flex;align-items:center;gap:8px;border:1px solid #E1E1E8;border-radius:12px;padding:8px 14px;font-size:13.5px;color:#1C1C1E;background:#fff';a.insertAdjacentHTML('beforeend','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B45" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>نماد اعتماد الکترونیکی')}
 if(im.complete)fb();else{im.addEventListener('error',fb);im.addEventListener('load',fb)}setTimeout(fb,6000)})();</script>
 <?php }, 30);
 
@@ -211,11 +211,11 @@ function avpr_ui_var_prices($pid) {
 }
 function avpr_ui_icon($k) {
 	$i = [
-		'lock'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3563" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
-		'down'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3563" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-		'truck' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3563" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>',
-		'card'  => '<svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="#1F3563" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="17" height="11" rx="2"/><path d="M1 7h17"/><rect x="12" y="9" width="17" height="11" rx="2" fill="#fff"/><path d="M12 13h17M15 17h4"/></svg>',
-		'shield'=> '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F3563" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+		'lock'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A37B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+		'down'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A37B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+		'truck' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A37B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>',
+		'card'  => '<svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="#1A37B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="17" height="11" rx="2"/><path d="M1 7h17"/><rect x="12" y="9" width="17" height="11" rx="2" fill="#fff"/><path d="M12 13h17M15 17h4"/></svg>',
+		'shield'=> '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A37B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
 	];
 	return $i[$k] ?? '';
 }
@@ -259,29 +259,29 @@ add_shortcode('avpr_academy', function ($a) {
 <a class="avpr-ac-cart" href="<?php echo esc_url(wc_get_cart_url()); ?>" hidden><span>مشاهدهٔ سبد خرید</span><span>←</span></a>
 </div>
 <style>
-.avpr-ac{max-width:760px;margin:0 auto;color:#14213D}.avpr-ac *{box-sizing:border-box}
-.avpr-ac-head h1{font-size:28px!important;font-weight:900!important;line-height:1.5!important;margin:0!important}.avpr-ac-head p{margin:6px 0 0!important;font-size:15px;color:#6B6455}
-.avpr-seg{margin:20px 0 0;padding:4px;border-radius:16px;background:#ECE6DA;display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.avpr-seg button{all:unset;box-sizing:border-box;height:46px;border-radius:12px;text-align:center;font-size:14.5px;color:#6B6455;cursor:pointer;font-family:inherit}
-.avpr-seg button[aria-checked=true]{background:#fff;color:#14213D;font-weight:700;box-shadow:0 1px 3px rgba(20,33,61,.12)}
-.avpr-bundle{margin:16px 0 0;border-radius:22px;background:#1F3563;color:#fff;padding:20px;display:flex;gap:18px;align-items:center}
+.avpr-ac{max-width:760px;margin:0 auto;color:#1C1C1E}.avpr-ac *{box-sizing:border-box}
+.avpr-ac-head h1{font-size:28px!important;font-weight:900!important;line-height:1.5!important;margin:0!important}.avpr-ac-head p{margin:6px 0 0!important;font-size:15px;color:#6E6E73}
+.avpr-seg{margin:20px 0 0;padding:4px;border-radius:16px;background:#E5E5EA;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.avpr-seg button{all:unset;box-sizing:border-box;height:46px;border-radius:12px;text-align:center;font-size:14.5px;color:#6E6E73;cursor:pointer;font-family:inherit}
+.avpr-seg button[aria-checked=true]{background:#fff;color:#1C1C1E;font-weight:700;box-shadow:0 1px 3px rgba(20,33,61,.12)}
+.avpr-bundle{margin:16px 0 0;border-radius:22px;background:#1A37B8;color:#fff;padding:20px;display:flex;gap:18px;align-items:center}
 .avpr-bundle .st{position:relative;flex:0 0 100px;height:124px}.avpr-bundle .st img{position:absolute;top:calc(var(--k)*-5px + 12px);left:calc(var(--k)*16px);width:66px;height:94px;object-fit:cover;border-radius:6px;transform:rotate(calc((var(--k) - 2)*4deg));box-shadow:0 6px 14px rgba(0,0,0,.2)}
 .avpr-bundle .tx>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.avpr-bundle .off{font-size:12.5px;font-weight:700;color:#1F3563;background:#E9C46A;border-radius:12px;padding:2px 10px}
+.avpr-bundle .off{font-size:12.5px;font-weight:700;color:#1A37B8;background:#E9C46A;border-radius:12px;padding:2px 10px}
 .avpr-bundle .nm{font-size:18px;font-weight:900;color:#fff!important}.avpr-bundle .pr{font-size:15px}.avpr-bundle s{color:#AEB8CF;font-size:13px}.avpr-bundle small{color:#D9DEEA;font-size:12px}
-.avpr-bundle .add{all:unset;box-sizing:border-box;margin-top:4px;height:46px;padding:0 20px;border-radius:12px;background:#fff;color:#1F3563;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center}
+.avpr-bundle .add{all:unset;box-sizing:border-box;margin-top:4px;height:46px;padding:0 20px;border-radius:12px;background:#fff;color:#1A37B8;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center}
 .avpr-ac h2{font-size:18px!important;font-weight:900!important;margin:26px 0 12px!important}
 .avpr-vols{display:flex;flex-direction:column;gap:10px}
-.avpr-vols .vol{background:#fff;border:1px solid #ECE6DA;border-radius:18px;padding:12px;display:flex;gap:14px;align-items:center}
+.avpr-vols .vol{background:#fff;border:1px solid #E5E5EA;border-radius:18px;padding:12px;display:flex;gap:14px;align-items:center}
 .avpr-vols .cv img{width:72px;height:100px;object-fit:cover;border-radius:8px;display:block}
-.avpr-vols .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.avpr-vols .n{font-size:12.5px;color:#6B6455}.avpr-vols .nm{font-size:16px;font-weight:700;line-height:1.6;color:#14213D!important}
-.avpr-vols .pr{font-size:14.5px}.avpr-vols small{font-size:12px;color:#6B6455}
-.avpr-vols .add{all:unset;box-sizing:border-box;flex:0 0 auto;min-width:88px;height:46px;border-radius:12px;background:#1F3563;color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit}
+.avpr-vols .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.avpr-vols .n{font-size:12.5px;color:#6E6E73}.avpr-vols .nm{font-size:16px;font-weight:700;line-height:1.6;color:#1C1C1E!important}
+.avpr-vols .pr{font-size:14.5px}.avpr-vols small{font-size:12px;color:#6E6E73}
+.avpr-vols .add{all:unset;box-sizing:border-box;flex:0 0 auto;min-width:88px;height:46px;border-radius:12px;background:#1A37B8;color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit}
 .avpr-ac .add.done{background:#EEF7F1!important;color:#1E6B45!important;border:1px solid #CFE3D6}
 .avpr-ac .add[disabled]{opacity:.6}
 .avpr-ac[data-fmt=pdf] .f-print,.avpr-ac[data-fmt=print] .f-pdf{display:none!important}
-.avpr-ac-note{font-size:13px!important;line-height:2!important;color:#6B6455;margin:18px 0 0!important}
-.avpr-ac-cart{position:sticky;bottom:14px;margin:18px 0 0;height:56px;border-radius:16px;background:#14213D;color:#fff!important;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:15px;font-weight:700}
+.avpr-ac-note{font-size:13px!important;line-height:2!important;color:#6E6E73;margin:18px 0 0!important}
+.avpr-ac-cart{position:sticky;bottom:14px;margin:18px 0 0;height:56px;border-radius:16px;background:#1C1C1E;color:#fff!important;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:15px;font-weight:700}
 .avpr-ac-cart[hidden]{display:none}
 @media(max-width:600px){.avpr-ac-head h1{font-size:23px!important}.avpr-bundle{padding:16px;gap:14px}.avpr-bundle .st{flex-basis:88px}}
 </style>
@@ -328,21 +328,21 @@ add_shortcode('avpr_home', function ($a) {
 <ul class="trust"><li><?php echo avpr_ui_icon('lock'); ?>پرداخت امن با درگاه بانک سامان</li><li><?php echo avpr_ui_icon('down'); ?>دانلود فوری فایل پس از پرداخت</li><li><?php echo avpr_ui_icon('truck'); ?>ارسال پستی نسخه‌های چاپی</li></ul>
 </div>
 <style>
-.avpr-home{color:#14213D}.avpr-home *{box-sizing:border-box}
+.avpr-home{color:#1C1C1E}.avpr-home *{box-sizing:border-box}
 .avpr-home .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}.avpr-home .chips::-webkit-scrollbar{display:none}
-.avpr-home .chips a{flex:0 0 auto;height:44px;padding:0 18px;border-radius:22px;background:#fff;border:1px solid #E4DED2;font-size:14.5px;font-weight:500;display:flex;align-items:center;color:#14213D!important;white-space:nowrap}
-.avpr-home .chips a.on{background:#14213D;border-color:#14213D;color:#fff!important;font-weight:700}
-.avpr-home .hd{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 14px}.avpr-home .hd h2{margin:0!important;font-size:24px!important;font-weight:900!important}.avpr-home .hd a{font-weight:700;color:#1F3563!important;padding:10px 0}
+.avpr-home .chips a{flex:0 0 auto;height:44px;padding:0 18px;border-radius:22px;background:#fff;border:1px solid #E1E1E8;font-size:14.5px;font-weight:500;display:flex;align-items:center;color:#1C1C1E!important;white-space:nowrap}
+.avpr-home .chips a.on{background:#1C1C1E;border-color:#1C1C1E;color:#fff!important;font-weight:700}
+.avpr-home .hd{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 14px}.avpr-home .hd h2{margin:0!important;font-size:24px!important;font-weight:900!important}.avpr-home .hd a{font-weight:700;color:#1A37B8!important;padding:10px 0}
 .avpr-home .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.avpr-home .vc{background:#fff;border:1px solid #ECE6DA;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#14213D!important}
+.avpr-home .vc{background:#fff;border:1px solid #E5E5EA;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#1C1C1E!important}
 .avpr-home .vc .im{background:#F1EEE7;border-radius:14px;height:230px;display:flex;align-items:center;justify-content:center}.avpr-home .vc img{max-height:196px;width:auto;border-radius:7px;box-shadow:0 10px 20px rgba(20,33,61,.16)}
-.avpr-home .vc .n{font-size:12.5px;color:#6B6455}.avpr-home .vc .nm{font-size:16px;font-weight:700;line-height:1.6;min-height:51px}.avpr-home .vc .pr{font-size:13.5px;color:#6B6455}.avpr-home .vc .pr b{color:#14213D;font-size:15.5px}
+.avpr-home .vc .n{font-size:12.5px;color:#6E6E73}.avpr-home .vc .nm{font-size:16px;font-weight:700;line-height:1.6;min-height:51px}.avpr-home .vc .pr{font-size:13.5px;color:#6E6E73}.avpr-home .vc .pr b{color:#1C1C1E;font-size:15.5px}
 .avpr-home .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
-.avpr-home .bundle{border-radius:24px;background:#F1E6CC;padding:24px;display:flex;align-items:center;gap:24px;color:#14213D!important}
+.avpr-home .bundle{border-radius:24px;background:#E8ECF8;padding:24px;display:flex;align-items:center;gap:24px;color:#1C1C1E!important}
 .avpr-home .st{position:relative;flex:0 0 118px;height:140px}.avpr-home .st img{position:absolute;top:calc(var(--k)*-6px + 14px);left:calc(var(--k)*18px);width:78px;height:110px;object-fit:cover;border-radius:7px;transform:rotate(calc((var(--k) - 2)*4deg));box-shadow:0 6px 14px rgba(20,33,61,.18)}
-.avpr-home .tx{display:flex;flex-direction:column;gap:6px}.avpr-home .off{font-size:13px;font-weight:700;color:#8A6414}.avpr-home .nm{font-size:19px;font-weight:900}.avpr-home .bundle .pr{font-size:14.5px;color:#4A4537}.avpr-home s{color:#8C8573}
-.avpr-home .app{border-radius:24px;background:#fff;border:1px solid #ECE6DA;padding:24px;display:flex;align-items:center;gap:20px;color:#14213D!important}.avpr-home .app img{width:96px;height:96px;object-fit:cover;border-radius:22px}.avpr-home .app .pr{font-size:15px}
-.avpr-home .trust{list-style:none;margin:22px 0 10px!important;padding:20px 24px!important;border-radius:22px;background:#fff;border:1px solid #ECE6DA;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.avpr-home .tx{display:flex;flex-direction:column;gap:6px}.avpr-home .off{font-size:13px;font-weight:700;color:#8A6414}.avpr-home .nm{font-size:19px;font-weight:900}.avpr-home .bundle .pr{font-size:14.5px;color:#4A4537}.avpr-home s{color:#8E8E93}
+.avpr-home .app{border-radius:24px;background:#fff;border:1px solid #E5E5EA;padding:24px;display:flex;align-items:center;gap:20px;color:#1C1C1E!important}.avpr-home .app img{width:96px;height:96px;object-fit:cover;border-radius:22px}.avpr-home .app .pr{font-size:15px}
+.avpr-home .trust{list-style:none;margin:22px 0 10px!important;padding:20px 24px!important;border-radius:22px;background:#fff;border:1px solid #E5E5EA;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .avpr-home .trust li{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:500;margin:0!important}
 @media(max-width:900px){.avpr-home .row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -15px;padding:0 15px 6px;scrollbar-width:none}.avpr-home .row::-webkit-scrollbar{display:none}.avpr-home .vc{flex:0 0 156px;scroll-snap-align:start}.avpr-home .vc .im{height:190px}.avpr-home .vc img{max-height:160px}.avpr-home .duo{grid-template-columns:1fr}}
 @media(max-width:600px){.avpr-home .hd h2{font-size:20px!important}.avpr-home .bundle,.avpr-home .app{padding:18px;gap:16px}.avpr-home .st{flex-basis:96px;height:118px}.avpr-home .st img{width:64px;height:90px}.avpr-home .app img{width:72px;height:72px}.avpr-home .trust{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px!important;text-align:center}.avpr-home .trust li{flex-direction:column;gap:6px;font-size:12.5px}}

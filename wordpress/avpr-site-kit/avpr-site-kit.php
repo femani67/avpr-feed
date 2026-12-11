@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.9.0
+ * Version: 1.10.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -32,6 +32,10 @@ final class AVPR_Site_Kit {
         add_shortcode('avpr_faakhte_app', [__CLASS__, 'sc_app']);
         add_action('wp_footer', [__CLASS__, 'app_strip'], 4);
         add_action('wp_footer', [__CLASS__, 'side_ad'], 6);
+        add_action('init', [__CLASS__, 'short_redirect'], 1);
+        add_action('wp_footer', [__CLASS__, 'share_bar'], 7);
+        add_action('wp_head', [__CLASS__, 'read_css'], 102);
+        add_filter('pre_get_shortlink', function ($r, $id) { $id = $id ?: get_queried_object_id(); return $id ? home_url('/n/' . $id) : $r; }, 10, 2);
     }
 
     /* ---------- 5) Contact links (Settings → General → «راه‌های ارتباطی AVPR») ---------- */
@@ -162,6 +166,64 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 .fk-side-btns .p{background:linear-gradient(135deg,#1A37B8,#2FAFB8);color:#fff!important}.fk-side-btns .g{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff!important}.fk-side-btns a:hover{filter:brightness(1.1)}
 @media(prefers-reduced-motion:reduce){.fk-side-shot img{transition:none}}</style>
 <script>(function(){var t=document.getElementById('avpr-fk-side'),sb=document.querySelector('aside.l-sidebar');if(!t||!sb)return;var n=t.content.firstElementChild.cloneNode(true);sb.appendChild(n);var im=n.querySelectorAll('.fk-side-shot img'),c=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){im[c].classList.remove('on');c=(c+1)%im.length;im[c].classList.add('on')},4000)})();</script>
+<?php }
+    /* ---------- 10) Short links (avpr.ir/n/123), share bar under each post, readable text, comments ---------- */
+    static function short_redirect() {
+        $u = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+        if (!preg_match('#^/n/(\d+)/?$#', $u, $m)) return;
+        $l = get_permalink((int) $m[1]);
+        if ($l && get_post_status((int) $m[1]) === 'publish') { wp_redirect($l, 301); exit; }
+    }
+    static function share_bar() {
+        if (!is_singular('post')) return;
+        $id = get_queried_object_id(); $short = home_url('/n/' . $id); $title = wp_strip_all_tags(get_the_title($id)); ?>
+<template id="avpr-share-tpl"><div class="avpr-share" data-u="<?php echo esc_attr($short); ?>" data-t="<?php echo esc_attr($title); ?>">
+<div class="hd"><b>این خبر را به اشتراک بگذارید</b><span class="lk" dir="ltr"><?php echo esc_html(preg_replace('#^https?://#', '', $short)); ?></span></div>
+<div class="bt">
+<a class="s tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=<?php echo rawurlencode($short); ?>&text=<?php echo rawurlencode($title); ?>"><i class="bi bi-telegram"></i><span>تلگرام</span></a>
+<button type="button" class="s bl" data-app="بله" data-open="https://web.bale.ai/"><i class="efa efa-bale"></i><span>بله</span></button>
+<button type="button" class="s ig" data-app="اینستاگرام" data-open="https://www.instagram.com/"><i class="bi bi-instagram"></i><span>اینستاگرام</span></button>
+<a class="s wa" target="_blank" rel="noopener" href="https://wa.me/?text=<?php echo rawurlencode($title . ' ' . $short); ?>"><i class="bi bi-whatsapp"></i><span>واتساپ</span></a>
+<button type="button" class="s cp"><i class="bi bi-link-45deg"></i><span>کپی پیوند</span></button>
+</div><div class="toast" role="status" aria-live="polite"></div></div></template>
+<script>(function(){var t=document.getElementById('avpr-share-tpl'),d=document.querySelector('.posts_desc');if(!t||!d)return;var n=t.content.firstElementChild.cloneNode(true);d.parentNode.insertBefore(n,d.nextSibling);var u=n.dataset.u,ti=n.dataset.t,to=n.querySelector('.toast'),tm;
+function say(x){to.textContent=x;to.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){to.classList.remove('on')},2600)}
+function copy(){var ok=function(){say('پیوند کوتاه کپی شد')};if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(u).then(ok,fb)}fb();function fb(){var a=document.createElement('textarea');a.value=u;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){say(u)}a.remove()}}
+n.querySelector('.cp').onclick=copy;
+n.querySelectorAll('[data-app]').forEach(function(b){b.onclick=function(){if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:ti,text:ti,url:u}).catch(function(){})}else{copy();say('پیوند کپی شد؛ در '+b.dataset.app+' بچسبانید');window.open(b.dataset.open,'_blank','noopener')}}});
+})();</script>
+<?php }
+    static function read_css() {
+        if (is_admin()) return; ?>
+<style id="avpr-read-css">
+.posts_desc,.posts_desc p,.posts_desc li,.single_b .lead{color:#1F1F24!important}
+.posts_desc p,.posts_desc li{line-height:2.1}
+.single_b .lead{font-weight:600}
+aside.l-sidebar .widget a,aside.l-sidebar .widget li,aside.l-sidebar .widget h4,aside.l-sidebar .widget h5{font-weight:700!important;color:#1F1F24}
+aside.l-sidebar .widget a:hover{color:#1A37B8!important}
+aside.l-sidebar .widget__header,aside.l-sidebar .widget__header *{font-weight:900!important}
+/* share bar */
+.avpr-share{position:relative;margin:28px 0 8px;background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(15,26,79,.08);direction:rtl}
+.avpr-share .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.avpr-share .hd b{font-size:16px;color:#1C1C1E}
+.avpr-share .lk{font-size:13px;color:#6E6E73;background:#F2F2F7;border-radius:999px;padding:3px 12px}
+.avpr-share .bt{display:flex;gap:10px;flex-wrap:wrap}
+.avpr-share .s{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:700;color:#fff!important;cursor:pointer;text-decoration:none!important;transition:transform .15s cubic-bezier(.3,.7,.2,1),filter .15s}
+.avpr-share .s i{font-size:19px;line-height:1}.avpr-share .s:hover{filter:brightness(1.08);transform:translateY(-2px)}.avpr-share .s:active{transform:scale(.95)}
+.avpr-share .tg{background:linear-gradient(135deg,#2AABEE,#229ED9)}.avpr-share .bl{background:linear-gradient(135deg,#2FAFB8,#1A9E8F)}.avpr-share .ig{background:linear-gradient(135deg,#F58529,#DD2A7B 50%,#8134AF)}.avpr-share .wa{background:linear-gradient(135deg,#25D366,#128C7E)}.avpr-share .cp{background:linear-gradient(135deg,#1A37B8,#2FAFB8)}
+.avpr-share .toast{position:absolute;left:50%;bottom:-14px;transform:translate(-50%,8px);background:#0F1A4F;color:#fff;border-radius:999px;padding:6px 16px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}.avpr-share .toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.avpr-share .bt{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.avpr-share .s{flex-direction:column;height:auto;padding:10px 4px;gap:4px;font-size:11.5px;justify-content:center}}
+/* comments */
+.comments-area{background:#fff;border-radius:24px;padding:24px;margin-top:24px;box-shadow:0 8px 24px rgba(15,26,79,.08)}
+.comments-area .comment-reply-title,.comments-area .comments-title{font-weight:900!important;font-size:20px!important;color:#1C1C1E;display:flex;align-items:center;gap:10px}
+.comments-area .comment-reply-title:before,.comments-area .comments-title:before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(180deg,#2FAFB8,#1A37B8)}
+.comments-area input[type=text],.comments-area input[type=email],.comments-area input[type=url],.comments-area textarea{width:100%;background:#F7F8FB!important;border:1px solid #DDE3EE!important;border-radius:14px!important;padding:12px 14px!important;font:inherit;transition:border-color .15s,box-shadow .15s}
+.comments-area input:focus,.comments-area textarea:focus{outline:0;border-color:#1A37B8!important;box-shadow:0 0 0 4px rgba(26,55,184,.1)!important;background:#fff!important}
+.comments-area textarea{min-height:130px}
+.comments-area .submit,.comments-area input[type=submit],.comments-area button[type=submit]{background:linear-gradient(135deg,#1A37B8,#2FAFB8)!important;color:#fff!important;border:0!important;border-radius:14px!important;height:50px;padding:0 28px!important;font-weight:800!important;cursor:pointer;box-shadow:0 8px 18px rgba(26,55,184,.25)}
+.comments-area .comment-list{list-style:none;padding:0!important}.comments-area .comment-body{background:#F7F8FB;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.comments-area .avatar{border-radius:50%!important}
+.comments-area .comment-notes,.comments-area .logged-in-as{color:#6E6E73;font-size:13.5px}
+</style>
 <?php }
     static function bazaar_old() { return get_option('avpr_faakhte_bazaar_old', '1') === '1'; }
     /* Tools → «فایل APK فاخته»: upload a new APK into /faakhte/ and mark the Bazaar version as outdated */

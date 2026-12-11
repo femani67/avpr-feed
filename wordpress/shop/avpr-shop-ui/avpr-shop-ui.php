@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – ظاهر مینیمال فروشگاه
  * Description: ظاهر تازهٔ فروشگاه AVPR (طرح بوم Claude): رنگ‌ها، کارت‌ها، انتخاب نسخهٔ PDF/چاپی با کارت، نوار ثابت خرید در موبایل، صفحهٔ جزوه‌ها، بخش‌های صفحهٔ اول، روش‌های پرداخت. تنظیمات ووکامرس را تغییر نمی‌دهد؛ با غیرفعال‌کردن، ظاهر قبلی برمی‌گردد.
- * Version: 1.3.1
+ * Version: 1.3.2
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -44,7 +44,7 @@ body{color:var(--avpr-ink)}
 .wd-cart-number,.wd-tools-count{background:var(--avpr-gold)!important;color:#fff!important}
 .button,button.button,a.button,.btn,.single_add_to_cart_button,.checkout-button,#place_order,.wc-proceed-to-checkout .button,.woocommerce-Button{border-radius:14px!important;min-height:48px;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
 .single_add_to_cart_button,.checkout-button,#place_order,.wc-proceed-to-checkout .button,.btn-color-primary,.button.alt{background:var(--avpr-navy)!important;color:#fff!important;border:0!important}
-.single_add_to_cart_button:hover,#place_order:hover,.checkout-button:hover{background:#18294d!important}
+.single_add_to_cart_button:hover,#place_order:hover,.checkout-button:hover{background:#0F1A4F!important}
 input[type=text],input[type=email],input[type=tel],input[type=password],input[type=number],select,textarea,.select2-container .select2-selection{border-radius:14px!important;border:1px solid #E1E1E8!important;background:#fff!important;min-height:50px;font-size:15px!important;box-shadow:none!important}
 input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;outline:2px solid rgba(31,53,99,.15)}
 /* product cards */
@@ -63,7 +63,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .avpr-ed h3{font-size:15px!important;font-weight:700!important;margin:0 0 2px!important}
 .avpr-ed button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:18px;background:#fff;border:1px solid #E1E1E8;cursor:pointer;color:var(--avpr-ink);font-family:inherit}
 .avpr-ed button[aria-checked=true]{border:2px solid var(--avpr-navy);box-shadow:0 4px 14px rgba(31,53,99,.10)}
-.avpr-ed .dot{flex:0 0 22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid #C9C2B3}
+.avpr-ed .dot{flex:0 0 22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid #C7CCDA}
 .avpr-ed button[aria-checked=true] .dot{border:7px solid var(--avpr-navy)}
 .avpr-ed .tx{flex:1;display:flex;flex-direction:column;gap:2px}.avpr-ed .tx b{font-size:16px}.avpr-ed .tx span{font-size:13px;color:var(--avpr-muted)}
 .avpr-ed .pr{font-size:16px;font-weight:700;white-space:nowrap}.avpr-ed .pr small{font-size:12px;font-weight:500;color:var(--avpr-muted)}
@@ -97,13 +97,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--avpr-navy)!important;
 .whb-header .wd-tools-element>a:active{background:#E1E1E8}
 .wd-footer a:hover,footer a:hover{color:var(--avpr-navy)!important;text-decoration:underline}
 .avpr-ac .add:hover,.avpr-bundle .add:hover{filter:brightness(1.12)}.avpr-seg button:hover{color:#1C1C1E}
-.avpr-home .chips a:hover{border-color:var(--avpr-navy)}.avpr-home .vc:hover,.avpr-vols .vol:hover{border-color:#CFC6B4}
+.avpr-home .chips a:hover{border-color:var(--avpr-navy)}.avpr-home .vc:hover,.avpr-vols .vol:hover{border-color:#B9C3E6}
 .avpr-enamad{display:flex;justify-content:center;margin:18px 0 4px}.avpr-enamad img{height:110px;width:auto;display:block}
 /* product cards: static, no hover-expand, one price line */
 .wd-product .fade-in-block,.wd-product .wd-more-desc,.wd-product .wd-more-desc-btn,.wd-product .hover-content{display:none!important}
 .wd-hover-base .product-wrapper,.wd-hover-base:hover .product-wrapper{transform:none!important;box-shadow:none!important;margin:0!important}
 .wd-hover-base .wd-bottom-actions,.wd-hover-base .wrapp-swatches,.wd-hover-base .content-product-imagin{display:none!important}.wd-hover-base .product-wrapper:before,.wd-hover-base .product-wrapper:after{display:none!important}
-.wd-product .product-wrapper{transition:border-color .2s}.wd-product:hover .product-wrapper{border-color:#C9C0AC!important}
+.wd-product .product-wrapper{transition:border-color .2s}.wd-product:hover .product-wrapper{border-color:#C7CCDA!important}
 .wd-product .product-image-link img{transition:transform .35s ease}.wd-product:hover .product-image-link img{transform:scale(1.03)}
 .wd-product .avpr-from{font-size:13.5px;color:var(--avpr-muted);font-weight:500}.wd-product .avpr-from .amount{font-size:15.5px;color:var(--avpr-ink);font-weight:700}
 /* desktop main menu: heavier weight + red AVPR separators */
@@ -267,7 +267,7 @@ add_shortcode('avpr_academy', function ($a) {
 .avpr-bundle{margin:16px 0 0;border-radius:22px;background:#1A37B8;color:#fff;padding:20px;display:flex;gap:18px;align-items:center}
 .avpr-bundle .st{position:relative;flex:0 0 100px;height:124px}.avpr-bundle .st img{position:absolute;top:calc(var(--k)*-5px + 12px);left:calc(var(--k)*16px);width:66px;height:94px;object-fit:cover;border-radius:6px;transform:rotate(calc((var(--k) - 2)*4deg));box-shadow:0 6px 14px rgba(0,0,0,.2)}
 .avpr-bundle .tx>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.avpr-bundle .off{font-size:12.5px;font-weight:700;color:#1A37B8;background:#E9C46A;border-radius:12px;padding:2px 10px}
+.avpr-bundle .off{font-size:12.5px;font-weight:700;color:#1A37B8;background:#8FE3E8;border-radius:12px;padding:2px 10px}
 .avpr-bundle .nm{font-size:18px;font-weight:900;color:#fff!important}.avpr-bundle .pr{font-size:15px}.avpr-bundle s{color:#AEB8CF;font-size:13px}.avpr-bundle small{color:#D9DEEA;font-size:12px}
 .avpr-bundle .add{all:unset;box-sizing:border-box;margin-top:4px;height:46px;padding:0 20px;border-radius:12px;background:#fff;color:#1A37B8;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center}
 .avpr-ac h2{font-size:18px!important;font-weight:900!important;margin:26px 0 12px!important}
@@ -335,12 +335,12 @@ add_shortcode('avpr_home', function ($a) {
 .avpr-home .hd{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 14px}.avpr-home .hd h2{margin:0!important;font-size:24px!important;font-weight:900!important}.avpr-home .hd a{font-weight:700;color:#1A37B8!important;padding:10px 0}
 .avpr-home .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .avpr-home .vc{background:#fff;border:1px solid #E5E5EA;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#1C1C1E!important}
-.avpr-home .vc .im{background:#F1EEE7;border-radius:14px;height:230px;display:flex;align-items:center;justify-content:center}.avpr-home .vc img{max-height:196px;width:auto;border-radius:7px;box-shadow:0 10px 20px rgba(20,33,61,.16)}
+.avpr-home .vc .im{background:#EEF1F8;border-radius:14px;height:230px;display:flex;align-items:center;justify-content:center;overflow:hidden}.avpr-home .vc img{width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none;transition:transform .35s cubic-bezier(.3,.7,.2,1)}.avpr-home .vc:hover img{transform:scale(1.05)}
 .avpr-home .vc .n{font-size:12.5px;color:#6E6E73}.avpr-home .vc .nm{font-size:16px;font-weight:700;line-height:1.6;min-height:51px}.avpr-home .vc .pr{font-size:13.5px;color:#6E6E73}.avpr-home .vc .pr b{color:#1C1C1E;font-size:15.5px}
 .avpr-home .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
 .avpr-home .bundle{border-radius:24px;background:#E8ECF8;padding:24px;display:flex;align-items:center;gap:24px;color:#1C1C1E!important}
 .avpr-home .st{position:relative;flex:0 0 118px;height:140px}.avpr-home .st img{position:absolute;top:calc(var(--k)*-6px + 14px);left:calc(var(--k)*18px);width:78px;height:110px;object-fit:cover;border-radius:7px;transform:rotate(calc((var(--k) - 2)*4deg));box-shadow:0 6px 14px rgba(20,33,61,.18)}
-.avpr-home .tx{display:flex;flex-direction:column;gap:6px}.avpr-home .off{font-size:13px;font-weight:700;color:#8A6414}.avpr-home .nm{font-size:19px;font-weight:900}.avpr-home .bundle .pr{font-size:14.5px;color:#4A4537}.avpr-home s{color:#8E8E93}
+.avpr-home .tx{display:flex;flex-direction:column;gap:6px}.avpr-home .off{font-size:13px;font-weight:700;color:#A3164A}.avpr-home .nm{font-size:19px;font-weight:900}.avpr-home .bundle .pr{font-size:14.5px;color:#3A3A45}.avpr-home s{color:#8E8E93}
 .avpr-home .app{border-radius:24px;background:#fff;border:1px solid #E5E5EA;padding:24px;display:flex;align-items:center;gap:20px;color:#1C1C1E!important}.avpr-home .app img{width:96px;height:96px;object-fit:cover;border-radius:22px}.avpr-home .app .pr{font-size:15px}
 .avpr-home .trust{list-style:none;margin:22px 0 10px!important;padding:20px 24px!important;border-radius:22px;background:#fff;border:1px solid #E5E5EA;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .avpr-home .trust li{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:500;margin:0!important}

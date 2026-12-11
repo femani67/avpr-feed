@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR – حساب کاربری
  * Description: آیکون حساب کاربری با زیرمنو کنار سبد خرید، پیشخوان تازهٔ حساب، تاریخچهٔ فایل‌های خریداری‌شده و صفحهٔ «تنظیمات و امنیت».
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: AVPR
  */
 if (!defined('ABSPATH')) exit;
@@ -358,7 +358,7 @@ body.woocommerce-account .woocommerce-MyAccount-content label{font-weight:600;fo
 
 /* orders table status pills */
 .woocommerce-orders-table__cell-order-status{font-weight:700}
-.woocommerce-orders-table__row .woocommerce-orders-table__cell-order-status{color:#8A6514}
+.woocommerce-orders-table__row .woocommerce-orders-table__cell-order-status{color:#A3164A}
 .woocommerce-orders-table__row--status-completed .woocommerce-orders-table__cell-order-status{color:#1E6B45}
 .woocommerce-orders-table__row--status-processing .woocommerce-orders-table__cell-order-status{color:#1A37B8}
 .woocommerce-orders-table__row--status-cancelled .woocommerce-orders-table__cell-order-status,.woocommerce-orders-table__row--status-failed .woocommerce-orders-table__cell-order-status{color:#A3164A}
@@ -378,7 +378,7 @@ body.woocommerce-account .woocommerce-MyAccount-content label{font-weight:600;fo
 .avpr-stat .bub{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:6px}
 .avpr-stat.c1{background:#EEF2F8}.avpr-stat.c1 .bub{background:#1A37B8;color:#fff}
 .avpr-stat.c2{background:#FBEDED}.avpr-stat.c2 .bub{background:#A3164A;color:#fff}
-.avpr-stat.c3{background:#FBF3E2}.avpr-stat.c3 .bub{background:#2FAFB8;color:#fff}
+.avpr-stat.c3{background:#E6F7F8}.avpr-stat.c3 .bub{background:#2FAFB8;color:#fff}
 .avpr-stat .bub svg{color:#fff}
 .avpr-sec h3{display:flex;align-items:center;gap:10px}.avpr-sec h3:before{content:"";width:6px;height:22px;border-radius:3px;background:#A3164A}
 .avpr-file{background:#F7F7FA!important;border-color:#ECECF1!important;transition:border-color .15s,background-color .15s}.avpr-file:hover{background:#fff!important;border-color:#1A37B8!important}

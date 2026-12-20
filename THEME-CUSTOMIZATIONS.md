@@ -143,3 +143,11 @@
 - Finding: avpr.ir is reachable from abroad (check-host: EU/US/Asia all OK), but a post page takes 3–5 s and /n/ adds a 301 (~2 s), too slow for Telegram's preview fetch. ISNA uses the same og tags; it is simply fast.
 - Each published post gets a tiny static page `/og/{id}.html` (og:title, description, medium_large image, JS redirect for humans), written on save and back-filled once on admin_init (option `avpr_og_v`=2).
 - `.htaccess` (block `AVPR-OG`, prepended before WordPress; backup `.htaccess.avpr-bak`): preview bots' UA on `/n/{id}` → static file, no PHP. `?ogtest=1` forces it for testing. Measured 0.24 s vs 3.5 s.
+
+## avpr-site-kit 1.13.x — AVPR TV, videos and photo stories (2026-12-20)
+- **AVPR TV**: category `avpr-tv` (owner's own programmes only) and page `/avpr-tv/` with `[avpr_tv]` (red hero, three programme tiles گفت‌وگو/مصاحبه/آموزش, grid of the category's posts with play badge, "به‌زودی" card when empty). Red strip `.tv-strip` inserted right under the Faakhte strip on every page except /avpr-tv/.
+- `[avpr_video src title credit source source_url poster]`: Aparat `/v/<hash>` → official Aparat iframe; YouTube → youtube-nocookie; anything else → `<video>`. Credit line under the player.
+- `[avpr_gallery title=""]` with one line per slide `url|caption|photographer|source|link`: scroll-snap slideshow with arrows, dots, counter, caption and credit per slide. Planespotters thumbnails (`plnspttrs.net`) stay hotlinked, shown small with a link back. On save, raw GitHub image URLs are sideloaded into the media library and replaced (`gal_sideload`). Lines are split with a /u regex (\R without /u broke Persian bytes).
+- tools/add_item.py: new `gallery`, `gallery_title`, `video`, `media_after` fields; gallery photos use standard Wikimedia thumbnail widths (1280, or 960 for smaller originals) because originals/non-standard sizes get HTTP 429.
+- Daily content task updated: +1 photo story per day (261), +1 official video when available (107), profiles in چهره‌ها 3×/week, no appointment news in چهره‌ها, never post into AVPR TV.
+- First items: #2768 photo story «۷۴۷SPهای هما در قاب عکاسان», #2776 video «نشان شصت‌سالگی هما روی بدنهٔ ایرباس A330».

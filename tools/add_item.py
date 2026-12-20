@@ -53,7 +53,7 @@ AUTHORS = ['محمدعلی فخارمنش', 'فاطمه ایمانی']
 BAD = re.compile(r'air ?base|air force|navy|naval|military|army|usaf|raf |marine|warship|missile|fighter|bomber|cvn|uss |sailor', re.I)
 
 
-def get(url, binary=False, tries=4):
+def get(url, binary=False, tries=6):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
@@ -62,7 +62,7 @@ def get(url, binary=False, tries=4):
                 return data if binary else json.loads(data)
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and i < tries - 1:
-                time.sleep(5 * (i + 1)); continue
+                time.sleep(20 * (i + 1)); continue
             raise
         except Exception:
             if i < tries - 1:
@@ -115,7 +115,7 @@ def clean(t):
 
 def find_gallery_photo(e):
     params = {'action': 'query', 'prop': 'imageinfo', 'format': 'json',
-              'iiprop': 'url|size|extmetadata|mime', 'iiurlwidth': '1600'}
+              'iiprop': 'url|size|extmetadata|mime', 'iiurlwidth': '1280'}  # Wikimedia only serves standard thumbnail widths
     if e.get('file'):
         params['titles'] = e['file']
     else:
@@ -139,7 +139,12 @@ def find_gallery_photo(e):
             if e.get('pick') and e['pick'].lower() not in p['title'].lower(): continue
             if BAD.search(p['title']): continue
         artist = re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:60] or 'ناشناس'
-        return {'title': p['title'], 'thumb': i.get('thumburl') or i['url'], 'page': i['descriptionurl'],
+        thumb = i.get('thumburl') or i['url']
+        if i['width'] < 1280:  # originals are rate-limited by Wikimedia: ask for a standard 960px thumbnail
+            mm = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons/)(\w/\w\w/)([^?]+)', i['url'])
+            if mm:
+                thumb = mm.group(1) + 'thumb/' + mm.group(2) + mm.group(3) + '/960px-' + mm.group(3)
+        return {'title': p['title'], 'thumb': thumb, 'page': i['descriptionurl'],
                 'license': lic, 'artist': artist}
     return None
 
@@ -166,6 +171,7 @@ def build_gallery(spec, item_id, now):
         os.makedirs(os.path.join(ROOT, os.path.dirname(rel)), exist_ok=True)
         with open(os.path.join(ROOT, rel), 'wb') as f:
             f.write(get(img['thumb'], binary=True))
+        time.sleep(3)  # be gentle with Wikimedia
         rows.append('|'.join([RAW + rel, clean(e.get('caption') or ''), clean(img['artist']),
                               'Wikimedia Commons · ' + clean(img['license']), img['page']]))
         if not first:

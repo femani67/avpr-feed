@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.15.0
+ * Version: 1.15.1
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -753,10 +753,11 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
     }
     /* Home slider (theme queries cats 267,264,265,107): keep videos (often old) out of it */
     static function slider_filter($q) {
-        if (is_admin() || $q->is_main_query()) return;
-        if ((string) $q->get('cat') !== '267,264,265,107') return;
-        $ex = (array) $q->get('category__not_in'); $ex[] = 262; // ویدیو
-        $q->set('category__not_in', array_unique($ex));
+        if (is_admin() || $q->is_main_query() || $q->get('avpr_skip')) return;
+        $c = array_map('intval', array_filter(preg_split('/\s*,\s*/', (string) $q->get('cat'))));
+        sort($c); if ($c !== [107, 264, 265, 267]) return;
+        $vid = get_posts(['post_type' => 'post', 'cat' => 262, 'fields' => 'ids', 'posts_per_page' => 200, 'no_found_rows' => true, 'avpr_skip' => 1, 'suppress_filters' => false]);
+        if ($vid) $q->set('post__not_in', array_merge((array) $q->get('post__not_in'), $vid));
     }
     static function media_css() {
         if (is_admin()) return; ?>

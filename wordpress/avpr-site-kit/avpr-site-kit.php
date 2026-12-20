@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.12.0
+ * Version: 1.13.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -36,6 +36,12 @@ final class AVPR_Site_Kit {
         add_action('save_post_post', [__CLASS__, 'og_write'], 99);
         add_action('transition_post_status', function ($n, $o, $p) { if ($p->post_type === 'post' && $n !== 'publish') @unlink(self::og_dir() . $p->ID . '.html'); }, 10, 3);
         add_action('admin_init', [__CLASS__, 'og_setup']);
+        add_shortcode('avpr_video', [__CLASS__, 'sc_video']);
+        add_shortcode('avpr_gallery', [__CLASS__, 'sc_gallery']);
+        add_shortcode('avpr_tv', [__CLASS__, 'sc_tv']);
+        add_action('save_post_post', [__CLASS__, 'gal_sideload'], 20);
+        add_action('wp_footer', [__CLASS__, 'tv_strip'], 5);
+        add_action('wp_head', [__CLASS__, 'media_css'], 103);
         add_action('wp_footer', [__CLASS__, 'share_bar'], 7);
         add_action('wp_head', [__CLASS__, 'read_css'], 102);
         add_filter('pre_get_shortlink', function ($r, $id) { $id = $id ?: get_queried_object_id(); return $id ? home_url('/n/' . $id) : $r; }, 10, 2);
@@ -697,6 +703,110 @@ var pag=document.querySelector('.pagination_');var anchor=pag?pag.closest('secti
 if(!anchor){var ln=document.querySelectorAll('section .lastest_news');anchor=ln.length?ln[ln.length-1].closest('section'):null;}
 if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),anchor.nextSibling);})();</script>
         <?php
+    }
+
+    /* ---------- 11) Video embeds, photo-story slideshows with credits, AVPR TV ---------- */
+    static function tv_cat() { $c = get_category_by_slug('avpr-tv'); return $c ? (int) $c->term_id : 0; }
+    static function credit_line($credit, $source, $url, $kind) {
+        $p = [];
+        if ($credit !== '') $p[] = $kind . ': ' . esc_html($credit);
+        if ($source !== '') $p[] = 'منبع: ' . ($url ? '<a href="' . esc_url($url) . '" target="_blank" rel="noopener nofollow">' . esc_html($source) . '</a>' : esc_html($source));
+        return $p ? '<div class="avpr-cr">' . implode(' · ', $p) . '</div>' : '';
+    }
+    static function sc_video($a) {
+        $a = shortcode_atts(['src' => '', 'title' => '', 'credit' => '', 'source' => '', 'source_url' => '', 'poster' => ''], $a);
+        $src = trim($a['src']); $t = esc_attr($a['title'] ?: 'ویدیو');
+        if ($src === '') return '';
+        if (preg_match('#aparat\.com/(?:v/|video/video/embed/videohash/)([A-Za-z0-9]+)#', $src, $m)) {
+            $player = '<iframe src="https://www.aparat.com/video/video/embed/videohash/' . esc_attr($m[1]) . '/vt/frame" title="' . $t . '" allowfullscreen loading="lazy"></iframe>';
+        } elseif (preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{6,})#', $src, $m)) {
+            $player = '<iframe src="https://www.youtube-nocookie.com/embed/' . esc_attr($m[1]) . '" title="' . $t . '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+        } else {
+            $player = '<video controls preload="metadata" playsinline' . ($a['poster'] ? ' poster="' . esc_url($a['poster']) . '"' : '') . '><source src="' . esc_url($src) . '"></video>';
+        }
+        return '<figure class="avpr-vid"><div class="fr">' . $player . '</div>' . self::credit_line($a['credit'], $a['source'], $a['source_url'], 'ویدیو') . '</figure>';
+    }
+    static function sc_gallery($a, $c = '') {
+        $a = shortcode_atts(['title' => ''], $a);
+        $rows = array_filter(array_map('trim', preg_split('/\R/', wp_strip_all_tags((string) $c))));
+        $out = []; foreach ($rows as $r) { $f = array_map('trim', explode('|', $r)); if (empty($f[0]) || !preg_match('#^https?://#', $f[0])) continue; $out[] = array_pad($f, 5, ''); }
+        if (!$out) return '';
+        $n = count($out); $h = '<div class="avpr-gal" dir="rtl">' . ($a['title'] !== '' ? '<h3>' . esc_html($a['title']) . '</h3>' : '') . '<div class="tr" tabindex="0">';
+        foreach ($out as $i => $f) {
+            $ps = strpos($f[0], 'plnspttrs.net') !== false;
+            $h .= '<figure class="sl' . ($ps ? ' ps' : '') . '"><div class="im">' . ($ps ? '<a href="' . esc_url($f[4]) . '" target="_blank" rel="noopener nofollow">' : '') . '<img src="' . esc_url($f[0]) . '" alt="' . esc_attr($f[1] ?: $a['title']) . '" loading="' . ($i ? 'lazy' : 'eager') . '" referrerpolicy="no-referrer-when-downgrade">' . ($ps ? '</a>' : '') . '<span class="no">' . self::fa($i + 1) . ' / ' . self::fa($n) . '</span></div>'
+                . '<figcaption>' . ($f[1] !== '' ? '<b>' . esc_html($f[1]) . '</b>' : '') . self::credit_line($f[2], $f[3], $f[4], 'عکس') . ($ps ? '<a class="big" href="' . esc_url($f[4]) . '" target="_blank" rel="noopener nofollow">نمایش عکس بزرگ در Planespotters ↗</a>' : '') . '</figcaption></figure>';
+        }
+        $h .= '</div>' . ($n > 1 ? '<button type="button" class="nv pv" aria-label="عکس قبلی">›</button><button type="button" class="nv nx" aria-label="عکس بعدی">‹</button><div class="dt">' . str_repeat('<i></i>', $n) . '</div>' : '') . '</div>';
+        static $js = false;
+        if (!$js && $n > 1) { $js = true; $h .= '<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".avpr-gal").forEach(function(g){var t=g.querySelector(".tr"),s=g.querySelectorAll(".sl"),d=g.querySelectorAll(".dt i");if(!d.length)return;function cur(){var w=t.clientWidth;return Math.round(Math.abs(t.scrollLeft)/w)}function go(i){i=(i+s.length)%s.length;s[i].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})}function mark(){var c=cur();d.forEach(function(x,k){x.classList.toggle("on",k===c)})}t.addEventListener("scroll",function(){clearTimeout(t._m);t._m=setTimeout(mark,80)});g.querySelector(".nx").onclick=function(){go(cur()+1)};g.querySelector(".pv").onclick=function(){go(cur()-1)};d.forEach(function(x,k){x.onclick=function(){go(k)}});mark()})})</script>'; }
+        return $h;
+    }
+    /* Commons photos of a slideshow come as raw GitHub URLs: copy them into the media library once */
+    static function gal_sideload($id) {
+        if (wp_is_post_revision($id)) return;
+        $p = get_post($id); if (!$p || strpos($p->post_content, '[avpr_gallery') === false || strpos($p->post_content, 'raw.githubusercontent.com') === false) return;
+        require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/image.php';
+        $c = $p->post_content;
+        if (preg_match_all('#https://raw\.githubusercontent\.com/femani67/avpr-feed/[^|\s\]]+\.(?:jpe?g|png)#i', $c, $m)) {
+            foreach (array_unique($m[0]) as $u) { $n = media_sideload_image($u, $id, get_the_title($id), 'src'); if (!is_wp_error($n) && $n) $c = str_replace($u, $n, $c); }
+        }
+        if ($c !== $p->post_content) { remove_action('save_post_post', [__CLASS__, 'gal_sideload'], 20); wp_update_post(['ID' => $id, 'post_content' => $c]); add_action('save_post_post', [__CLASS__, 'gal_sideload'], 20); }
+    }
+    static function media_css() {
+        if (is_admin()) return; ?>
+<style id="avpr-media-css">
+.avpr-vid{margin:24px 0}.avpr-vid .fr{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0B1020;box-shadow:0 12px 30px rgba(15,26,79,.18)}.avpr-vid iframe,.avpr-vid video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.avpr-cr{font-size:13px;color:#6E6E73;margin-top:8px;line-height:1.9}.avpr-cr a{color:#1A37B8!important}
+.avpr-gal{position:relative;margin:26px 0;background:#0F1A4F;border-radius:22px;padding:14px;box-shadow:0 14px 32px rgba(15,26,79,.22)}.avpr-gal h3{color:#fff!important;font-size:17px!important;margin:4px 6px 12px!important}
+.avpr-gal .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;gap:0}.avpr-gal .tr::-webkit-scrollbar{display:none}
+.avpr-gal .sl{flex:0 0 100%;scroll-snap-align:start;margin:0}.avpr-gal .im{position:relative;aspect-ratio:3/2;background:#0B1020;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.avpr-gal .im img{width:100%;height:100%;object-fit:cover;display:block}.avpr-gal .ps .im img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.avpr-gal .no{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:1px 10px;font-size:12.5px}
+.avpr-gal figcaption{padding:10px 6px 2px;color:#fff;line-height:1.9}.avpr-gal figcaption b{display:block;font-size:15px}.avpr-gal .avpr-cr{color:#B9C3E6}.avpr-gal .avpr-cr a,.avpr-gal .big{color:#9FD9DE!important}.avpr-gal .big{font-size:13px}
+.avpr-gal .nv{position:absolute;top:calc(14px + 33%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0F1A4F;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25);transform:translateY(-50%)}.avpr-gal .pv{right:22px}.avpr-gal .nx{left:22px}
+.avpr-gal .dt{display:flex;justify-content:center;gap:6px;padding-top:8px}.avpr-gal .dt i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:width .2s}.avpr-gal .dt i.on{width:22px;border-radius:4px;background:#2FAFB8}
+@media(max-width:600px){.avpr-gal{padding:8px;border-radius:16px}.avpr-gal .nv{width:36px;height:36px;font-size:22px}}
+</style>
+<?php }
+    static function tv_strip() {
+        if (is_admin() || is_page('avpr-tv')) return; ?>
+<template id="avpr-tv-strip"><div class="tv-strip"><div class="container"><a class="tv-main" href="<?php echo esc_url(home_url('/avpr-tv/')); ?>"><span class="tv-logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span><b><bdi dir="ltr">AVPR TV</bdi> <em>تلویزیون اینترنتی AVPR</em></b><small>گفت‌وگو، مصاحبه و ویدیوهای آموزشی روابط عمومی هوانوردی</small></span></a><a class="tv-go" href="<?php echo esc_url(home_url('/avpr-tv/')); ?>"><span class="dot"></span>تماشا کنید</a></div></div></template>
+<style>.tv-strip{padding:8px 0 4px}.tv-strip>.container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#D3122A 0%,#A3164A 55%,#5E0A26 100%);border-radius:20px;padding:12px 16px;box-shadow:0 10px 24px rgba(163,22,74,.25);position:relative;overflow:hidden}
+.tv-strip>.container:after{content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.tv-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important;position:relative;z-index:1}.tv-logo{width:44px;height:44px;border-radius:12px;background:#fff;color:#C8102E;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(255,255,255,.15)}
+.tv-main>span:last-child{display:flex;flex-direction:column;line-height:1.6}.tv-main b{font-size:16px;font-weight:900}.tv-main b bdi{letter-spacing:.5px}.tv-main em{font-style:normal;font-weight:700;opacity:.9;font-size:14px}.tv-main small{font-size:12.5px;color:rgba(255,255,255,.8)}
+.tv-go{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;background:#fff;color:#A3164A!important;font-weight:800;text-decoration:none!important;transition:transform .15s}.tv-go:hover{transform:translateY(-2px)}
+.tv-go .dot{width:9px;height:9px;border-radius:50%;background:#D3122A;box-shadow:0 0 0 0 rgba(211,18,42,.6);animation:tvp 1.6s infinite}@keyframes tvp{70%{box-shadow:0 0 0 8px rgba(211,18,42,0)}100%{box-shadow:0 0 0 0 rgba(211,18,42,0)}}
+@media(max-width:768px){.tv-strip>.container{border-radius:16px;margin:0 10px;width:auto}.tv-go{width:100%;justify-content:center}}@media(prefers-reduced-motion:reduce){.tv-go .dot{animation:none}}</style>
+<script>(function(){var t=document.getElementById('avpr-tv-strip');if(!t)return;var n=t.content.firstElementChild.cloneNode(true);function put(){var a=document.querySelector('.fka-strip')||document.querySelector('header.header__comfort');if(a)a.insertAdjacentElement('afterend',n)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();})();</script>
+<?php }
+    static function sc_tv() {
+        $cat = self::tv_cat();
+        $q = $cat ? new WP_Query(['post_type' => 'post', 'cat' => $cat, 'posts_per_page' => 24, 'ignore_sticky_posts' => true, 'no_found_rows' => true]) : null;
+        $prog = [['گفت‌وگو', 'گفت‌وگوهای بلند با مدیران روابط عمومی، سخنگوها و چهره‌های صنعت هوانوردی'], ['مصاحبه', 'مصاحبه‌های کوتاه و خبری دربارهٔ رویدادها، تصمیم‌ها و کمپین‌های ایرلاین‌ها'], ['آموزش', 'ویدیوهای آموزشی آکادمی AVPR: ارتباطات بحران، رسانه، برند و تولید محتوا']];
+        ob_start(); ?>
+<div class="avtv" dir="rtl">
+<section class="avtv-hero"><span class="live"><span class="dot"></span>AVPR TV</span><h1>تلویزیون اینترنتی AVPR</h1><p>گفت‌وگو، مصاحبه و آموزش برای روابط عمومی هوانوردی؛ از دل ایرلاین‌ها و فرودگاه‌ها.</p></section>
+<div class="avtv-prog"><?php foreach ($prog as $k => $p) echo '<div><span class="n">' . self::fa($k + 1) . '</span><b>' . esc_html($p[0]) . '</b><p>' . esc_html($p[1]) . '</p></div>'; ?></div>
+<h2>تازه‌ترین برنامه‌ها</h2>
+<?php if ($q && $q->have_posts()) { echo '<div class="avtv-grid">'; while ($q->have_posts()) { $q->the_post();
+    $img = has_post_thumbnail() ? get_the_post_thumbnail(null, 'post_image', ['loading' => 'lazy']) : '<span class="ph"></span>';
+    echo '<a class="ep" href="' . esc_url(get_permalink()) . '"><span class="th">' . $img . '<span class="pl"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><b>' . esc_html(get_the_title()) . '</b><small>' . esc_html(get_the_date()) . '</small></a>'; }
+    wp_reset_postdata(); echo '</div>'; } else { echo '<div class="avtv-soon"><b>نخستین برنامه‌ها به‌زودی روی آنتن می‌رود.</b><p>گفت‌وگوها، مصاحبه‌ها و ویدیوهای آموزشی AVPR TV را همین‌جا ببینید.</p></div>'; } ?>
+</div>
+<style>.avtv{max-width:1080px;margin:0 auto;color:#1C1C1E}.avtv h2{font-size:22px;margin:36px 0 16px;display:flex;align-items:center;gap:10px}.avtv h2:before{content:"";width:6px;height:24px;border-radius:3px;background:#D3122A}
+.avtv-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#D3122A 0%,#A3164A 55%,#4A0820 100%);border-radius:28px;padding:42px 36px;color:#fff;box-shadow:0 18px 40px rgba(163,22,74,.3)}.avtv-hero:after{content:"";position:absolute;inset-inline-end:-80px;top:-100px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.avtv-hero h1{color:#fff!important;font-size:34px;margin:14px 0 6px;font-weight:900}.avtv-hero p{margin:0;font-size:16px;line-height:2;color:rgba(255,255,255,.85);max-width:620px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#A3164A;border-radius:999px;padding:4px 14px;font-weight:900;direction:ltr}.live .dot{width:9px;height:9px;border-radius:50%;background:#D3122A;animation:tvp 1.6s infinite}
+.avtv-prog{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.avtv-prog>div{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 22px rgba(15,26,79,.07)}.avtv-prog .n{width:36px;height:36px;border-radius:11px;background:#FCE8EC;color:#C8102E;display:grid;place-items:center;font-weight:900;margin-bottom:8px}.avtv-prog b{font-size:16px;font-weight:900}.avtv-prog p{margin:4px 0 0;font-size:13.5px;color:#6E6E73;line-height:1.9}
+.avtv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.avtv .ep{display:block;background:#fff;border-radius:20px;overflow:hidden;color:#1C1C1E!important;text-decoration:none!important;box-shadow:0 8px 22px rgba(15,26,79,.07);transition:transform .15s}.avtv .ep:hover{transform:translateY(-3px)}
+.avtv .th{position:relative;display:block;aspect-ratio:16/9;background:#2A0A14}.avtv .th img{width:100%;height:100%;object-fit:cover;display:block}.avtv .pl{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(211,18,42,.92);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.avtv .ep b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.6em;padding:12px 14px 2px;font-weight:900;line-height:1.8}.avtv .ep small{display:block;padding:0 14px 14px;color:#8E8E93}
+.avtv-soon{background:#fff;border-radius:22px;padding:34px;text-align:center;box-shadow:0 8px 22px rgba(15,26,79,.07)}.avtv-soon b{font-size:18px}.avtv-soon p{color:#6E6E73;margin:6px 0 0}
+@keyframes tvp{70%{box-shadow:0 0 0 8px rgba(211,18,42,0)}100%{box-shadow:0 0 0 0 rgba(211,18,42,0)}}
+@media(max-width:900px){.avtv-grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.avtv-prog,.avtv-grid{grid-template-columns:1fr}.avtv-hero{padding:28px 20px;border-radius:22px}.avtv-hero h1{font-size:26px}}</style>
+<?php return ob_get_clean();
     }
 }
 AVPR_Site_Kit::init();

@@ -22,6 +22,20 @@ item.json fields:
   image_pick:  optional substring the chosen file title must contain
   image_alt:   Persian alt text
   image_file:  optional exact Commons file title ("File:....jpg") instead of a search
+  gallery:     optional photo story / slideshow (category عکاسی هوانوردی=261). List of entries:
+               {"file": "File:....jpg", "caption": "..."}            exact Commons photo (free licence)
+               {"query": "Iran Air Boeing 747", "pick": "EP-", "caption": "..."}   Commons search
+               {"planespotters_reg": "EP-IFA", "caption": "..."}     newest Planespotters photo of that
+                   registration via their public API; shown hotlinked with photographer + link back
+                   (their terms; never download or re-host Planespotters photos)
+               Commons photos are downloaded into images/ and credited per slide. If the item has
+               no image_* fields, the first Commons gallery photo also becomes the featured photo.
+  gallery_title: optional heading shown above the slideshow
+  video:       optional embedded video (category رسانه=107, or AVPR TV): {"src": Aparat "/v/<hash>"
+               or YouTube URL or direct .mp4, "title": ..., "credit": maker/channel,
+               "source": site or organisation name, "source_url": page of the original}.
+               Only official embeds (Aparat/YouTube players) or files the owner may publish.
+  media_after: optional index of the block after which the gallery/video is placed (default 1)
 
 The script finds a free, landscape, >=1600px photo on Wikimedia Commons, downloads
 the 1920px version into images/, adds the photo credit to the post, and puts the
@@ -92,6 +106,83 @@ def find_image(query=None, pick=None, exact=None):
     return None
 
 
+RAW = 'https://raw.githubusercontent.com/femani67/avpr-feed/main/'
+
+
+def clean(t):
+    return re.sub(r'\s+', ' ', str(t or '').replace('|', '/').replace(']', ')').replace('[', '(')).strip()
+
+
+def find_gallery_photo(e):
+    params = {'action': 'query', 'prop': 'imageinfo', 'format': 'json',
+              'iiprop': 'url|size|extmetadata|mime', 'iiurlwidth': '1600'}
+    if e.get('file'):
+        params['titles'] = e['file']
+    else:
+        params.update({'generator': 'search', 'gsrsearch': e['query'] + ' filetype:bitmap',
+                       'gsrnamespace': '6', 'gsrlimit': '30'})
+    for _ in range(4):
+        data = get(API + '?' + urllib.parse.urlencode(params))
+        if 'busy' not in str((data.get('error') or {}).get('code', '')):
+            break
+        time.sleep(20)
+    pages = sorted((data.get('query') or {}).get('pages', {}).values(), key=lambda p: p.get('index', 0))
+    for p in pages:
+        if 'imageinfo' not in p:
+            continue
+        i = p['imageinfo'][0]; m = i.get('extmetadata', {})
+        lic = (m.get('LicenseShortName') or {}).get('value', '')
+        if not lic or re.search('fair|non-free', lic, re.I): continue
+        if not e.get('file'):
+            if i['width'] < 1200 or i['width'] < i['height']: continue
+            if 'jpeg' not in i['mime'] and 'png' not in i['mime']: continue
+            if e.get('pick') and e['pick'].lower() not in p['title'].lower(): continue
+            if BAD.search(p['title']): continue
+        artist = re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:60] or 'ناشناس'
+        return {'title': p['title'], 'thumb': i.get('thumburl') or i['url'], 'page': i['descriptionurl'],
+                'license': lic, 'artist': artist}
+    return None
+
+
+def build_gallery(spec, item_id, now):
+    rows, first = [], None
+    for n, e in enumerate(spec.get('gallery') or [], 1):
+        if e.get('planespotters_reg'):
+            reg = e['planespotters_reg'].strip().upper()
+            try:
+                d = get('https://api.planespotters.net/pub/photos/reg/' + urllib.parse.quote(reg))
+                ph = (d.get('photos') or [None])[0]
+            except Exception as ex:
+                print(f'  planespotters {reg}: {ex}'); ph = None
+            if not ph:
+                print(f'  planespotters {reg}: no photo, skipped'); continue
+            rows.append('|'.join([ph['thumbnail_large']['src'], clean(e.get('caption') or reg), clean(ph.get('photographer')),
+                                  'Planespotters.net', ph['link']]))
+            continue
+        img = find_gallery_photo(e)
+        if not img:
+            print(f'  gallery entry {n}: no free photo found, skipped ({e})'); continue
+        rel = f'images/{now:%Y}/{now:%m}/{item_id}-g{n}.jpg'
+        os.makedirs(os.path.join(ROOT, os.path.dirname(rel)), exist_ok=True)
+        with open(os.path.join(ROOT, rel), 'wb') as f:
+            f.write(get(img['thumb'], binary=True))
+        rows.append('|'.join([RAW + rel, clean(e.get('caption') or ''), clean(img['artist']),
+                              'Wikimedia Commons · ' + clean(img['license']), img['page']]))
+        if not first:
+            first = dict(img, rel=rel)
+    if not rows:
+        return None, None
+    sc = '[avpr_gallery title="' + clean(spec.get('gallery_title', '')).replace('"', "'") + '"]\n' + '\n'.join(rows) + '\n[/avpr_gallery]'
+    return '<!-- wp:shortcode -->\n' + sc + '\n<!-- /wp:shortcode -->', first
+
+
+def build_video(v):
+    if not v or not v.get('src'):
+        return None
+    a = ' '.join(f'{k}="' + clean(v.get(k, '')).replace('"', "'") + '"' for k in ('src', 'title', 'credit', 'source', 'source_url'))
+    return '<!-- wp:shortcode -->\n[avpr_video ' + a + ']\n<!-- /wp:shortcode -->'
+
+
 def next_author(spec):
     """Owner rule: alternate the two author names item by item."""
     if spec.get('author') in AUTHORS:
@@ -134,21 +225,33 @@ def add(path):
     for q in spec.get('image_fallbacks', []):
         if img: break
         img = find_image(q)
-    if not img:
-        sys.exit(f'{path}: no suitable photo found — try another image_query')
-
     now = datetime.now(timezone.utc)
     item_id = now.strftime('%Y%m%d%H%M%S') + '-' + hashlib.sha1(spec['title'].encode()).hexdigest()[:8]
+    gal_block, gal_first = build_gallery(spec, item_id, now) if spec.get('gallery') else (None, None)
+    if spec.get('gallery') and not gal_block:
+        sys.exit(f'{path}: gallery has no usable photo')
+    if not img and gal_first:
+        img = gal_first
+    if not img:
+        sys.exit(f'{path}: no suitable photo found — try another image_query')
     rel = f'images/{now:%Y}/{now:%m}/{item_id}.jpg'
     os.makedirs(os.path.join(ROOT, os.path.dirname(rel)), exist_ok=True)
-    with open(os.path.join(ROOT, rel), 'wb') as f:
-        f.write(get(img['thumb'], binary=True))
+    if img.get('rel'):
+        with open(os.path.join(ROOT, img['rel']), 'rb') as a, open(os.path.join(ROOT, rel), 'wb') as b:
+            b.write(a.read())
+    else:
+        with open(os.path.join(ROOT, rel), 'wb') as f:
+            f.write(get(img['thumb'], binary=True))
 
     credit = f"عکس: {img['artist']} / Wikimedia Commons ({img['license']})"
     author = next_author(spec)
     byline = '<!-- wp:paragraph -->\n<p class="avpr-author"><em>نویسنده: ' + author + '</em></p>\n<!-- /wp:paragraph -->'
     blocks = [b for b in spec['blocks'] if not re.fullmatch(r'\s*<em>\s*تحریریه AVPR\s*</em>\s*', b)]
-    content = '\n\n'.join(block(b) for b in blocks) + '\n\n' + byline
+    parts = [block(b) for b in blocks]
+    media = [m for m in (gal_block, build_video(spec.get('video'))) if m]
+    at = min(int(spec.get('media_after', 1)), len(parts))
+    parts[at:at] = media
+    content = '\n\n'.join(parts) + '\n\n' + byline
     content += ('\n\n<!-- wp:paragraph -->\n<p class="avpr-credit"><small><a href="' + img['page'] +
                 '" target="_blank" rel="noopener">' + credit + '</a></small></p>\n<!-- /wp:paragraph -->')
 

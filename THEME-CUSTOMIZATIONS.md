@@ -151,3 +151,9 @@
 - tools/add_item.py: new `gallery`, `gallery_title`, `video`, `media_after` fields; gallery photos use standard Wikimedia thumbnail widths (1280, or 960 for smaller originals) because originals/non-standard sizes get HTTP 429.
 - Daily content task updated: +1 photo story per day (261), +1 official video when available (107), profiles in چهره‌ها 3×/week, no appointment news in چهره‌ها, never post into AVPR TV.
 - First items: #2768 photo story «۷۴۷SPهای هما در قاب عکاسان», #2776 video «نشان شصت‌سالگی هما روی بدنهٔ ایرباس A330».
+
+## 2026-12-20 (later) — AVPR TV moved to its own plugin, banners, slider rule, videos
+- New plugin **avpr-tv-banners 1.0.0** («AVPR TV و بنرهای بالای سایت»): `[avpr_tv]` page and the header banners. Settings: نمایش ← بنرهای بالای سایت (option `avpr_banners`): slots `tv` (own image replaces the default red strip), `b1`, `b2`; each with desktop/mobile image, link, alt, new tab. Inserted after `.fka-strip`. Site kit 1.14+ no longer has TV code.
+- Site kit 1.14.1: Planespotters slides fill the frame over a blurred copy. 1.15.x: `slider_filter` removes posts of ویدیو=262 from the theme's home slider query (cats 267,264,265,107 in theme file inc/theme/index/slider.php).
+- add_item.py: video items get category 262 and slider=false automatically.
+- Posts: #2776 moved to [262,265,55]; #2768 got 4 Planespotters slides (EP-IAA…IAD); new video posts #2786 (روز زن «هر پرواز قصهٔ همهٔ ماست»), #2787 (بازدید رسانهٔ ملی), #2788 (گفت‌وگوی مدیرعامل در روز هوانوردی) created directly via REST with existing media 2184/2755/2583.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.13.1
+ * Version: 1.13.2
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -728,7 +728,7 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
     }
     static function sc_gallery($a, $c = '') {
         $a = shortcode_atts(['title' => ''], $a);
-        $rows = array_filter(array_map('trim', preg_split('/\R/', wp_strip_all_tags((string) $c))));
+        $rows = array_filter(array_map('trim', preg_split('/\r\n|\n|\r/u', wp_strip_all_tags((string) $c))));
         $out = []; foreach ($rows as $r) { $f = array_map('trim', explode('|', $r)); if (empty($f[0]) || !preg_match('#^https?://#', $f[0])) continue; $out[] = array_pad($f, 5, ''); }
         if (!$out) return '';
         $n = count($out); $h = '<div class="avpr-gal" dir="rtl">' . ($a['title'] !== '' ? '<h3>' . esc_html($a['title']) . '</h3>' : '') . '<div class="tr" tabindex="0">';

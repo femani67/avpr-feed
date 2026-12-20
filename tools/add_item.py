@@ -31,7 +31,7 @@ item.json fields:
                Commons photos are downloaded into images/ and credited per slide. If the item has
                no image_* fields, the first Commons gallery photo also becomes the featured photo.
   gallery_title: optional heading shown above the slideshow
-  video:       optional embedded video (category رسانه=107, or AVPR TV): {"src": Aparat "/v/<hash>"
+  video:       optional embedded video (category ویدیو=262 is added automatically; never slider): {"src": Aparat "/v/<hash>"
                or YouTube URL or direct .mp4, "title": ..., "credit": maker/channel,
                "source": site or organisation name, "source_url": page of the original}.
                Only official embeds (Aparat/YouTube players) or files the owner may publish.
@@ -253,6 +253,10 @@ def add(path):
     author = next_author(spec)
     byline = '<!-- wp:paragraph -->\n<p class="avpr-author"><em>نویسنده: ' + author + '</em></p>\n<!-- /wp:paragraph -->'
     blocks = [b for b in spec['blocks'] if not re.fullmatch(r'\s*<em>\s*تحریریه AVPR\s*</em>\s*', b)]
+    if spec.get('video') and 262 not in spec['categories']:
+        spec['categories'] = [262] + [c for c in spec['categories'] if c != 107]  # ویدیو (child of رسانه); kept out of the slider
+    if spec.get('video'):
+        spec['slider'] = False
     parts = [block(b) for b in blocks]
     media = [m for m in (gal_block, build_video(spec.get('video'))) if m]
     at = min(int(spec.get('media_after', 1)), len(parts))

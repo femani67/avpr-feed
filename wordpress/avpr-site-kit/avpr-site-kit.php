@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.14.1
+ * Version: 1.15.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -40,6 +40,7 @@ final class AVPR_Site_Kit {
         add_shortcode('avpr_gallery', [__CLASS__, 'sc_gallery']);
         add_action('save_post_post', [__CLASS__, 'gal_sideload'], 20);
         add_action('wp_head', [__CLASS__, 'media_css'], 103);
+        add_action('pre_get_posts', [__CLASS__, 'slider_filter']);
         add_action('wp_footer', [__CLASS__, 'share_bar'], 7);
         add_action('wp_head', [__CLASS__, 'read_css'], 102);
         add_filter('pre_get_shortlink', function ($r, $id) { $id = $id ?: get_queried_object_id(); return $id ? home_url('/n/' . $id) : $r; }, 10, 2);
@@ -749,6 +750,13 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
             foreach (array_unique($m[0]) as $u) { $n = media_sideload_image($u, $id, get_the_title($id), 'src'); if (!is_wp_error($n) && $n) $c = str_replace($u, $n, $c); }
         }
         if ($c !== $p->post_content) { remove_action('save_post_post', [__CLASS__, 'gal_sideload'], 20); wp_update_post(['ID' => $id, 'post_content' => $c]); add_action('save_post_post', [__CLASS__, 'gal_sideload'], 20); }
+    }
+    /* Home slider (theme queries cats 267,264,265,107): keep videos (often old) out of it */
+    static function slider_filter($q) {
+        if (is_admin() || $q->is_main_query()) return;
+        if ((string) $q->get('cat') !== '267,264,265,107') return;
+        $ex = (array) $q->get('category__not_in'); $ex[] = 262; // ویدیو
+        $q->set('category__not_in', array_unique($ex));
     }
     static function media_css() {
         if (is_admin()) return; ?>

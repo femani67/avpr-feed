@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.13.0
+ * Version: 1.13.1
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -777,7 +777,7 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
 .tv-main{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none!important;position:relative;z-index:1}.tv-logo{width:44px;height:44px;border-radius:12px;background:#fff;color:#C8102E;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(255,255,255,.15)}
 .tv-main>span:last-child{display:flex;flex-direction:column;line-height:1.6}.tv-main b{font-size:16px;font-weight:900}.tv-main b bdi{letter-spacing:.5px}.tv-main em{font-style:normal;font-weight:700;opacity:.9;font-size:14px}.tv-main small{font-size:12.5px;color:rgba(255,255,255,.8)}
 .tv-go{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;background:#fff;color:#A3164A!important;font-weight:800;text-decoration:none!important;transition:transform .15s}.tv-go:hover{transform:translateY(-2px)}
-.tv-go .dot{width:9px;height:9px;border-radius:50%;background:#D3122A;box-shadow:0 0 0 0 rgba(211,18,42,.6);animation:tvp 1.6s infinite}@keyframes tvp{70%{box-shadow:0 0 0 8px rgba(211,18,42,0)}100%{box-shadow:0 0 0 0 rgba(211,18,42,0)}}
+.tv-go .dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:#D3122A;box-shadow:0 0 0 0 rgba(211,18,42,.6);animation:tvp 1.6s infinite}@keyframes tvp{70%{box-shadow:0 0 0 8px rgba(211,18,42,0)}100%{box-shadow:0 0 0 0 rgba(211,18,42,0)}}
 @media(max-width:768px){.tv-strip>.container{border-radius:16px;margin:0 10px;width:auto}.tv-go{width:100%;justify-content:center}}@media(prefers-reduced-motion:reduce){.tv-go .dot{animation:none}}</style>
 <script>(function(){var t=document.getElementById('avpr-tv-strip');if(!t)return;var n=t.content.firstElementChild.cloneNode(true);function put(){var a=document.querySelector('.fka-strip')||document.querySelector('header.header__comfort');if(a)a.insertAdjacentElement('afterend',n)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();})();</script>
 <?php }
@@ -797,8 +797,8 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
 </div>
 <style>.avtv{max-width:1080px;margin:0 auto;color:#1C1C1E}.avtv h2{font-size:22px;margin:36px 0 16px;display:flex;align-items:center;gap:10px}.avtv h2:before{content:"";width:6px;height:24px;border-radius:3px;background:#D3122A}
 .avtv-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#D3122A 0%,#A3164A 55%,#4A0820 100%);border-radius:28px;padding:42px 36px;color:#fff;box-shadow:0 18px 40px rgba(163,22,74,.3)}.avtv-hero:after{content:"";position:absolute;inset-inline-end:-80px;top:-100px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
-.avtv-hero h1{color:#fff!important;font-size:34px;margin:14px 0 6px;font-weight:900}.avtv-hero p{margin:0;font-size:16px;line-height:2;color:rgba(255,255,255,.85);max-width:620px}
-.live{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#A3164A;border-radius:999px;padding:4px 14px;font-weight:900;direction:ltr}.live .dot{width:9px;height:9px;border-radius:50%;background:#D3122A;animation:tvp 1.6s infinite}
+.avtv-hero h1{color:#fff!important;font-size:34px;margin:14px 0 6px;font-weight:900}.avtv-hero p{margin:0;font-size:16px;line-height:2;color:rgba(255,255,255,.88)!important;max-width:620px;position:relative;z-index:1}.avtv-hero h1{position:relative;z-index:1}
+.live{display:inline-flex!important;width:fit-content;position:relative;z-index:1;align-items:center;gap:8px;background:#fff;color:#A3164A;border-radius:999px;padding:4px 14px;font-weight:900;direction:ltr}.live .dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:#D3122A;animation:tvp 1.6s infinite}
 .avtv-prog{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.avtv-prog>div{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 22px rgba(15,26,79,.07)}.avtv-prog .n{width:36px;height:36px;border-radius:11px;background:#FCE8EC;color:#C8102E;display:grid;place-items:center;font-weight:900;margin-bottom:8px}.avtv-prog b{font-size:16px;font-weight:900}.avtv-prog p{margin:4px 0 0;font-size:13.5px;color:#6E6E73;line-height:1.9}
 .avtv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.avtv .ep{display:block;background:#fff;border-radius:20px;overflow:hidden;color:#1C1C1E!important;text-decoration:none!important;box-shadow:0 8px 22px rgba(15,26,79,.07);transition:transform .15s}.avtv .ep:hover{transform:translateY(-3px)}
 .avtv .th{position:relative;display:block;aspect-ratio:16/9;background:#2A0A14}.avtv .th img{width:100%;height:100%;object-fit:cover;display:block}.avtv .pl{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(211,18,42,.92);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}

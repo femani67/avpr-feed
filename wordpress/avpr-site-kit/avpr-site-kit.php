@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.14.0
+ * Version: 1.14.1
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -731,7 +731,7 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
         $n = count($out); $h = '<div class="avpr-gal" dir="rtl">' . ($a['title'] !== '' ? '<h3>' . esc_html($a['title']) . '</h3>' : '') . '<div class="tr" tabindex="0">';
         foreach ($out as $i => $f) {
             $ps = strpos($f[0], 'plnspttrs.net') !== false;
-            $h .= '<figure class="sl' . ($ps ? ' ps' : '') . '"><div class="im">' . ($ps ? '<a href="' . esc_url($f[4]) . '" target="_blank" rel="noopener nofollow">' : '') . '<img src="' . esc_url($f[0]) . '" alt="' . esc_attr($f[1] ?: $a['title']) . '" loading="' . ($i ? 'lazy' : 'eager') . '" referrerpolicy="no-referrer-when-downgrade">' . ($ps ? '</a>' : '') . '<span class="no">' . self::fa($i + 1) . ' / ' . self::fa($n) . '</span></div>'
+            $h .= '<figure class="sl' . ($ps ? ' ps' : '') . '"><div class="im">' . ($ps ? '<img class="bg" src="' . esc_url($f[0]) . '" alt="" aria-hidden="true" loading="lazy"><a class="fg" href="' . esc_url($f[4]) . '" target="_blank" rel="noopener nofollow">' : '') . '<img src="' . esc_url($f[0]) . '" alt="' . esc_attr($f[1] ?: $a['title']) . '" loading="' . ($i ? 'lazy' : 'eager') . '" referrerpolicy="no-referrer-when-downgrade">' . ($ps ? '</a>' : '') . '<span class="no">' . self::fa($i + 1) . ' / ' . self::fa($n) . '</span></div>'
                 . '<figcaption>' . ($f[1] !== '' ? '<b>' . esc_html($f[1]) . '</b>' : '') . self::credit_line($f[2], $f[3], $f[4], 'عکس') . ($ps ? '<a class="big" href="' . esc_url($f[4]) . '" target="_blank" rel="noopener nofollow">نمایش عکس بزرگ در Planespotters ↗</a>' : '') . '</figcaption></figure>';
         }
         $h .= '</div>' . ($n > 1 ? '<button type="button" class="nv pv" aria-label="عکس قبلی">›</button><button type="button" class="nv nx" aria-label="عکس بعدی">‹</button><div class="dt">' . str_repeat('<i></i>', $n) . '</div>' : '') . '</div>';
@@ -758,7 +758,8 @@ if(!anchor)return;anchor.parentNode.insertBefore(t.content.cloneNode(true),ancho
 .avpr-gal{position:relative;margin:26px 0;background:#0F1A4F;border-radius:22px;padding:14px;box-shadow:0 14px 32px rgba(15,26,79,.22)}.avpr-gal h3{color:#fff!important;font-size:17px!important;margin:4px 6px 12px!important}
 .avpr-gal .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;gap:0}.avpr-gal .tr::-webkit-scrollbar{display:none}
 .avpr-gal .sl{flex:0 0 100%;scroll-snap-align:start;margin:0}.avpr-gal .im{position:relative;aspect-ratio:3/2;background:#0B1020;border-radius:14px;overflow:hidden;display:grid;place-items:center}
-.avpr-gal .im img{width:100%;height:100%;object-fit:cover;display:block}.avpr-gal .ps .im img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.avpr-gal .im img{width:100%;height:100%;object-fit:cover;display:block}.avpr-gal .ps .im .bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) brightness(.55);border-radius:0}
+.avpr-gal .ps .im .fg{position:relative;z-index:1;display:block;height:100%;max-width:100%}.avpr-gal .ps .im .fg img{width:auto;height:100%;max-width:100%;object-fit:contain;border-radius:0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .avpr-gal .no{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:1px 10px;font-size:12.5px}
 .avpr-gal figcaption{padding:10px 6px 2px;color:#fff;line-height:1.9}.avpr-gal figcaption b{display:block;font-size:15px}.avpr-gal .avpr-cr{color:#B9C3E6}.avpr-gal .avpr-cr a,.avpr-gal .big{color:#9FD9DE!important}.avpr-gal .big{font-size:13px}
 .avpr-gal .nv{position:absolute;top:calc(14px + 33%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0F1A4F;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25);transform:translateY(-50%)}.avpr-gal .pv{right:22px}.avpr-gal .nx{left:22px}

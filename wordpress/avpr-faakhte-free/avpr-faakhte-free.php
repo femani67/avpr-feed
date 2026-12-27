@@ -68,7 +68,7 @@ final class AVPR_Faakhte_Free {
         if (is_admin()) return; ?>
 <style id="avpr-free">.fka-prem,.fkg-org,.fkx-prem,.fkx-orgs,.fkp-band{display:none!important}</style>
 <script>document.addEventListener('DOMContentLoaded',function(){
-var bad=/نسخهٔ ویژه|نسخه ویژه|اشتراک فردی|اشتراک سازمانی|اشتراک ویژه|خرید اشتراک|پرداخت چطور/;
+var bad=/نسخهٔ ویژه|نسخه ویژه|اشتراک فردی|اشتراک سازمانی|اشتراک ویژه|خرید اشتراک/;
 document.querySelectorAll('details').forEach(function(d){var s=d.querySelector('summary');if(s&&bad.test(s.textContent)&&!/تقویم/.test(s.textContent))d.remove()});
 document.querySelectorAll('a[href*="faakhte-app-premium"],a[href*="faakhte-org"],a[href*="#fkx-ind"],a[href*="#fkx-org"]').forEach(function(a){if(/اشتراک|ویژه|خرید/.test(a.textContent)){a.remove()}else{a.href='https://avpr.ir/faakhte-app/'}});
 document.querySelectorAll('.fkx-hero a,.fka-hero a').forEach(function(a){if(/اشتراک/.test(a.textContent))a.remove()});

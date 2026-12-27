@@ -157,3 +157,11 @@
 - Site kit 1.14.1: Planespotters slides fill the frame over a blurred copy. 1.15.x: `slider_filter` removes posts of ویدیو=262 from the theme's home slider query (cats 267,264,265,107 in theme file inc/theme/index/slider.php).
 - add_item.py: video items get category 262 and slider=false automatically.
 - Posts: #2776 moved to [262,265,55]; #2768 got 4 Planespotters slides (EP-IAA…IAD); new video posts #2786 (روز زن «هر پرواز قصهٔ همهٔ ماست»), #2787 (بازدید رسانهٔ ملی), #2788 (گفت‌وگوی مدیرعامل در روز هوانوردی) created directly via REST with existing media 2184/2755/2583.
+
+## 2026-12-27 — Faakhte made free (reversible)
+- New plugin **avpr-faakhte-free 1.1.2** («فاخته رایگان (بدون اشتراک)»), active on the main site and the shop.
+  - Main site: saves the current `faakhte_locks` in `avpr_free_locks_saved`, sets `faakhte_locks` to [] and calls `faakhte_publish()` (content.json «locks»: []); every 10 min sets `premium_until='2100-01-01 00:00:00'` on `wp_faakhte_users` rows without active premium (6 at start); REST responses of /faakhte/v1/ with a non-premium `user` are patched. Deactivating reverts: those exact dates → NULL, locks restored, republished.
+  - Both sites (front end): hides `.fka-prem,.fkg-org,.fkx-prem,.fkx-orgs,.fkp-band`, removes FAQ items and buttons about «نسخهٔ ویژه / اشتراک», «ویژه» pills; adds a «برای ابزارهای تخصصی باید اشتراک بخرم؟ نه» FAQ on /faakhte-app/; product URLs faakhte-(app-premium|premium|org|team) redirect to https://avpr.ir/faakhte-app/.
+- Shop: products 15785 (faakhte-premium) and 15806 (faakhte-org) set to draft (15589/15776/15777 were already drafts). Slide 15759: badge «رایگان», button «دانلود رایگان اپ» → https://avpr.ir/faakhte-app/.
+- Site kit 1.16.0: sidebar ad button «نسخهٔ ویژه» → «نسخهٔ وب»; its own app-page premium block/FAQ rewritten (the live /faakhte-app/ page is rendered by avpr-faakhte-page from fakhteh-app).
+- To bring paid back: deactivate «فاخته رایگان» on both sites, publish the two products, restore slide 15759 meta.

@@ -169,3 +169,9 @@
 - Shop: products 15785 (faakhte-premium) and 15806 (faakhte-org) set to draft (15589/15776/15777 were already drafts). Slide 15759: badge «رایگان», button «دانلود رایگان اپ» → https://avpr.ir/faakhte-app/.
 - Site kit 1.16.0: sidebar ad button «نسخهٔ ویژه» → «نسخهٔ وب»; its own app-page premium block/FAQ rewritten (the live /faakhte-app/ page is rendered by avpr-faakhte-page from fakhteh-app).
 - To bring paid back: deactivate «فاخته رایگان» on both sites, publish the two products, restore slide 15759 meta.
+
+
+## 2026-12-30 — پوستهٔ اختصاصی AVPR News (در حال ساخت، نصب نشده)
+- سورس: `wordpress/themes/avpr-news/` (زیپ: `wordpress/themes/avpr-news.zip`)، راهنما: `README.fa.md` همان پوشه.
+- بدون ionCube؛ با داده‌های FarsiNews سازگار (ACF، فهرست‌ها، ابزارک‌ها، my_framework، اندازهٔ تصاویر).
+- Site Kit 1.17.0 (در مخزن، **روی سایت نصب نشده**): با `current_theme_supports('avpr-native')` اصلاح‌های مخصوص FarsiNews را خاموش می‌کند؛ با FarsiNews رفتارش مثل 1.16.0 است.

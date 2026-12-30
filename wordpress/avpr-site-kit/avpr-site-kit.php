@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AVPR Site Kit
  * Description: سفارشی‌سازی‌های avpr.ir که نباید با به‌روزرسانی پوسته پاک شوند: آیکون و شمارندهٔ سبد خرید فروشگاه، تیتر کوتاه اسلایدر، بخش «گفت‌وگو و یادداشت» صفحهٔ اول، پنهان‌سازی کادر نویسنده، فونت فرهنگ برای کل سایت، لینکدین و دکمه‌های ارتباط با ادمین، صفحهٔ تبلیغ در فاخته، صفحهٔ دانلود اپ فاخته و نوار معرفی آن زیر سربرگ. هر بخش فقط وقتی فعال می‌شود که پوسته خودش آن را نداشته باشد (بعد از به‌روزرسانی پوسته).
- * Version: 1.16.0
+ * Version: 1.17.0
  * Author: AVPR
  * Requires at least: 6.0
  */
@@ -74,6 +74,7 @@ final class AVPR_Site_Kit {
              . '<a class="avpr-btn tg" href="' . esc_url(self::link('avpr_admin_telegram')) . '" target="_blank" rel="noopener"><i class="bi bi-telegram"></i>پیام در تلگرام</a></div>';
     }
     static function social() {
+        if (self::native()) return;
         if (is_admin()) return;
         $li = esc_url(self::link('avpr_linkedin'));
         $admin = self::sc_admin();
@@ -102,6 +103,11 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
     }
 
     /** ?avpr_kit_force=1 (admins only) simulates an unpatched theme, for testing. */
+    /** The AVPR News theme renders these parts itself (add_theme_support('avpr-native')). */
+    static function native() {
+        return function_exists('current_theme_supports') && current_theme_supports('avpr-native');
+    }
+
     private static function forced() {
         return isset($_GET['avpr_kit_force']) && current_user_can('manage_options');
     }
@@ -281,6 +287,16 @@ if(navigator.share&&mob){n.querySelector('.tg').addEventListener('click',functio
 })();</script>
 <?php }
     static function read_css() {
+        if (self::native()) {
+            // The AVPR News theme styles the article itself; keep only the share box rules.
+            ob_start(); self::read_css_all(); $css = ob_get_clean();
+            $keep = array_filter(explode("\n", $css), function ($l) { return strpos($l, '.avpr-share') !== false; });
+            echo "<style id=\"avpr-read-css\">\n" . implode("\n", $keep) . "\n</style>\n";
+            return;
+        }
+        self::read_css_all();
+    }
+    private static function read_css_all() {
         if (is_admin()) return; ?>
 <style id="avpr-read-css">
 .posts_desc,.posts_desc p,.posts_desc li,.single_b .lead{color:#1F1F24!important}
@@ -497,6 +513,7 @@ aside .widget__header .avpr-wh-all{font-weight:600!important;color:#1A37B8!impor
         ['انجمن بین‌المللی روابط عمومی (IPRA)', 'https://www.ipra.org'],
     ];
     static function footer_layout() {
+        if (self::native()) return;
         if (is_admin()) return;
         $links = '';
         $loc = get_nav_menu_locations();
@@ -547,6 +564,7 @@ row.innerHTML='';row.classList.add('avpr-frow');[c1,c2,c3,c4].forEach(function(c
 
     /* ---------- 8) «همهٔ اخبار» links on the front page (news archive left the menu) ---------- */
     static function all_news_link() {
+        if (self::native()) return;
         if (!is_front_page()) return;
         $cat = get_category_by_slug('اخبار') ?: get_category(2);
         if (!$cat) return;
@@ -576,6 +594,7 @@ document.querySelectorAll('.widget__header h3').forEach(function(t){if(t.textCon
 
     /* ---------- 4) Farhang typeface + article spacing ---------- */
     static function fonts() {
+        if (self::native()) return;
         if (is_admin()) return;
         $u = plugins_url('fonts/', __FILE__); $v = '1.2.0';
         $w = ['Thin'=>100,'ExtraLight'=>200,'Light'=>300,'Regular'=>400,'Medium'=>500,'DemiBold'=>600,'Bold'=>700,'ExtraBold'=>800,'Black'=>900];
@@ -616,6 +635,7 @@ document.querySelectorAll('.widget__header h3').forEach(function(t){if(t.textCon
 
     /* ---------- 1) Shop cart icon + live item count ---------- */
     static function cart() {
+        if (self::native()) return;
         if (is_admin()) return;
         $has_link = self::theme_has('inc/theme/header/comfort.php', 'avpr-cart');
         $has_sync = self::theme_has('inc/theme/header/comfort.php', 'avpr-cart-sync');
@@ -657,11 +677,13 @@ ensure();
 
     /* ---------- 2) Short slider titles ---------- */
     static function thumb_begin($post_id, $thumb_id, $size) {
+        if (self::native()) return;
         if ($size === 'slider_image' && !is_admin() && !self::theme_has('inc/theme/index/slider.php', 'avpr_short_title')) {
             self::$slider_post = (int) $post_id;
         }
     }
     static function slider_title($title, $post_id = 0) {
+        if (self::native()) return $title;
         if (!self::$slider_post || (int) $post_id !== self::$slider_post) return $title;
         self::$slider_post = 0; // only the next title after the slider image
         $short = trim((string) get_post_meta($post_id, 'avpr_short_title', true));
@@ -674,6 +696,7 @@ ensure();
 
     /* ---------- 3) Homepage «گفت‌وگو و یادداشت» (category 294) ---------- */
     static function interviews() {
+        if (self::native()) return;
         if (!is_front_page() || self::theme_has('index.php', 'avpr_iv')) return;
         $q = new WP_Query(['post_type' => 'post', 'posts_per_page' => 4, 'cat' => self::IV_CAT, 'ignore_sticky_posts' => true, 'no_found_rows' => true]);
         if (!$q->have_posts()) return;
